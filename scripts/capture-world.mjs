@@ -11,7 +11,6 @@ import {
   stat,
   writeFile,
 } from "node:fs/promises";
-import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -102,8 +101,9 @@ if (options && process.exitCode === undefined) {
     ).catch((error) => {
       if (error.code !== "EEXIST") throw error;
     });
-    const require = createRequire(import.meta.url);
-    const vitest = path.join(path.dirname(require.resolve("vitest/package.json")), "vitest.mjs");
+    // TEMPORARY until clockgrove/clockgrove#666: the capture boots its world with the pinned
+    // engine's native harness, which needs the engine's own Vitest.
+    const vitest = path.join(root, ".clockgrove/node_modules/vitest/vitest.mjs");
     // The run owns this directory: its temporary files, PostgreSQL cluster and stop request.
     const run = await mkdtemp(path.join(os.tmpdir(), "clockgrove-capture-"));
     const stopFile = path.join(run, "stop");

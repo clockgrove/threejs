@@ -4,27 +4,32 @@ import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { decodeLivingScene } from "@clockgrove/contracts";
 import { chromium } from "playwright";
 import { expect, it } from "vitest";
+// TEMPORARY until clockgrove/clockgrove#666: the pinned engine's native world harness boots the
+// world; this repository serves its own shell and static assets.
 import {
   advanceCommand,
   packDirectory,
   provisionTestWorld,
   truthOf,
-} from "../../apps/runtime/test/world-fixture.ts";
+} from "../../.clockgrove/apps/runtime/test/world-fixture.ts";
+// TEMPORARY until clockgrove/clockgrove#666: the pinned engine's native world harness boots the
+// world; this repository serves its own shell and static assets.
 import {
   isNativeWorldOwnerChild,
   runNativeWorldOwnerProcess,
   withNativeWorldOwner,
-} from "../../apps/runtime/test/world-owner/native-harness.ts";
+} from "../../.clockgrove/apps/runtime/test/world-owner/native-harness.ts";
 import { createServer } from "../../apps/web/node_modules/vite/dist/node/index.js";
 import { worldRoutePath } from "../../apps/web/src/world-route.ts";
-import { decodeLivingScene } from "../../packages/contracts/src/index.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const external = process.env.CLOCKGROVE_CAPTURE_PACK !== undefined;
 const pack = process.env.CLOCKGROVE_CAPTURE_PACK ?? "fixture/reference";
-const FILE = "tests/visual/golden-states.journey.browser.test.mjs";
+// The harness runs this file again in a child from the engine checkout, so its paths are absolute.
+const FILE = fileURLToPath(import.meta.url);
 /** Wave 4 plan §15.3: two desktop layouts and one narrow layout (390×844, a phone portrait). */
 const VIEWPORTS = [
   { width: 1536, height: 864 },
@@ -87,7 +92,7 @@ const captureGoldenStates = async (backend) => {
     process.env.CLOCKGROVE_RENDERER_PROOF = backend;
     try {
       await runNativeWorldOwnerProcess(FILE, pack, {
-        vitestConfig: "scripts/capture-world.vitest.config.ts",
+        vitestConfig: path.join(root, "scripts/capture-world.vitest.config.ts"),
         timeoutMs: 210_000,
         inheritOutput: true,
         prepare: (fixture) =>
@@ -158,7 +163,10 @@ const captureGoldenStates = async (backend) => {
     const out = backend === "webgpu" ? evidenceRoot : path.join(evidenceRoot, "webgl2");
     await mkdir(out, { recursive: true });
     if (!external)
-      process.env.CLOCKGROVE_WORLD_SHELL = path.join(root, "worlds/fixture/reference/shell.json");
+      process.env.CLOCKGROVE_WORLD_SHELL = path.join(
+        root,
+        ".clockgrove/worlds/fixture/reference/shell.json",
+      );
     const visible = new Set((await scene()).entities.map(({ objectId }) => objectId));
     const entities = world.birth.state.entities.filter(({ objectId }) => visible.has(objectId));
     const actorId = external
@@ -173,7 +181,12 @@ const captureGoldenStates = async (backend) => {
         throw new Error(
           `Capture selection is absent from the world: ${id ?? "supply --actor and --object"}`,
         );
-    const presentation = path.resolve(root, "worlds", packDirectory(pack), "runtime.json");
+    const presentation = path.resolve(
+      root,
+      ".clockgrove/worlds",
+      packDirectory(pack),
+      "runtime.json",
+    );
     if (existsSync(presentation)) process.env.CLOCKGROVE_WORLD_PRESENTATION ??= presentation;
     const server = await createServer({
       root: path.join(root, "apps/web"),

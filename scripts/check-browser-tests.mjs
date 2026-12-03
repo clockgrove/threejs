@@ -1,21 +1,21 @@
-// Browser test placement (docs/runbooks/testing.md): only the CI job that installs Chromium,
-// Qualification's, runs tests/ci/vitest.browser.config.ts. Playwright
+// Browser test placement: only the workflow that installs Chromium, browser.yml, runs
+// tests/ci/vitest.browser.config.ts. Playwright
 // anywhere outside that config's include passes on a host that has browsers, then fails in CI's
-// other shares. `pnpm check` runs this through scripts/check-boundaries.mjs.
+// other shares. `pnpm check` runs this file.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 const BROWSER_CONFIG = "tests/ci/vitest.browser.config.ts";
-/** The capture tool's config, run by hand (scripts/capture-world.mjs, qualify:wave4), never by CI tests. */
+/** The capture tool's config, run by hand (scripts/capture-world.mjs), never by CI tests. */
 const CAPTURE_CONFIG = "scripts/capture-world.vitest.config.ts";
 const RULE = `tests that launch a browser live in the include of ${BROWSER_CONFIG}, run only where CI installs Chromium, or of ${CAPTURE_CONFIG}, the capture tool a person runs by hand`;
 /**
- * Besides the browser config's include: the browser toolchain probe and this check's fixtures.
+ * Besides the browser config's include: this check's fixtures.
  * An entry ending in "/" allows a directory.
  */
-const TOOLS = ["scripts/ci/browser-toolchain.mjs", "scripts/check-browser-tests.mjs"];
+const TOOLS = ["scripts/check-browser-tests.mjs"];
 const allows = (allowed, file) =>
   allowed.some((entry) => (entry.endsWith("/") ? file.startsWith(entry) : file === entry));
 const usages = [
@@ -116,3 +116,6 @@ export async function checkBrowserTests(root) {
     `browser test placement: ${files.length} source files outside ${include.join(", ")} launch none`,
   );
 }
+
+if (process.argv[1] === new URL(import.meta.url).pathname)
+  await checkBrowserTests(path.resolve(import.meta.dirname, ".."));

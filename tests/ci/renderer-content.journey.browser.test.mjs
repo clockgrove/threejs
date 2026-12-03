@@ -3,13 +3,13 @@
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { decodeSceneProjection } from "@clockgrove/contracts";
 import { chromium } from "playwright";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { createServer } from "../../apps/web/node_modules/vite/dist/node/index.js";
 import { defaultSceneLighting } from "../../apps/web/src/scene-look.ts";
 import { neutralShell } from "../../apps/web/src/shell-input.ts";
 import { effectsText } from "../../apps/web/src/world-scene-adapter.ts";
-import { decodeSceneProjection } from "../../packages/contracts/src/index.ts";
 
 const root = path.resolve(".");
 let world;

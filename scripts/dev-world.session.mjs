@@ -11,18 +11,23 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { it } from "vitest";
-import { packDirectory, truthOf } from "../apps/runtime/test/world-fixture.ts";
+// TEMPORARY until clockgrove/clockgrove#666: the pinned engine's native world harness boots the
+// world; this repository serves its own shell and static assets.
+import { packDirectory, truthOf } from "../.clockgrove/apps/runtime/test/world-fixture.ts";
+// TEMPORARY until clockgrove/clockgrove#666: the pinned engine's native world harness boots the
+// world; this repository serves its own shell and static assets.
 import {
   isNativeWorldOwnerChild,
   runNativeWorldOwnerProcess,
   withNativeWorldOwner,
-} from "../apps/runtime/test/world-owner/native-harness.ts";
+} from "../.clockgrove/apps/runtime/test/world-owner/native-harness.ts";
 import { createServer } from "../apps/web/node_modules/vite/dist/node/index.js";
 import { worldRoutePath } from "../apps/web/src/world-route.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const pack = process.env.CLOCKGROVE_DEV_WORLD_PACK ?? "fixture/reference";
-const CONFIG = "scripts/dev-world.vitest.config.ts";
+// The harness runs this file again in a child from the engine checkout: absolute paths.
+const CONFIG = fileURLToPath(new URL("./dev-world.vitest.config.ts", import.meta.url));
 /**
  * One session's bound (issue 1002 decision: 4 h covers a pilot session; restart for more), overridden by
  * CLOCKGROVE_DEV_WORLD_HOURS, which scripts/dev-world.mjs validates.
@@ -209,7 +214,7 @@ async function stopped() {
 
 it("serves the living hall", async () => {
   if (!isNativeWorldOwnerChild()) {
-    await runNativeWorldOwnerProcess("scripts/dev-world.session.mjs", pack, {
+    await runNativeWorldOwnerProcess(fileURLToPath(import.meta.url), pack, {
       vitestConfig: CONFIG,
       timeoutMs: SESSION_MS + 60_000,
       inheritOutput: true,
@@ -229,7 +234,12 @@ it("serves the living hall", async () => {
       // A pack without a shell.json of its own is shown in the neutral shell.
       const packShell = path.resolve(root, "worlds", pack, "shell.json");
       if (existsSync(packShell)) process.env.CLOCKGROVE_WORLD_SHELL ??= packShell;
-      const presentation = path.resolve(root, "worlds", packDirectory(pack), "runtime.json");
+      const presentation = path.resolve(
+        root,
+        ".clockgrove/worlds",
+        packDirectory(pack),
+        "runtime.json",
+      );
       if (existsSync(presentation)) process.env.CLOCKGROVE_WORLD_PRESENTATION ??= presentation;
       const server = await createServer({
         root: path.join(root, "apps/web"),
