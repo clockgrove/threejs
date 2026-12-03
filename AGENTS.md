@@ -35,7 +35,7 @@ These rules apply to human and agent contributors alike. [README.md](README.md) 
 
 - Keep only tests that prove a behaviour a person can see or rely on, through the real path. No fakes of GitHub or of the engine's services, no duplicate coverage.
 - No test file runs longer than 60 s (`scripts/test-file-limit.mjs`, loaded by every test config).
-- Pull requests run the fast tier: `pnpm check`, `pnpm test` and `reuse lint` (`.github/workflows/ci.yml`). Browser journeys need PostgreSQL and the pinned Chromium; they live only in `tests/ci/vitest.browser.config.ts` (`scripts/check-browser-tests.mjs` refuses Playwright anywhere else) and run in `.github/workflows/browser.yml`, nightly and on demand.
+- Pull requests run the fast tier: `pnpm check`, `pnpm test` and `reuse lint` (`.github/workflows/ci.yml`). Browser journeys need PostgreSQL and the pinned Chromium; they live only in `tests/ci/vitest.browser.config.ts` (`scripts/check-browser-tests.mjs` refuses Playwright anywhere else) and run in `.github/workflows/browser.yml`: nightly, on dispatch, and on a pull request labelled `browser`.
 - Visual captures (`pnpm capture:world`, `tests/visual/README.md`) are approved by a person, or by an agent on the owner's recorded delegation in `approvers.json`. CI never approves a capture.
 
 ## Workflows
