@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { extname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { PackPresentation } from "@clockgrove/asset-formats";
 import {
   type AudioAssetManifest,
   type AudioTargetProfile,
@@ -9,8 +10,7 @@ import {
   audioAssetRefusals,
   audioVariantSetRefusals,
   type InspectedAudio,
-} from "@clockgrove/contracts";
-import type { PackPresentation } from "./presentation.js";
+} from "@clockgrove/asset-formats";
 
 export interface AudioManifestFile {
   /** Repository- or world-relative path of the manifest JSON. */

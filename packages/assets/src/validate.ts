@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { AssetManifest, AssetStyleProfile, MaterialChannel } from "@clockgrove/contracts";
+import type { AssetManifest, AssetStyleProfile, MaterialChannel } from "@clockgrove/asset-formats";
 import { decodePng } from "./png.js";
 
 export function sha256Hex(bytes: Uint8Array): string {

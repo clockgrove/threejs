@@ -1,4 +1,8 @@
-import type { AssetManifest, AudioAssetManifest, ModelAssetManifest } from "@clockgrove/contracts";
+import type {
+  AssetManifest,
+  AudioAssetManifest,
+  ModelAssetManifest,
+} from "@clockgrove/asset-formats";
 
 const cell = (s: string): string => s.replaceAll("|", "\\|");
 

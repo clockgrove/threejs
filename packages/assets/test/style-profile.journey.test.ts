@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { decodeAssetManifest, decodeAssetStyleProfile } from "@clockgrove/contracts";
+import { decodeAssetManifest, decodeAssetStyleProfile } from "@clockgrove/asset-formats";
 import { expect, it } from "vitest";
 import {
   buildAtlases,
@@ -12,7 +12,7 @@ import {
 
 const template = JSON.parse(
   readFileSync(
-    new URL("../../contracts/test/fixtures/asset-manifest/approved.json", import.meta.url),
+    new URL("../../asset-formats/test/fixtures/asset-manifest/approved.json", import.meta.url),
     "utf8",
   ),
 );

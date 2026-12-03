@@ -1,9 +1,9 @@
-import type { AssetStyleProfile, MaterialChannel } from "@clockgrove/contracts";
+import type { AssetStyleProfile, MaterialChannel } from "@clockgrove/asset-formats";
 import {
   ASSET_MANIFEST_VERSION,
   type AssetManifest,
   MAX_ASSET_FRAME_EDGE,
-} from "@clockgrove/contracts/asset-manifest";
+} from "@clockgrove/asset-formats";
 import { encodeKtx2Uastc } from "./ktx2.js";
 import { decodePng, encodePng } from "./png.js";
 import { sha256Hex } from "./validate.js";

@@ -8,7 +8,7 @@ import {
   type SurfaceDecalBudgets,
   type SurfaceTierTreatments,
   surfaceDecalRefusal,
-} from "@clockgrove/assets/presentation";
+} from "@clockgrove/asset-formats";
 import {
   ContractDecodeError,
   type LivingPose,

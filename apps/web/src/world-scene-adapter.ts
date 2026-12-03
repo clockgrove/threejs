@@ -1,8 +1,8 @@
-import type { SceneMaterialDelivery, SurfaceTier } from "@clockgrove/assets/presentation";
+import type { SceneMaterialDelivery, SurfaceTier } from "@clockgrove/asset-formats";
+import { type MaterialChannel } from "@clockgrove/asset-formats";
 import {
   type LivingPose,
   type LivingSpatialFrame,
-  type MaterialChannel,
   metresPerUnit,
   type ObjectId,
   type ScenePatch,

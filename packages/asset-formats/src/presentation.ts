@@ -1,17 +1,12 @@
 import {
-  ASSET_ANIMATION_FAMILIES,
-  ASSET_MANIFEST_VERSION,
-  type AssetAnimationFamily,
   array,
   ContractDecodeError,
-  decodeMaterialChannels,
   decodeOpaqueId,
   exactKeys,
   integer,
   literal,
   literalVersion,
   MAX_SURFACE_DECALS,
-  type MaterialChannels,
   nonNegativeInteger,
   type ObjectId,
   optional,
@@ -19,12 +14,18 @@ import {
   SceneCompatibilityError,
   string,
 } from "@clockgrove/contracts";
+import {
+  ASSET_ANIMATION_FAMILIES,
+  ASSET_MANIFEST_VERSION,
+  type AssetAnimationFamily,
+} from "./asset-manifest.js";
+import { decodeMaterialChannels, type MaterialChannels } from "./material.js";
 
 /**
  * A world pack's presentation file (`presentation.json`) and its reader: how a client draws the
  * pack's objects, effects, graded surfaces and sounds. World tooling, not the engine (issue 648):
  * the asset pipeline reads it to build a world's assets and the web client validates it on load.
- * Browser-safe; it imports only contracts.
+ * Browser-safe; it imports only the engine's public contracts and this package.
  */
 
 function nullable<T>(value: unknown, path: string, decode: (v: unknown, p: string) => T): T | null {

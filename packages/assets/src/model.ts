@@ -5,7 +5,7 @@ import {
   type ModelAssetManifest,
   type ModelTargetProfile,
   modelSideImages,
-} from "@clockgrove/contracts";
+} from "@clockgrove/asset-formats";
 import { ImageUtils } from "@gltf-transform/core";
 import { sha256Hex } from "./validate.js";
 

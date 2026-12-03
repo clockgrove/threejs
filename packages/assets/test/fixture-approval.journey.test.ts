@@ -19,7 +19,7 @@ it("checks the fixture captures' approval record and refuses one without a recog
       "approvers.json",
       "tests/visual/approved-captures.json",
       "worlds/fixture",
-      "packages/contracts/test/fixtures/asset-manifest",
+      "packages/asset-formats/test/fixtures/asset-manifest",
       "packages/assets/src",
       "packages/assets/bin",
     ])
