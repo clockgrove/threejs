@@ -46,6 +46,7 @@ env:
   PENDULUM_PUBLISH_TRANSCRIPTS: "false" # true: on a public repository the usage artifacts carry the agent's event stream and sessions readable by anyone signed in to GitHub; false seals them (docs/PRIVACY.md)
   PENDULUM_NOTIFY: kirkmarple-clockgrove#318831919 # login#id: the id pins the account (setup writes it)
   PENDULUM_SETUP: corepack enable && bash scripts/clockgrove.sh fetch # the engine at the commit in CLOCKGROVE_COMMIT; the workspace links its packages
+  PENDULUM_LOCAL_SETUP: corepack enable && bash scripts/clockgrove.sh fetch # the same setup on the local route, so a fresh clone has the engine's packages
   PENDULUM_INSTALL: pnpm install --frozen-lockfile --ignore-scripts # auto (from the lockfile), none, or your own command
   PENDULUM_VALIDATION: 'pnpm check, parallel: pnpm test' # pnpm check includes the vite build
   PENDULUM_BUDGET_COMMAND: ""
