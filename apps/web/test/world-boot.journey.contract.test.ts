@@ -1,8 +1,6 @@
+import { readFileSync } from "node:fs";
 import { type BrowserScope, decodeObserverSceneMessage } from "@clockgrove/contracts";
 import { expect, it } from "vitest";
-import recorded from "../../../packages/client/test/fixtures/scene-messages.json" with {
-  type: "json",
-};
 import {
   bootStatusText,
   reduceBoot,
@@ -10,8 +8,15 @@ import {
   type WorldBootEvent,
 } from "../src/world-boot.js";
 
-// The first snapshot the native runtime sent, recorded by `pnpm record:scene-messages`.
-const message = decodeObserverSceneMessage(JSON.parse(recorded.connected.frames.at(-1) ?? ""));
+// The first snapshot the native runtime sent on the fixture world, as the pinned engine's client
+// conformance suite publishes it for any client (packages/client/conformance/README.md).
+const conformance = JSON.parse(
+  readFileSync(
+    new URL("../../../.clockgrove/packages/client/conformance/scenarios.json", import.meta.url),
+    "utf8",
+  ),
+);
+const message = decodeObserverSceneMessage(JSON.parse(conformance.frames["snapshot-0"]));
 if (message.type !== "snapshot") throw new Error("recording must end in a snapshot");
 const first = message;
 const scope: BrowserScope = {

@@ -6,7 +6,6 @@ import {
   type SceneProjection,
 } from "@clockgrove/contracts";
 import { expect, it } from "vitest";
-import { scenePatchOperations } from "../../runtime/src/scene-delivery.js";
 import { decodeWorldPresentations, type LookedScene, lookScene } from "../src/scene-look.js";
 import {
   AUDIO_MUTED_KEY,
@@ -19,11 +18,9 @@ import {
 const read = (url: string) => readFileSync(new URL(url, import.meta.url), "utf8");
 const reviewed = "../../../worlds/fixture/assets/reviewed/";
 const rawIndex = JSON.parse(read(`${reviewed}audio.json`));
-const golden = JSON.parse(
-  read("../../../packages/contracts/test/fixtures/realtime-projection/snapshot.golden.json"),
-).payload;
+const golden = JSON.parse(read("./fixtures/scene-snapshot.json")).payload;
 const presentations = decodeWorldPresentations(
-  JSON.parse(read("../../../worlds/fixture/reference/runtime.json")),
+  JSON.parse(read("../../../.clockgrove/worlds/fixture/reference/runtime.json")),
 );
 /** The client's look of a committed projection: its cues come from its facts and the record. */
 const look = (projection: SceneProjection): LookedScene => lookScene(projection, presentations);
@@ -76,13 +73,25 @@ function projection(offsetMs: bigint, guest = false): SceneProjection {
     }),
   );
 }
-/** The next projection as a client receives it: a patch off the runtime, decoded and applied. */
+/**
+ * The next projection as a client receives it: a patch, as a world sends one for this change
+ * (removed entities, then each entity, the clock, movements and activities), decoded and applied.
+ */
 function viaPatch(previous: SceneProjection, next: SceneProjection): SceneProjection {
+  const kept = new Set(next.entities.map((entity) => entity.objectId));
   const patch = decodeScenePatch(
     wire({
       fromRevision: previous.revision,
       toRevision: next.revision,
-      operations: scenePatchOperations(next, previous),
+      operations: [
+        ...previous.entities
+          .filter((entity) => !kept.has(entity.objectId))
+          .map((entity) => ({ op: "remove_entity", objectId: entity.objectId })),
+        ...next.entities.map((entity) => ({ op: "upsert_entity", entity })),
+        { op: "set_clock", simulationTime: next.simulationTime },
+        { op: "set_movements", movements: next.movements ?? [] },
+        { op: "set_activities", activities: next.activities ?? [] },
+      ],
       sourceEventIds: [],
       audienceHash: next.audienceHash,
     }),
