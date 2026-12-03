@@ -184,7 +184,7 @@ multiple pages. External-world commands accept a world location as described bel
 ## External world commands
 
 Use a checkout of this repository at an exact commit, installed as its
-[README](../../../README.md#quick-start) describes. No npm project is
+[README](../../../README.md#try-it) describes. No npm project is
 required in the world repository. From any working directory:
 
 ```sh

@@ -16,7 +16,7 @@ These rules apply to human and agent contributors alike. [README.md](README.md) 
 ## Pin the engine by commit
 
 - `CLOCKGROVE_COMMIT` holds the one engine commit this repository builds against; `scripts/clockgrove.sh fetch` checks it out into `.clockgrove/`. Never point at a branch, a tag or a local engine clone.
-- Move the pin in its own pull request, with the fixes it needs (README.md, "The engine pin").
+- Move the pin in its own pull request, with the fixes it needs ([CONTRIBUTING.md](CONTRIBUTING.md), "Moving the engine pin").
 - Node.js and pnpm versions follow the pinned engine: `mise.toml`, `package.json` `engines` and the workflows' `node-version` match its `engines.node`.
 
 ## Talk to the engine only through its client SDK and the protocol
