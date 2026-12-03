@@ -1,0 +1,78 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+  "files": {
+    "includes": [
+      "package.json",
+      "tsconfig.base.json",
+      "biome.jsonc",
+      "packages/**/*.{ts,tsx,mjs,json}",
+      "apps/**/*.{ts,tsx,mjs,json}",
+      "tests/**/*.{ts,tsx,mjs,json}",
+      "scripts/**/*.{ts,mjs,json}",
+      "tools/**/*.mjs",
+      "!!**/.clockgrove",
+      "!!**/node_modules",
+      "!!**/dist",
+      "!packages/*/test/fixtures",
+      "!apps/*/test/fixtures"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "lineWidth": 100
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "style": {
+        // `!` follows indexes already checked under noUncheckedIndexedAccess.
+        "noNonNullAssertion": "off",
+        // verbatimModuleSyntax makes tsc require `import type` for types; converting a class import would drop a runtime import.
+        "useImportType": "off"
+      },
+      "complexity": {
+        // Decoders read untrusted Record<string, unknown> fields with brackets on purpose.
+        "useLiteralKeys": "off",
+        // Test spies count calls with `(count += 1), value` in one-line callbacks.
+        "noCommaOperator": "off",
+        // Simulation time, coordinates and revisions are bigint, and the sites this rule flags compare
+        // them; Math.min/Math.max throw a TypeError on bigint, so its suggested fix breaks them.
+        "useMathMinMax": "off"
+      },
+      "suspicious": {
+        // Tests mutate documents with `void (field = value)` callbacks.
+        "noAssignInExpressions": "off",
+        // Expression-bodied forEach callbacks call validators whose return value is ignored.
+        "useIterableCallbackReturn": "off",
+        // `let x;` assigned in try is narrowed by tsc control flow, not any.
+        "noImplicitAnyLet": "off"
+      },
+      "correctness": {
+        // `return refuse(...)` returns `never` from a void function to end the branch.
+        "noVoidTypeReturn": "off"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["tests/**"],
+      "linter": {
+        "rules": {
+          "performance": {
+            // Browser journeys call Playwright's Locator.innerText(), a test-API method, to read the
+            // rendered (CSS-aware) text on purpose; the rule takes it for the DOM property.
+            "useDomNodeTextContent": "off"
+          }
+        }
+      }
+    }
+  ],
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double",
+      "semicolons": "always"
+    }
+  }
+}

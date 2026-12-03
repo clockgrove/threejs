@@ -1,0 +1,8 @@
+packages:
+  - apps/web
+  - packages/asset-formats
+  - packages/assets
+
+allowBuilds:
+  esbuild: true
+  sharp: true

@@ -11,8 +11,13 @@ const built = path.join(web, "dist/assets");
 // Every built JS chunk counts (today the entry and the scene chunk), so a renamed or newly split
 // chunk can only raise the figure, never drop out of it.
 const chunks = (await readdir(built)).filter((name) => name.endsWith(".js"));
-if (!chunks.some((name) => name.startsWith("index-")) || !chunks.some((name) => name.startsWith("renderer-")))
-  throw new Error(`scene budget: expected the entry and scene chunks in ${built}, found ${chunks.join(", ")}`);
+if (
+  !chunks.some((name) => name.startsWith("index-")) ||
+  !chunks.some((name) => name.startsWith("renderer-"))
+)
+  throw new Error(
+    `scene budget: expected the entry and scene chunks in ${built}, found ${chunks.join(", ")}`,
+  );
 let initial = 0;
 for (const name of chunks)
   initial += gzipSync(await readFile(path.join(built, name)), { level: 9 }).length;
