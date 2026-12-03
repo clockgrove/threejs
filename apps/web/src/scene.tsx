@@ -6,7 +6,6 @@ import { FlashbackPanel } from "./flashback.js";
 import { useFocusRecovery } from "./focus.js";
 import { MaterialFeed, SoundControl, WorldClockHud } from "./hud.js";
 import { clientMeasurements, measure, measurePoint } from "./measurements.js";
-import { PlaygroundPack, playgroundHosted } from "./playground-pack.js";
 import { ArrivalReadiness, CompatibilityRecovery } from "./recovery.js";
 import type { RendererContent } from "./renderer-content.js";
 import { SceneSession, type ViewTraceProjection } from "./scene-api.js";
@@ -531,9 +530,6 @@ export function WorldApp({
         </div>
       </header>
       <main className="rw-main">
-        {playgroundHosted && signedIn && entry && (
-          <PlaygroundPack key={`playground:${worldRoutePath(entry)}`} session={session} />
-        )}
         <p className="rw-observation-details">
           Observe an authorized world. This view grants no world mutation authority.
         </p>
