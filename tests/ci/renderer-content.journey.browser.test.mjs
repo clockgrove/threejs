@@ -3,6 +3,7 @@
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { decodeSceneProjection } from "@clockgrove/contracts";
 import { chromium } from "playwright";
 import { afterAll, beforeAll, expect, it } from "vitest";
@@ -103,6 +104,13 @@ beforeAll(async () => {
   );
   server = await createServer({
     root: world,
+    // The external world has no node_modules of its own: its bare engine import resolves to the
+    // package this repository links from the pinned checkout.
+    resolve: {
+      alias: {
+        "@clockgrove/contracts": fileURLToPath(import.meta.resolve("@clockgrove/contracts")),
+      },
+    },
     define: { __WORLD_SHELL__: JSON.stringify(neutralShell) },
     configFile: path.join(root, "apps/web/vite.config.ts"),
     server: { host: "127.0.0.1", port: 0, fs: { allow: [root, world] } },

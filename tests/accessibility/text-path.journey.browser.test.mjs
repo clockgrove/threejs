@@ -189,12 +189,13 @@ it("completes every Wave 4 journey without the canvas", async () => {
         "; Interactions: reactive, Deterministic/reactive object; available actions Inspect, History, Influence",
       );
       // A declared Conversation mode is disclosed in its voice (issue 396): Keeper declares
-      // `cognitive` and the cedar `interpreted`; their actions are the ones they had before.
+      // `cognitive` and the cedar `interpreted`. The local world's player holds the conversation
+      // category, so both also offer Talk, the cedar in its interpreted voice.
       expect(await row("fixture.keeper").locator("span").nth(1).textContent()).toBe(
-        "; Interactions: cognitive, Actor's subjective perspective; available actions Inspect, History, Why",
+        "; Interactions: cognitive, Actor's subjective perspective; available actions Inspect, History, Why, Talk",
       );
       expect(await row("fixture.cedar").locator("span").nth(1).textContent()).toBe(
-        "; Interactions: interpreted, Interpretation; object is not sentient; available actions Inspect, History",
+        "; Interactions: interpreted, Interpretation; object is not sentient; available actions Inspect, History, Talk",
       );
       expect(await axe()).toEqual([]);
 
