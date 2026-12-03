@@ -597,9 +597,11 @@ it.each(["webgpu", "webgl2"])(
       measured.entityCount,
       true,
     ]);
+    // Frame intervals are differences of performance.now() values, so two 16.7 ms vsync intervals can
+    // read 33.400000000000546: compare at a microsecond, below any interval the budgets speak of.
     for (const [name, value] of Object.entries(measured))
       expect(
-        [name, value <= budgets[name].limit],
+        [name, Math.round(value * 1000) / 1000 <= budgets[name].limit],
         name === "patchApplicationMs"
           ? `patchApplicationMs median of ${JSON.stringify(patchDraws)}`
           : `${name} ${value}`,
