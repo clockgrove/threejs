@@ -2,12 +2,13 @@
 
 This is the contract for the world shell Three.js WebGPURenderer canvas (`src/renderer.ts`) and its bridge
 (`src/world-scene-adapter.ts`). The renderer choice is recorded in the accepted [renderer ADR](../../../docs/adr/clockgrove-adr-renderer-bake-off.md);
-the scene contract is [Wave 4 plan §9](../../../docs/waves/clockgrove-wave-4-visual-projection-web-client-implementation-plan.md#9-scene-implementation).
+the scene contract is [Wave 4 plan §9](https://github.com/clockgrove/clockgrove/blob/ff58e189b0df9316ae3a77c5bcf1a40c42c5192d/docs/waves/clockgrove-wave-4-visual-projection-web-client-implementation-plan.md#9-scene-implementation).
 
 ## Adapter
 
 `WorldSceneAdapter` implements the §9.1 interface and is the only React/renderer bridge. The bridge
-imports only `@clockgrove/contracts` (`tools/web-boundaries.mjs`).
+imports only `@clockgrove/contracts`, `@clockgrove/client`, `@clockgrove/asset-formats` and the
+client's derived look, `src/scene-look.ts` (`tools/web-boundaries.mjs`).
 
 - `loadSnapshot(projection)` draws a committed `SceneProjection`. The shell calls it with each
   projection the convergence reducer commits, and never with anything else (plan §8). Entities that
@@ -80,7 +81,7 @@ The renderer keeps one KTX2 loader, shared by material pages and world content
 renderer and every content loader holding it have released it. The Basis transcoder
 (`basis_transcoder.js` and `.wasm`) comes from the pinned `three` installation as built assets of
 this app, served from its own origin, and is fetched only when the first KTX2 texture parses
-(see [third-party notices](../../../THIRD_PARTY_NOTICES.md)). A transcoded page keeps its file's top-row-first orientation (`flipY` false),
+(Basis Universal, Apache-2.0, carried by the MIT `three` package). A transcoded page keeps its file's top-row-first orientation (`flipY` false),
 so the sprite's texture coordinates follow each texture's `flipY`.
 
 Selection considers device pixel ratio and what remains of the asset transfer and atlas page
@@ -108,7 +109,7 @@ weather and the world's
 presentation records, which Vite compiles in from `CLOCKGROVE_WORLD_PRESENTATION` (a world's
 `runtime.json`; the fixture's when unset; see
 [browser shell v1](../../../docs/protocols/world-presentation.md#browser-shell-v1), read with
-`@clockgrove/assets/presentation`, which refuses a malformed record naming the field), it derives
+`@clockgrove/asset-formats`, which refuses a malformed record naming the field), it derives
 each projected object's binding (an actor's activity family when its asset draws it: `moving` while
 its movement is active, `shelter` for `seek-shelter`, `arrived` at its action's target, `seeking`
 short of it; otherwise the pack's default), the bound family's `material`, the sound `audio` cues
@@ -120,7 +121,7 @@ keeps the existing environment policy.
 ## Isometric rules (§9.2)
 
 - **Camera.** The camera is fixed at 2:1 isometric, with east running down-right and north running
-  up-right. The scale is 12.5 px per metre, which is the issue 813 golden's 80 mm per pixel, so reviewed
+  up-right. The scale is 12.5 px per metre, the issue 813 decision of 80 mm per pixel, so reviewed
   sprites draw 1:1. Frame units become metres by unit name through `SPATIAL_UNITS` in `@clockgrove/contracts` (metre, meter, centimetre,
   centimeter, millimetre, millimeter); decoding refuses any other unit name. On each scope's first snapshot the camera is centred on the projected entities. Panning
   (by drag) is bounded to 160 px beyond them, and never less than the view at the smallest zoom. Zoom
@@ -162,7 +163,7 @@ keeps the existing environment policy.
   A bound entity takes its footprint and anchor from the reviewed atlas entry for its
   `assetId`/`animationFamily` (`assets/reviewed`, served by Vite). Anything else draws as a
   placeholder marker with a 600 × 600 mm footprint. The family is the projection's: the runtime chooses
-  it from the actor's committed activity ([realtime projection](../../../docs/protocols/realtime-projection.md#snapshots-and-ordered-patches)),
+  it from the actor's committed activity ([realtime projection](https://github.com/clockgrove/clockgrove/blob/ff58e189b0df9316ae3a77c5bcf1a40c42c5192d/docs/protocols/realtime-projection.md#snapshots-and-ordered-patches)),
   and a changed family replaces the sprite with the new strip.
 - **Pick order.** `pickOrder` lists the entities nearest first. Drawing uses the reverse order.
   Pointer, touch and keyboard picking all resolve in this order. A pointer picks the first candidate
@@ -296,8 +297,8 @@ Bloom and tone grading are separate from source emission. Warm sources use `0xff
 emissive intensity 0.45 and a declared linear luminance range of 0–0.45 before grading
 (`EMISSIVE_LUMINANCE`); ACES tone mapping uses exposure 1. The bound is a tuning decision, not a
 physical photometric claim. Lantern/window light must retain its color instead of becoming white. Every tier requires a golden comparison, including tiers
-without bloom. Run captures through `pnpm run qualify:wave4` and retain its evidence; a spike
-screenshot or an unrun golden is not product qualification. ANGLE D3D11 and ANGLE GL over D3D12
+without bloom: the [visual goldens](../../../tests/visual/README.md) capture every dusk/rain and
+night/rain tier on both backends. A spike screenshot or an unapproved capture is not product qualification. ANGLE D3D11 and ANGLE GL over D3D12
 are the required hardware targets. Their working bake-off paths are evidence for the selection,
 not revalidation of the integrated adapter. CI's SwiftShader path supplies product correctness
 evidence when its journey runs; physical GPU timing is reserved for the maintainer step.
@@ -727,7 +728,7 @@ journey checks the gesture start, the decoded Opus loop points and mute survivin
 | Frame time, 95th percentile | 33.4 ms | Renderer content journey |
 | Entity count | 256 | Renderer content journey |
 | Patch application | 8 ms | Renderer content journey |
-| Reconnect, from observed drop to ready | 3 000 ms | Reconnect schedule, `packages/client/test/stream-convergence.journey.contract.test.ts` |
+| Reconnect, from observed drop to ready | 3 000 ms | Reconnect schedule, the engine's `packages/client/test/stream-convergence.journey.contract.test.ts` |
 
 The renderer content journey (`tests/ci/renderer-content.journey.browser.test.mjs`) measures the
 runtime budgets on both backends from the adapter's `metrics`, on its fixture page: the first render,
@@ -739,7 +740,7 @@ the limit (`MATERIAL_DELIVERY_BUDGET`), and page indexing and continuation are p
 (`packages/assets/test/atlas-pages.journey.test.ts`). The reconnect budget is not measured as
 wall-clock time: it is the client's first reconnect delay plus the join and snapshot; the client's
 reconnect schedule is proven without a browser, and the runtime's resume from the acknowledged revision by
-`apps/runtime/test/scene-delivery.postgres.test.ts`.
+the engine's `apps/runtime/test/scene-delivery.postgres.test.ts`.
 
 Frame time is the unsmoothed interval between animation-frame callbacks, bounded to the latest
 120 samples. It measures visible cadence, not GPU-complete latency. The bake-off's reference
@@ -820,5 +821,5 @@ closes this Objective on the software-GPU traversal and tier budgets as policy, 
 working lower phone profile. Physical desktop/recent-phone measurements remain quality-lab
 follow-up work in raccoon-world#45 and the Clockgrove-renderer follow-up filed when it closes;
 software cadence is not hardware performance evidence. The full-resolution golden states and
-exact-digest approvals are retained under `tests/visual/`, reviewed under the owner’s explicit
-2026-11-11 delegation. The owner session reviews these captures in the PR before merge.
+exact-digest approvals are kept under `tests/visual/`, approved under the owner's standing
+delegation recorded in `approvers.json`.
