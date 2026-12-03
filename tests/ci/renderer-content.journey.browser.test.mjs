@@ -107,9 +107,12 @@ beforeAll(async () => {
     // The external world has no node_modules of its own: its bare engine import resolves to the
     // package this repository links from the pinned checkout.
     resolve: {
-      alias: {
-        "@clockgrove/contracts": fileURLToPath(import.meta.resolve("@clockgrove/contracts")),
-      },
+      alias: [
+        {
+          find: /^@clockgrove\/contracts$/u,
+          replacement: fileURLToPath(import.meta.resolve("@clockgrove/contracts")),
+        },
+      ],
     },
     define: { __WORLD_SHELL__: JSON.stringify(neutralShell) },
     configFile: path.join(root, "apps/web/vite.config.ts"),

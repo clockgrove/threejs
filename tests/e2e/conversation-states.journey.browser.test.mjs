@@ -30,10 +30,7 @@ it("shows deferred and stale turns, each turn state, an unbacked offer and cross
   const scenario = { seed: "conversation-states", scenario: "conversations" };
   const exitCode = await withLocalWorld(scenario, async (world) => {
     const previousShell = process.env.CLOCKGROVE_WORLD_SHELL;
-    process.env.CLOCKGROVE_WORLD_SHELL = path.join(
-      root,
-      ".clockgrove/worlds/fixture/reference/shell.json",
-    );
+    process.env.CLOCKGROVE_WORLD_SHELL = path.join(root, "worlds/fixture/reference/shell.json");
     let shell;
     try {
       shell = await serveShell(world);

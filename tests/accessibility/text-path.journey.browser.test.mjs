@@ -16,10 +16,7 @@ const require = createRequire(import.meta.url);
 
 // issue 812: every Wave 4 journey through the text path alone, with WebGL disabled and no renderer.
 it("completes every Wave 4 journey without the canvas", async () => {
-  process.env.CLOCKGROVE_WORLD_SHELL = path.join(
-    root,
-    ".clockgrove/worlds/fixture/reference/shell.json",
-  );
+  process.env.CLOCKGROVE_WORLD_SHELL = path.join(root, "worlds/fixture/reference/shell.json");
   const exit = await withLocalWorld({ seed: "text-path" }, async (world) => {
     const { scope } = world;
     // The player observes and commands: the grants every step here needs, signed in or not.
