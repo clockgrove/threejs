@@ -1,4 +1,4 @@
-# Wave 4 visual goldens
+# Visual goldens
 
 [`golden-states.journey.browser.test.mjs`](golden-states.journey.browser.test.mjs) owns one
 capture traversal for the fixture world and external worlds. Its fixed matrix is 1536×864,
@@ -19,7 +19,8 @@ fixture caller also retains its tier qualification assertions. External worlds u
 own pack, shell, static assets and optional runtime presentation; they need not reproduce fixture
 lanterns, puddles or atlas content. Capture success does not establish whole-wave qualification.
 
-A capture's hash depends only on the Clockgrove commit and the world. The shell renders each
+A capture's hash depends only on this repository's commit, the engine commit it pins and the
+world. The shell renders each
 wall-clock value, such as an action's recorded-at time, in a `[data-wall-clock]` element, and every
 capture paints those as solid magenta boxes; the shell itself still shows the real time. A box is
 as wide as its text in tabular numerals, so it is the same width on every run only while the value
@@ -41,44 +42,49 @@ shell's reconnect, which reports `connecting` and clears the scene, cannot run f
 
 ## Fixture caller
 
-After installing the pinned browser and native-runtime toolchain, run from Clockgrove:
+After installing the pinned browser and native-runtime toolchain
+(`bash scripts/clockgrove.sh toolchain postgresql pgvector browser-deps browser`), run from this
+repository:
 
 ```sh
-pnpm test:visual
+node .clockgrove/node_modules/vitest/vitest.mjs run --config scripts/capture-world.vitest.config.ts
 ```
 
-`pnpm test:visual` runs the suite through `scripts/capture-world.vitest.config.ts`, which no CI
-test run uses: the suite is a capture tool run by hand, and the renderer claims CI checks live in
-`tests/ci/renderer-content.journey.browser.test.mjs` (issue 619). The existing qualification caller
-supplies `CLOCKGROVE_WAVE4_EVIDENCE` and retains visual output under its `visual/` directory.
-Without it, the suite writes the full matrix to a temporary evidence directory.
-Fixture approvals remain in [`approved-captures.json`](approved-captures.json). Its `review`
+The suite runs through `scripts/capture-world.vitest.config.ts`, which no CI test run uses: the
+suite is a capture tool run by hand, and the renderer claims CI checks live in
+`tests/ci/renderer-content.journey.browser.test.mjs` (issue 619). It writes the full matrix to a
+temporary directory, or to the directory `CLOCKGROVE_CAPTURE_OUT` names.
+[`captures.json`](captures.json) is the native traversal report, including the WebGPU and WebGL2
+tier comparisons, and [`webgl2/captures.json`](webgl2/captures.json) is the fallback report.
+Fixture approvals are in [`approved-captures.json`](approved-captures.json). Its `review`
 block names the approver: `{"kind": "person", "login"}` for a person listed in the root
 [`approvers.json`](../../approvers.json), or `{"kind": "agent", "agent", "delegation"}` for an
 agent citing the id of an owner's delegation recorded there (Kirk's standing delegation of
 2026-11-16 is `kirk-2026-11-16-fixture-goldens`). `pnpm check` (`clockgrove-assets check`) refuses
 the file offline with `GOLDEN_APPROVER_REQUIRED`, `GOLDEN_REVIEWER_NOT_HUMAN`,
 `GOLDEN_APPROVER_UNRECOGNISED` or `GOLDEN_DELEGATION_UNRECOGNISED` when it names a bare
-reviewer, a bot, an unlisted person or an agent citing no recorded delegation.
+reviewer, a bot, an unlisted person or an agent citing no recorded delegation
+([Golden approval](../../packages/assets/docs/pipeline.md#golden-approval)).
 
 ## External caller
 
-Install a separate exact-commit platform checkout with frozen dependencies and provision its
-PostgreSQL, pgvector and browser toolchain as described in the
-[pinned-checkout guide](../../packages/simulator/docs/conformance.md#external-visual-goldens).
-The world needs no npm project. From its repository:
+Use a checkout of this repository at an exact commit, installed as its
+[README](../../README.md#quick-start) describes, with the same PostgreSQL, pgvector and browser
+toolchain. The world needs no npm project. From its repository:
 
 ```sh
-node ../clockgrove/scripts/capture-world.mjs \
+node ../threejs/scripts/capture-world.mjs \
   --pack worlds/sample --shell worlds/sample/shell.json \
   --assets assets/reviewed --out tests/visual
 ```
 
-Paths are relative to the caller, or absolute. Use `--actor <id>` and `--object <id>` to choose
+All four options are required exactly once. Paths are relative to the caller, or absolute; the
+output directory must lie outside the checkout. Inside the checkout the same tool is
+`pnpm capture:world` with absolute paths. Use `--actor <id>` and `--object <id>` to choose
 specific projected entities; the default selection uses suitable entities from that world.
 The actor must have recorded Why evidence. Optional `runtime.json` beside the pack is read by
 the native runtime. Reviewed static assets must already be hydrated. The suite never copies the
-world into Clockgrove.
+world into the checkout.
 
 Output contains the named PNG captures and `captures.json` with SHA-256 hashes; forced WebGL2
 captures live under `webgl2/`. `approval-status.json` records the digest review status. Approval belongs to `approved-captures.json` in the same output
@@ -103,9 +109,7 @@ An external world's capture approvals use the fixture's `approvals` entries only
 relative to the visual output directory. They carry no `review` block: `clockgrove-assets check`
 judges an approver only in Clockgrove's own fixture record above, never in a world's capture
 output, so the person's or delegated agent's approval of external captures is recorded in the
-reviewed world repository change itself. The world's own `approvers.json` is where `check --world`
-recognises the approver of its asset golden scene
-([Golden approval](../../packages/assets/docs/pipeline.md#golden-approval)).
+reviewed world repository change itself.
 
 ```json
 {
@@ -125,20 +129,6 @@ recognises the approver of its asset golden scene
 Copy the reviewed file's exact digest from the report. A matching file and digest is approved;
 an absent approval or changed digest remains pending until reviewed again. Capturing overwrites
 the named captures and reports, never the approval decisions. Commit the captures, hashes and
-reviewed approvals in the world repository. Keep changes to the pinned Clockgrove commit explicit:
-upgrading the platform can change the resulting captures and require renewed review.
-
-### Issue 184 delegated review
-
-The owner explicitly delegated approval of this Objective’s exact capture digests on
-2026-11-11 (issue #184, “Visual review delegated”). The agent reviewer inspects the fixture
-captures committed beside this document, then records each reviewed digest in
-[`approved-captures.json`](approved-captures.json). [`captures.json`](captures.json) retains
-the native traversal report, including the WebGPU and WebGL2 tier comparisons;
-[`webgl2/captures.json`](webgl2/captures.json) retains the fallback report.
-The owner session reviews these captures in the PR before merge. This delegation applies to
-these captures only; capture commands and CI still cannot create approvals.
-
-The same decision accepts software-GPU traversal plus the documented tier budgets as policy
-for this Objective. Physical desktop/recent-phone frame time and memory are quality-lab
-follow-up work in raccoon-world#45 and the Clockgrove-renderer follow-up filed when it closes.
+reviewed approvals in the world repository. Keep changes to the pinned commit of this repository
+explicit: upgrading it, or the engine commit it pins, can change the resulting captures and require
+renewed review.

@@ -1,6 +1,6 @@
 # World presentation inputs
 
-Clockgrove owns the shell and the renderer-neutral scene protocol. A world owns its name,
+This client owns the shell; the Clockgrove engine owns the renderer-neutral scene protocol. A world owns its name,
 wordmark, design tokens, copy, atlas binding, scene presentation rules and model configuration.
 These inputs do not grant authority or change canonical simulation state. Existing observation,
 conversation and command grants still apply.
@@ -8,7 +8,7 @@ conversation and command grants still apply.
 ## Versioning and composition
 
 The initial shell contract is version 1. A composition root supplies a world's JSON input;
-platform modules must not import a world directory. Omitted shell input selects the neutral
+client modules never import a world directory. Omitted shell input selects the neutral
 platform theme. The fixture world demonstrates the same shell with its own name and copy.
 A world's DESIGN.md is implemented as tokens in its shell input, not as a platform stylesheet.
 Renderer material and presentation bindings remain independent of React and Three.js types. Optional
@@ -21,14 +21,12 @@ rename world objects.
 
 ## Dependency direction
 
-Worlds may consume platform packages; platform code may not import non-fixture worlds. The
-boundary checks inspect imports and package dependency declarations, and dependency-cruiser
-checks resolved module edges. The fixture is the deliberate test-world exception.
-
-The world-identifier check fails the build when platform source contains a configured world
-identifier. It distinguishes the platform's `clockgrove.` protocol namespace from a world's
-namespace. The scan includes JSON source; its identifier configuration is explicitly allowlisted
-in `scripts/world-boundaries.json`. Only `worlds/fixture` is a permitted platform world input.
+Worlds may consume this client; application source never imports a world. A composition root
+supplies a world's inputs through the environment variables below. The engine's fixture world is
+the deliberate test-world exception: its art is this repository's `worlds/fixture`, and its packs,
+`runtime.json` and `shell.json` are read from the pinned engine checkout under
+`.clockgrove/worlds/fixture`. Its reviewed art and presentation records are the defaults when no
+input names a world.
 
 ## Browser shell v1
 
@@ -40,26 +38,26 @@ index and each page's PNG and animation JSON it lists. Frame positions live only
 index; a world's asset manifests (asset-manifest version 3, written by Assetgrove's `manifest`
 hand-off preset from the world's template) describe each asset and carry no atlas position, and
 their `palette` is in the order Assetgrove writes it, or absent when the world's
-[style profile](shared-contracts.md#world-asset-style-profile) leaves colour unrestricted
-([asset manifests](shared-contracts.md#asset-manifests-and-pack-presentation)). An explicit path must name an existing directory; relative paths resolve from
-Vite's working directory. Without this input the current compatibility default is
-the world's reviewed asset directory. Set `CLOCKGROVE_WORLD_PRESENTATION` to the world's
+[style profile](../../packages/asset-formats/README.md#world-asset-style-profile) leaves colour unrestricted
+([asset manifests](../../packages/asset-formats/README.md#asset-manifests-and-pack-presentation)). An explicit path must name an existing directory; relative paths resolve from
+Vite's working directory. Without this input the shell serves the fixture's
+`worlds/fixture/assets/reviewed`. Set `CLOCKGROVE_WORLD_PRESENTATION` to the world's
 `runtime.json` (or any JSON document `{"presentationVersion": 1, "presentations": [...]}` of the
 records described under [Presentation records](#presentation-records)); only `presentationVersion` and
 `presentations` are compiled into the browser. Vite refuses a malformed record at startup, naming
 the field (for example `presentations[0].activity.moving`). Without it the client uses the
-fixture's `worlds/fixture/reference/runtime.json`. Use absolute paths when invoking pnpm from another repository.
-For example, from an external world repository beside the pinned Clockgrove checkout:
+fixture's `runtime.json` from the pinned engine checkout. Use absolute paths when invoking pnpm from another repository.
+For example, from an external world repository beside a checkout of this repository at an exact commit:
 
 ```sh
 CLOCKGROVE_WORLD_SHELL="$PWD/worlds/sample/shell.json" \
 CLOCKGROVE_WORLD_ASSETS="$PWD/assets/reviewed" \
 CLOCKGROVE_WORLD_PRESENTATION="$PWD/worlds/sample/runtime.json" \
-  pnpm --dir ../clockgrove --filter @clockgrove/web dev
+  pnpm --dir ../threejs --filter @clockgrove/web dev
 CLOCKGROVE_WORLD_SHELL="$PWD/worlds/sample/shell.json" \
 CLOCKGROVE_WORLD_ASSETS="$PWD/assets/reviewed" \
 CLOCKGROVE_WORLD_PRESENTATION="$PWD/worlds/sample/runtime.json" \
-  pnpm --dir ../clockgrove --filter @clockgrove/web build
+  pnpm --dir ../threejs --filter @clockgrove/web build
 ```
 
 The document has these required fields:
@@ -86,26 +84,24 @@ with bounded effective scale per quality tier. Camera limits remain logical zoom
 independent of backing resolution; the logical camera contains its original 640×400 view while expanding width or height to match viewport aspect; see the [scene tier policy](../../apps/web/docs/scene.md).
 
 The shell does not interpret HTML in names or copy. Presentation data is trusted deployment
-configuration, rather than player-authored content. Static asset publication remains the
-composition root's responsibility. The asset upload stores the reviewed output by content hash with
-a directory that maps each file name the shell requests to its key
-([upload](../../packages/assets/docs/pipeline.md#upload)). The renderer verifies each atlas page's image digest
+configuration, rather than player-authored content. Static asset publication is the
+composition root's responsibility. The renderer verifies each atlas page's image digest
 before using it, as described in the [scene contract](../../apps/web/docs/scene.md).
 
 ## External local session
 
-Install a separate Clockgrove source checkout at an exact commit as described in
-[pack conformance](../../packages/simulator/docs/conformance.md#external-worlds-from-a-pinned-checkout).
-The local runtime also needs the repository's pinned PostgreSQL and pgvector toolchain;
-see the [development reference](../runbooks/development.md). From the world repository:
+Install a checkout of this repository at an exact commit beside the world, as its
+[README](../../README.md#quick-start) describes. The local runtime also needs the pinned
+PostgreSQL and pgvector toolchain (`bash scripts/clockgrove.sh toolchain postgresql pgvector`
+in the checkout). From the world repository:
 
 ```sh
-node ../clockgrove/scripts/dev-world.mjs \
+node ../threejs/scripts/dev-world.mjs \
   --pack worlds/sample --shell worlds/sample/shell.json --assets assets/reviewed
 ```
 
 Supply all three options together. Paths resolve from the caller's working directory, so the
-world remains outside the platform checkout. The command provisions the selected pack in
+world remains outside the checkout. The command provisions the selected pack in
 disposable PostgreSQL, starts the native workerd runtime and serves the web shell with the
 selected theme and static assets. It reads optional `runtime.json` beside the pack's manifest,
 serializing `model` into the runtime binding described below, and sets
@@ -122,40 +118,40 @@ browser shell; it does not provision a runtime or configure authentication.
 For Raccoon World's repository layout, run the complete session from its checkout:
 
 ```sh
-node ../clockgrove/scripts/dev-world.mjs \
+node ../threejs/scripts/dev-world.mjs \
   --pack worlds/raccoons --shell worlds/raccoons/shell.json --assets assets/reviewed
 ```
 
 The selected pack's adjacent `runtime.json` supplies its presentation records. Hydrate that
 repository's reviewed art before starting the session. To check the themed shell build in its
-CI job after the [pinned conformance recipe](../../packages/simulator/docs/conformance.md#world-repository-ci-recipe):
+CI job after the engine's [pinned conformance recipe](https://github.com/clockgrove/clockgrove/blob/ff58e189b0df9316ae3a77c5bcf1a40c42c5192d/packages/simulator/docs/conformance.md#world-repository-ci-recipe):
 
 ```sh
 CLOCKGROVE_WORLD_SHELL="$PWD/worlds/raccoons/shell.json" \
 CLOCKGROVE_WORLD_ASSETS="$PWD/assets/reviewed" \
 CLOCKGROVE_WORLD_PRESENTATION="$PWD/worlds/raccoons/runtime.json" \
-  pnpm --dir ../clockgrove --filter @clockgrove/web build
+  pnpm --dir ../threejs --filter @clockgrove/web build
 ```
 
 This build checks browser composition; use the local session to observe the authenticated
-runtime, theme and presentation together. Inside a platform checkout the neutral development
+runtime, theme and presentation together. Inside this repository the fixture development
 command is `pnpm dev:world`; `CLOCKGROVE_DEV_WORLD_HOURS` overrides its session bound.
 The world maintainer owns adding these commands to the external repository's workflow.
 
 ## External visual captures
 
-Use the pinned checkout's shared Wave 4 capture suite to render the selected world's runtime,
-shell and assets together:
+Use this repository's capture suite, from a checkout at an exact commit, to render the selected
+world's runtime, shell and assets together:
 
 ```sh
-node ../clockgrove/scripts/capture-world.mjs \
+node ../threejs/scripts/capture-world.mjs \
   --pack worlds/sample --shell worlds/sample/shell.json \
   --assets assets/reviewed --out tests/visual
 ```
 
 This needs the same pinned native-runtime and browser toolchain as the visual suite, in addition
 to the checkout's frozen dependencies. The world repository needs no npm installation. All paths
-resolve from the caller's working directory; the explicit world inputs remain outside Clockgrove.
+resolve from the caller's working directory; the explicit world inputs remain outside the checkout.
 The command reads optional adjacent `runtime.json` for the selected pack. Use `--actor <id>` and
 `--object <id>` when the world requires particular rail subjects; the selected actor needs recorded
 Why evidence. Otherwise suitable projected entities are selected from the world.
@@ -165,15 +161,14 @@ including each dusk/rain quality tier, entity rails, recorded Why, recovery and 
 The world's output directory holds the PNGs, digest reports and `approved-captures.json`.
 Approval requires a person or an agent acting on the owner's explicit delegation; capture runs
 and CI never approve. Changing an image invalidates its prior digest approval. See the
-[pinned capture instructions](../../packages/simulator/docs/conformance.md#external-visual-goldens)
-and [visual review workflow](../../tests/visual/README.md) for command results and review details.
+[visual review workflow](../../tests/visual/README.md) for command results and review details.
 
 ## External renderer composition
 
 A world can compose the product renderer directly in its own page, without a running world session,
 database or sign-in. This is renderer content **version 1**, separate from shell/presentation v1:
-worlds accept coupling to the Three.js version (currently **0.187.0**) of the exact Clockgrove commit
-they pin. Packs declare no models and Clockgrove does not load model URLs from pack data. See the
+worlds accept coupling to the Three.js version (currently **0.187.0**) of the exact commit of this
+repository they pin. Packs declare no models and the client does not load model URLs from pack data. See the
 [scene contract](../../apps/web/docs/scene.md#world-scene-content-v1) for supported materials,
 coordinates, adaptation inputs, failure categories and resource ownership.
 
@@ -189,7 +184,7 @@ and ground, and owns GPU lights and shadow resources. See the
 [content lighting policy](../../apps/web/docs/scene.md#content-lights-and-shadows) for units,
 limits, retirement and phone-tier behavior.
 
-The in-repository offline example runs from the pinned checkout:
+The in-repository offline example runs from this repository:
 
 ```sh
 CLOCKGROVE_WORLD_SHELL="$PWD/worlds/fixture/renderer/shell.json" \
@@ -204,17 +199,17 @@ input sets a 0.1–96 zoom range (portrait close-ups need about 74× for a 0.5 m
 credentials or canonical commands are involved. Its diagnostic capture helpers are fixture code,
 not additional product renderer API.
 
-For a separate world repository beside `../clockgrove`, add a `vite.config.ts` that reuses the pinned
+For a separate world repository beside `../threejs`, add a `vite.config.ts` that reuses the pinned
 web configuration. This retains its backend-compatible loader handling and resolves imported source
 against that checkout's own dependency installation:
 
 ```ts
 import { fileURLToPath } from "node:url";
-import { mergeConfig } from "../clockgrove/apps/web/node_modules/vite/dist/node/index.js";
-import platform from "../clockgrove/apps/web/vite.config.ts";
+import { mergeConfig } from "../threejs/apps/web/node_modules/vite/dist/node/index.js";
+import platform from "../threejs/apps/web/vite.config.ts";
 
 const world = fileURLToPath(new URL(".", import.meta.url));
-const pinned = fileURLToPath(new URL("../clockgrove", import.meta.url));
+const pinned = fileURLToPath(new URL("../threejs", import.meta.url));
 export default mergeConfig(platform, {
   root: world,
   publicDir: `${world}/public`,
@@ -226,7 +221,7 @@ Its HTML imports its own `main.ts` and contains a `#scene` element. A minimal co
 only the library supplied at composition:
 
 ```ts
-import type { RendererContent } from "../clockgrove/apps/web/src/renderer-content.ts";
+import type { RendererContent } from "../threejs/apps/web/src/renderer-content.ts";
 
 export const content: RendererContent = {
   version: 1,
@@ -246,12 +241,12 @@ export const content: RendererContent = {
 ```
 
 `main.ts` decodes an actual committed `SceneProjection` JSON snapshot, including its compatibility
-and scope fields, using the pinned contracts. It supplies that read-only snapshot and its content
+and scope fields, using the pinned engine's contracts. It supplies that read-only snapshot and its content
 to the adapter:
 
 ```ts
-import { decodeSceneProjection } from "../clockgrove/packages/contracts/src/index.ts";
-import { ThreeWorldSceneAdapter } from "../clockgrove/apps/web/src/renderer.ts";
+import { decodeSceneProjection } from "../threejs/.clockgrove/packages/contracts/src/index.ts";
+import { ThreeWorldSceneAdapter } from "../threejs/apps/web/src/renderer.ts";
 import committed from "./snapshot.json";
 import { content } from "./content.ts";
 
@@ -282,7 +277,7 @@ window.addEventListener("pagehide", () => adapter.destroy(), { once: true });
 Run the pinned Vite CLI from the world repository:
 
 ```sh
-node ../clockgrove/apps/web/node_modules/vite/bin/vite.js --config vite.config.ts
+node ../threejs/apps/web/node_modules/vite/bin/vite.js --config vite.config.ts
 ```
 
 For compressed assets, call `await context.loaders({ basis: "/decoders/basis/", draco:
@@ -290,7 +285,7 @@ For compressed assets, call `await context.loaders({ basis: "/decoders/basis/", 
 installation's `apps/web/node_modules/three/examples/jsm/libs/draco/gltf/` at the world-owned
 `draco` URL. KTX2 uses the renderer's shared loader, whose Basis transcoder is built into the app
 from the same pinned `three`, so the `basis` URL is not read and needs no files. KTX2 support is
-detected against whichever backend Clockgrove selected; the GLTF loader is wired to KTX2, Draco and
+detected against whichever backend the renderer selected; the GLTF loader is wired to KTX2, Draco and
 the same pinned Meshopt decoder. No external decoder CDN or second rendering library is needed. The composition root owns
 publication and access to these static assets.
 
@@ -337,7 +332,7 @@ the text path uses ("Ada is behind the cedar."). The rules are in
 
 A world remembers what its actors do to it as graded surface state: pack-declared zones whose
 channels (wear, mud, depth…) sit in named, overlapping bands and keep a short ring of recent marks
-([surfaces](../../packages/domain/docs/surfaces.md)). That state is canonical; its look is a *derived
+([surfaces](https://github.com/clockgrove/clockgrove/blob/ff58e189b0df9316ae3a77c5bcf1a40c42c5192d/packages/domain/docs/surfaces.md)). That state is canonical; its look is a *derived
 look*, computed from state and presentation data, never stored; an *ephemeral reaction* (a branch
 swaying as an actor brushes past) is the renderer's alone and never state. The test for canonical
 state: an actor could notice it later, or the human could ask why it is there. A presentation binds
@@ -353,11 +348,11 @@ Omitting the field keeps the presentation's encoding and draws no surface. The e
 these records, and pack conformance does not check them. The decals must hold every mark: at each
 tier, the summed `markCapacity` of the labelled zones having a channel with a treatment that draws
 marks on that tier must fit that tier's `decals` (`surfaceDecalRefusal` in
-`@clockgrove/assets/presentation`). The web client, which loads the records itself, applies that
+`@clockgrove/asset-formats`). The web client, which loads the records itself, applies that
 check to the scene it draws, summing the `markCapacity` the feed gives for each projected labelled zone, and refuses a
 presentation that cannot hold them with a `ContractDecodeError` naming `surfaces.decals.<tier>`
 (`SURFACE_DECAL_BUDGET_EXCEEDED`): it draws no look, and its 3D view reports its assets unavailable. The zone and mark
-budgets are the pack's own (`SURFACE_BUDGET_EXCEEDED`, [SDK refusal codes](../../packages/world-pack-sdk/docs/refusal-codes.md)).
+budgets are the pack's own (`SURFACE_BUDGET_EXCEEDED`, [SDK refusal codes](https://github.com/clockgrove/clockgrove/blob/ff58e189b0df9316ae3a77c5bcf1a40c42c5192d/packages/world-pack-sdk/docs/refusal-codes.md)).
 No budget is met by dropping a mark.
 
 The web client draws the derived look as floor-lying tint layers and, at close camera zoom, mark
@@ -365,7 +360,7 @@ decals within the tier's budget, and lists each zone's sentence in the text path
 ([web scene, surfaces](../../apps/web/docs/scene.md#surfaces-267)).
 
 The runtime projects the facts into the scene's optional `surfaces` field
-([realtime projection](realtime-projection.md)), the same way for the live scene and a flashback
+([realtime projection](https://github.com/clockgrove/clockgrove/blob/ff58e189b0df9316ae3a77c5bcf1a40c42c5192d/docs/protocols/realtime-projection.md)), the same way for the live scene and a flashback
 frame: the rain the world holds against its schedule, if any (a simulated value), and for each
 declared zone in the policy's order whose host is in the scene (a projected object, or a region in a
 projected frame, given by its frame and two-axis bounds), each channel settled at the scene's
@@ -392,7 +387,7 @@ A world's audio is presentation data, like its art: a looped soundtrack and char
 what its actors do. Each clip is an audio asset manifest validated by the asset pipeline
 ([audio](../../packages/assets/docs/pipeline.md#audio)), which ships only Ogg Opus and AAC-LC
 renditions. The pack's presentation binds them through its optional `audio` field
-([pack presentation](shared-contracts.md#asset-manifests-and-pack-presentation)): a `soundtrack` and
+([pack presentation](../../packages/asset-formats/README.md#asset-manifests-and-pack-presentation)): a `soundtrack` and
 pack-declared actor `events`, each fired by the actor's committed state rather than by its art:
 `move` while its movement is active, optionally repeating every `everyMs` simulated milliseconds from
 the movement's start, or `arrive` once as it comes to stand at its selected action's target, either
@@ -409,7 +404,7 @@ reaction, never state.
 
 The runtime carries only facts: each projected actor's movement (with its `status`, start and end)
 and its activity (`action`, and `atTarget` once it stands at the action's target)
-([realtime projection](realtime-projection.md#snapshots-and-ordered-patches)). The web client
+([realtime projection](https://github.com/clockgrove/clockgrove/blob/ff58e189b0df9316ae3a77c5bcf1a40c42c5192d/docs/protocols/realtime-projection.md#snapshots-and-ordered-patches)). The web client
 resolves the installed pack's binding against those facts into the soundtrack and one cue per actor
 and event whose trigger holds, carrying the simulated moment it began and, for a repeating `move`
 event, its interval and end ([presentation records](#presentation-records)). The browser
@@ -425,7 +420,8 @@ record contains `presentation` (the versioned `PackPresentation` document), `dra
 `assetId/animationFamily` pairs), optional `materials`, and `activity` (the families whose strips
 follow actor activity and the `moving`, `shelter`, `arrived`, `seeking` replacement families). The
 runtime never reads them. The web client loads them (`CLOCKGROVE_WORLD_PRESENTATION`, above),
-validates each `presentation` with the asset pipeline's reader (`@clockgrove/assets/presentation`)
+validates each `presentation` with `decodePackPresentation` from
+[`@clockgrove/asset-formats`](../../packages/asset-formats/README.md#asset-manifests-and-pack-presentation)
 and refuses a malformed record naming the field.
 
 The client derives the look in `apps/web/src/scene-look.ts` from the record whose
@@ -457,12 +453,12 @@ The command prefix preserves a world's command idempotency identity across deplo
 An optional `context` object sets the world's actor context budget (`tokenBudget`, 256 to 65,536
 estimated tokens, 4,096 by default) and history window (`historyWindow`, 1 to 64 messages, 16 by
 default). A value out of range refuses the configuration
-([context settings](context-assembly.md#world-context-settings)).
+([context settings](https://github.com/clockgrove/clockgrove/blob/ff58e189b0df9316ae3a77c5bcf1a40c42c5192d/docs/protocols/context-assembly.md#world-context-settings)).
 Omitted model configuration uses the generic actor defaults.
 
 `WORLD_APPROVER` binds the world owner's approver of protected external writes that route to an
 operator, `{"principal":"<id>"}` or `{"role":"<role>"}`; absent, such a write is refused
-`approver_unconfigured` ([runtime runbook](../runbooks/runtime.md)). Any other value refuses the
+`approver_unconfigured` ([runtime runbook](https://github.com/clockgrove/clockgrove/blob/ff58e189b0df9316ae3a77c5bcf1a40c42c5192d/docs/runbooks/runtime.md)). Any other value refuses the
 composition.
 
 The reference world's `runtime.json` groups these as `presentations`, `model` and `approver` and

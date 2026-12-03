@@ -1,9 +1,7 @@
 # Asset pipeline
 
-Contract for `@clockgrove/assets`. The pipeline follows the nine steps of the
-[Wave 4 plan, section 12](../../../docs/waves/clockgrove-wave-4-visual-projection-web-client-implementation-plan.md#12-asset-pipeline).
-Manifest and presentation shapes are owned by the
-[shared contracts](../../../docs/protocols/shared-contracts.md) (`AssetManifest`,
+Contract for `@clockgrove/assets`. Manifest and presentation shapes are owned by
+[`@clockgrove/asset-formats`](../../asset-formats/README.md) (`AssetManifest`,
 `PackPresentation`); this document does not restate them.
 
 ## Steps
@@ -15,8 +13,6 @@ Manifest and presentation shapes are owned by the
 5. Check the declared licence, generated provenance/provider grant and reviewer against the deploy gate.
 6. Pack approved assets into atlases and write `worlds/fixture/assets/reviewed`.
 7. Regenerate `worlds/fixture/assets/license-report.md`.
-8. Render the golden scene and get its diff approved by a listed person or a delegated agent.
-9. Upload the reviewed output content-addressed to the asset store.
 
 ## Layout
 
@@ -27,7 +23,6 @@ Manifest and presentation shapes are owned by the
 | `worlds/fixture/assets/reviewed/<atlasId>.png`, `<atlasId>.animations.json` | build output, approved and licensed assets only, one pair per page |
 | `worlds/fixture/assets/reviewed/atlases.json` | build output: every page's basename in build order, the index the local shell loads |
 | `worlds/fixture/assets/license-report.md` | generated table of every manifest |
-| `worlds/fixture/assets/goldens/fixture-reference.scene.png`, `.scene.json` | golden scene image and record |
 | `worlds/fixture/reference/presentation.json` | pack presentation metadata |
 | `worlds/fixture/assets/manifests/<assetId>/audio.json` | one manifest per audio clip |
 | `worlds/fixture/assets/reviewed/<assetId>.<sha256>.<ogg\|m4a>`, `audio.json` | build output: audio renditions and their index |
@@ -52,7 +47,7 @@ Manifest and presentation shapes are owned by the
   one of the world's manifests, while `subset` permits unused world colours. A single asset may
   use part of an `exact` palette. `validateSource` checks one asset; `worldPaletteProblems`
   checks the `exact` rule across the world's manifests, so `validate` (one manifest) cannot
-  report it and `check`, `build` and `update-golden` do. Unrestricted profiles do not check
+  report it and `check` and `build` do. Unrestricted profiles do not check
   the manifest palette inventory, allowing full-colour art and binary placeholders side by side.
 - `transparent-pixel` requires a transparent pixel unless the role is `terrain`;
   `transparent-border` requires zero alpha on every outer edge of every frame, including terrain.
@@ -62,9 +57,9 @@ Manifest and presentation shapes are owned by the
   frame grid, naming, PNG decoding and bounds remain platform checks under every profile.
 
 `validateSource(manifest, bytes, manifestPath, profile)` requires an explicit decoded profile;
-omission returns `STYLE_PROFILE_REQUIRED`. `check`, `build` and `update-golden` preflight every
+omission returns `STYLE_PROFILE_REQUIRED`. `check` and `build` preflight every
 source against the profile, then the world palette rule, before writing any
-reviewed or golden output. A world with no manifests under `assets/manifests` is refused with
+reviewed output. A world with no manifests under `assets/manifests` is refused with
 `ASSETS_REQUIRED`. Profile and source refusals exit 1; an unknown command exits 2.
 
 ## Packing
@@ -111,17 +106,17 @@ filter 0, sorted-key JSON).
 
 ## Deploy gate
 
-`pnpm check` proves the gate on the committed `unreviewed` and `unlicensed` contract fixtures,
+`pnpm check` proves the gate on the committed `unreviewed` and `unlicensed` fixtures
+(`packages/asset-formats/test/fixtures/asset-manifest`),
 requires `worlds/fixture/assets/reviewed` to equal a fresh build of exactly the manifests with no
-`assetDeployRefusals`, and requires the license report to be current. Turbo caches this `check`
-with every file under `worlds/` among its inputs (`turbo.json`), so an asset-only change re-runs the
-gate on a warm local cache instead of replaying an earlier pass.
+`assetDeployRefusals`, and requires the license report to be current. For an external world, `check --world` also prints
+every manifest's deploy refusals.
 
 Generated assets use manifest version 3's complete provenance: `model`, `provider`, `route`,
 `providerTermsVersion`, prompt or serialized parameters, reference hashes and `outputGrant`.
 The provider grant uses the tool-neutral fields `license`, `plan`, `commercial`, `relabel` and,
 when required, `attribution`; see the
-[manifest contract](../../../docs/protocols/shared-contracts.md#generated-provenance).
+[manifest contract](../../asset-formats/README.md#generated-provenance).
 The top-level `license` declares the asset's licence. MIT requires a commercial grant that
 permits relicensing. A CC-BY-4.0 grant remains CC-BY-4.0 with its required credit line, published
 in the licence report. Non-commercial or provider-retained output, incomplete provenance and
@@ -130,13 +125,9 @@ an asset's declared licence, and provenance never replaces human review.
 
 ## Golden approval
 
-`update-golden` re-renders each pack's scene (frame 0 of each binding, paths, selection, night and
-rain effects, integer math only). Each sprite pixel is composited source-over the opaque scene
-with integer arithmetic, `(src * a + dst * (255 - a) + 127) / 255` rounded down per channel, and
-the output alpha stays 255; alpha 0 leaves the scene unchanged and alpha 255 copies the colour, so
-binary-alpha art renders as before. If the scene hash changed it resets approval to
-`{"status": "pending", "approver": null, "approvedSceneSha256": null}`. An approver then sets
-`status` to `approved`, `approvedSceneSha256` to the current hash and `approver` to who approved:
+The fixture world's visual captures are approved in `tests/visual/approved-captures.json`
+([visual captures](../../../tests/visual/README.md)), and `check` judges who approved them. That
+record's `review.approver` names:
 
 - a person, `{"kind": "person", "login": "<GitHub login>"}`, whose login is listed under `people`
   in `approvers.json`;
@@ -144,68 +135,41 @@ binary-alpha art renders as before. If the scene hash changed it resets approval
   an owner's delegation recorded under `delegations` (`id`, `owner`, `date`, `grant`) in
   `approvers.json`.
 
-`approvers.json` sits at the root of the repository being checked: the Clockgrove checkout, or the
-world directory under `--world`. A missing file recognises nobody; a malformed one is refused
-(`APPROVERS_INVALID`). People and delegations are added in a reviewed change, and the check reads
-them offline, with no GitHub call. `check` fails on any rendering difference ("visual diff"), on a
-pack with `presentation.json` but no golden, on a world with manifests but no presentation metadata
-(`GOLDEN_SCENE_REQUIRED`), and on a golden not approved for its current `sceneSha256`
-(`GOLDEN_NOT_APPROVED`). It refuses an approval that names no approver, such as a bare `reviewer`
-name (`GOLDEN_APPROVER_REQUIRED`), a person whose login is blank or a GitHub `[bot]` account
-(`GOLDEN_REVIEWER_NOT_HUMAN`), a person `approvers.json` does not list
-(`GOLDEN_APPROVER_UNRECOGNISED`), and an agent citing no delegation or one `approvers.json` does not
-record (`GOLDEN_DELEGATION_UNRECOGNISED`). Each refusal names the golden record's file, so a
-re-rendered golden cannot merge without a recognised approver's edit. For the fixture world,
-`check` applies the same approver rule to the `review.approver` of
-`tests/visual/approved-captures.json`, the visual-golden captures' approval record.
-The scene renders only deployable manifests,
-the ones upload ships; a binding to a pending or refused manifest fails the render.
+`approvers.json` sits at the root of this repository. A missing file recognises nobody; a
+malformed one is refused (`APPROVERS_INVALID`). People and delegations are added in a reviewed
+change, and the check reads them offline, with no GitHub call. `check` refuses an approval that
+names no approver, such as a bare `reviewer` name (`GOLDEN_APPROVER_REQUIRED`), a person whose
+login is blank or a GitHub `[bot]` account (`GOLDEN_REVIEWER_NOT_HUMAN`), a person
+`approvers.json` does not list (`GOLDEN_APPROVER_UNRECOGNISED`), and an agent citing no delegation
+or one `approvers.json` does not record (`GOLDEN_DELEGATION_UNRECOGNISED`). Each refusal names
+the record's file, so a changed approval record cannot merge without a recognised approver.
+`check --world` judges no approver: an external world records its capture approvals in its own
+reviewed changes.
 
-The fixture scene retains the issue 813 camera and effects coverage: origin (-2000 mm,
-3000 mm), 80 mm per pixel, 480 x 270 pixels, simulation time 79,200,000 ms (22:00),
-rain intensity 6000 and `fixture.keeper` selected. Its geometric placeholder image exercises
-night, rain, lighting and selection rendering. An agent approved it under Kirk's standing
-delegation of 2026-11-16 (`kirk-2026-11-16-fixture-goldens`); external world artwork needs its own
-approver, recognised by that world's `approvers.json`. Tests approve with people and delegations
-that only the registry the test builds records, so the repository refuses them.
-
-## Upload
-
-`uploadReviewedAssets` throws, uploading nothing, if any manifest is refused or the golden is not
-approved for its current hash by an approver the given registry (`approvers`, read with
-`readApprovers`) recognises: the same `GOLDEN_*` rule as `check`, naming the golden's `file`. It stores every file `build` writes to `reviewed/`
-(page PNGs as `image/png`, animation manifests, `materials.json` and the `atlases.json` page index
-as `application/json`, material pages as `image/png` and `image/ktx2`) at `sha256/<hex of its bytes>`; existing keys are skipped.
-The store's keys are content hashes, while the shell requests files by name, so upload stores one
-more object last: the reviewed directory, `{"files": {"<name>": "sha256/<hex>"}}`, naming each
-file's key. It returns that object's key as `directory`. A composition root that serves the shell
-from the store resolves each requested name (`atlases.json`, then every listed page's
-`.animations.json` and `.png`) through the directory. The R2 adapter takes a structural bucket
-binding, so no provider type enters the package.
-
-Upload to the validation deployment and the RW-0409 exit stay pending on issue 3.
+The fixture captures are approved by an agent under Kirk's standing delegation of 2026-11-16
+(`kirk-2026-11-16-fixture-goldens`). Tests approve with people and delegations that only the
+registry the test builds records, so the repository refuses them.
 
 ## Fixture placeholders
 
 `node worlds/fixture/tools/generate-assets.mjs` regenerates neutral checkerboard rectangles
 from the committed manifest frame sizes and bounds. It preserves review records, writes sources
 under `worlds/fixture/assets/source`, and updates content hashes.
-`pnpm --filter @clockgrove/assets run build` rebuilds the fixture atlas and license report;
-`update-golden` renders its scene and resets changed approval as usual.
+`pnpm --filter @clockgrove/assets run build` rebuilds the fixture atlas and license report.
 
 The manifests use the synthetic `fixture-reviewer` identity already used by contract fixtures.
 They test the approved branch of the manifest review gate; they do not represent a human review
-of external world artwork. The scene record's approval is not synthetic: it names the agent and
+of external world artwork. The capture record's approval is not synthetic: it names the agent and
 the delegation it acted under, as [Golden approval](#golden-approval) describes, and a
 `fixture-reviewer` name there is refused with `GOLDEN_APPROVER_REQUIRED`. Unreviewed and unlicensed negative controls,
-source validation, exact atlas rebuilding and golden refusal checks remain enabled.
+source validation and exact atlas rebuilding stay enabled.
 
 ## World style data
 
 World authors can declare `reference/asset-style.json` beside their presentation metadata.
-The [style-profile contract](../../../docs/protocols/shared-contracts.md#world-asset-style-profile)
+The [style-profile contract](../../asset-formats/README.md#world-asset-style-profile)
 documents the version-1 JSON format and its strict decoder. This file is presentation data,
-not simulation-pack content, so editing it does not change simulation hashes or goldens.
+not simulation-pack content, so editing it does not change simulation hashes.
 The fixture declares binary alpha, its existing exact palette, a transparent-pixel edge
 rule and 256 px frame limits for every role. Other profiles can declare soft alpha with a
 bounds threshold, unrestricted colour, palette subsets, transparent borders and larger
@@ -215,28 +179,25 @@ The validator and fixture CLI enforce the declared profile. Manifest version 3 a
 frames within the platform envelope, while the declared role limits and atlas strip budget
 still apply. A soft-alpha, unrestricted-colour profile continues to accept binary-alpha
 placeholders alongside painterly assets. Bounded multi-atlas packing supports larger strips and
-multiple pages. External-world commands accept a world location as described below. Upload retains its review/licence, generated
-provenance and golden gate; it does not itself perform source/profile validation.
-
+multiple pages. External-world commands accept a world location as described below.
 
 ## External world commands
 
-Use a separately installed, exact-commit Clockgrove checkout (see the
-[pinned-checkout guide](../../simulator/docs/conformance.md)). No npm project is
+Use a checkout of this repository at an exact commit, installed as its
+[README](../../../README.md#quick-start) describes. No npm project is
 required in the world repository. From any working directory:
 
 ```sh
-node /path/to/clockgrove/packages/assets/bin/clockgrove-assets.mjs validate /path/to/world/assets/manifests/example/idle.json --world /path/to/world
-node /path/to/clockgrove/packages/assets/bin/clockgrove-assets.mjs build --world /path/to/world
-node /path/to/clockgrove/packages/assets/bin/clockgrove-assets.mjs update-golden --world /path/to/world
-node /path/to/clockgrove/packages/assets/bin/clockgrove-assets.mjs check --world /path/to/world
+node /path/to/threejs/packages/assets/bin/clockgrove-assets.mjs validate /path/to/world/assets/manifests/example/idle.json --world /path/to/world
+node /path/to/threejs/packages/assets/bin/clockgrove-assets.mjs build --world /path/to/world
+node /path/to/threejs/packages/assets/bin/clockgrove-assets.mjs check --world /path/to/world
 ```
 
 The world directory holds `assets/` and `reference/`; presentation metadata,
 style profile and resources live in `reference/`. Source paths remain relative
-to the world directory. Reviewed atlases, the licence report and golden records
+to the world directory. Reviewed output and the licence report
 are written into that world's `assets/`. No world files are copied into the
-Clockgrove checkout. Omitting `--world` preserves the fixture pipeline.
+checkout. Omitting `--world` runs the fixture pipeline.
 
 `validate` reads only the named manifest, its media and the world's style
 profile, including provenance and licence refusals. Pending human review is accepted
@@ -245,19 +206,15 @@ on refusal, 0 on success. Invalid command usage or world directory exits 2, as d
 `validate` manifest that is missing or not a file (`ASSET_MANIFEST_REQUIRED`) or lies outside
 the world (`ASSET_PATH_INVALID`). Unexpected internal errors exit 70. External success prints a
 JSON object with `status: "ok"` and the command name. `check` also refuses
-undeployable external assets, stale reviewed output, stale licence reporting,
-missing or changed goldens and pending golden approval or an approver the world's
-`approvers.json` does not recognise. Deploy refusals print as
+undeployable external assets, stale reviewed output and stale licence reporting.
+Deploy refusals print as
 `<code> <assetId>/<animationFamily>: <detail>`.
 
 Malformed world input exits 1 with a stable code that names the file: `JSON_INVALID` for
 unparseable JSON, `ASSET_MANIFEST_INVALID` and `PRESENTATION_INVALID` for decoder refusals
-(with the field path), and `PACK_SCENE_INVALID` for an actor placement or anchor graph the scene
-cannot read (coordinates that are not integer `$bigint` values, or an edge naming an undeclared
-anchor). `build` includes only
-deployable assets; human review is still required. A changed golden resets to
-pending until a recognised approver records approval for the new scene hash. Existing
-external local sessions serve the world's reviewed directory; the shell loads every
+(with the field path). `build` includes only
+deployable assets; human review is still required. External
+local sessions serve the world's reviewed directory; the shell loads every
 page its `atlases.json` lists.
 
 
@@ -265,7 +222,7 @@ page its `atlases.json` lists.
 
 Issue 66 adds a standalone, versioned `AssetMaterial` source declaration and optional per-role
 material policies on `AssetStyleProfile`; see the
-[material source contract](../../../docs/protocols/shared-contracts.md#lit-material-source-declarations).
+[material source contract](../../asset-formats/README.md#lit-material-source-declarations).
 World tools supply lossless RGBA8 PNG maps and 1×/2×/optional 4× renditions. The source contract
 requires albedo, permits the named companion channels, and identifies each source by a safe
 world-relative path and exact SHA-256. All declared densities carry the same channels. The style
@@ -301,9 +258,9 @@ Delivery records include content hashes, dimensions, byte sizes, per-page refere
 rectangles, so adapters can select within their device and memory budgets. Both fallback and
 compressed page dimensions are padded transparently to multiples of four; frame rectangles and
 logical dimensions stay intact. UASTC and its transcodes are lossy, while PNG preserves the exact
-source pixels. The reviewed build and content-addressed upload include companion outputs. Existing flat assets
-retain their existing PNG output. Compressed files belong to packed atlas output, never a
-world's per-asset source declaration. Clockgrove never derives, paints, estimates or upscales a
+source pixels. The reviewed build includes companion outputs. Flat assets
+keep their PNG output. Compressed files belong to packed atlas output, never a
+world's per-asset source declaration. The pipeline never derives, paints, estimates or upscales a
 missing map or rendition.
 
 The reviewed `materials.json` index is the `assetId/animationFamily` delivery map extracted from
@@ -316,11 +273,11 @@ other maps remain available to adapters that support them.
 
 ## glTF models
 
-A world may put `kind: "model"` version-2 manifests beside strip manifests in
+A world may put `kind: "model"` version-3 manifests beside strip manifests in
 `assets/manifests/<assetId>/model.json`. Existing strip declarations and their
 atlas output are unchanged. Model manifests use the same source attribution,
 provenance, licence, review, semantic role and accessibility fields, plus the
-[model output contract](../../../docs/protocols/shared-contracts.md#3d-model-assets).
+[model output contract](../../asset-formats/README.md#3d-model-assets).
 Models have no strip frame grid, palette or atlas placement. `output.path` names
 a `.glb`, relative to the world; `source.path` names that same file.
 The CLI refuses files outside the world, including symlink escapes. Buffers must be
@@ -392,8 +349,7 @@ Stable refusals include `MODEL_GLB_INVALID`, `MODEL_HASH_MISMATCH`,
 `MODEL_SIDE_IMAGE_*` codes of [side images](#side-images).
 Manifest decoder failures retain `ASSET_MANIFEST_INVALID`. Licence and provider
 output-grant refusals retain the existing deploy codes. Pending human review is
-accepted by `validate`; `check` and shipping retain the manifest's human review gate and the
-golden's approver rule (a listed person, or an agent under a recorded delegation).
+accepted by `validate`; `check` and `build` keep the manifest's human review gate.
 The inspector has a 60-second local process deadline so malformed media cannot
 hold the synchronous validation hook indefinitely. The package's own tests inspect
 their GLBs in-process instead (`inspectModelInProcess` in `src/model.ts`), with no
@@ -421,7 +377,7 @@ These optional additions require no changes to a single-level manifest.
 A model may ship its look-dev maps beside its `.glb` with Assetgrove's hand-off
 fields: `output.groom`, `output.textures`, `output.eyes` and, per profile tier,
 `output.tiers.<tier>.<field>` (shapes in the
-[shared contract](../../../docs/protocols/shared-contracts.md#3d-model-assets)), for example:
+[model contract](../../asset-formats/README.md#3d-model-assets)), for example:
 
 ```json
 "sideImages": "beside",
@@ -473,17 +429,16 @@ models into reviewed `<assetId>.glb` files with a `models.json` delivery index.
 Declared sibling levels ship as `<assetId>.lod-<index>.glb`; the index rewrites their
 paths to reviewed basenames and retains hashes, counts and tier selections.
 The licence report includes both kinds. Model-only builds do not require a sprite
-style profile or a 2D sprite golden; their presentation is owned by world content.
-The existing world-content renderer loader loads these GLBs and their animation
-clips. A retained browser journey generates a throwaway rigged idle fixture,
-validates its bytes through the CLI, then loads it through that live renderer
-seam. No binary model fixture is committed.
+style profile; their presentation is owned by world content.
+The world-content renderer loader loads these GLBs and their animation
+clips. The model journeys (`test/model-assets.journey.test.ts`) generate throwaway rigged
+fixtures and validate their bytes through the CLI. No binary model fixture is committed.
 
 ## Audio
 
-A world may put `kind: "audio"` version-2 manifests in `assets/manifests/<assetId>/audio.json`
+A world may put `kind: "audio"` version-3 manifests in `assets/manifests/<assetId>/audio.json`
 (issue 474; shapes and refusal codes in the
-[shared contract](../../../docs/protocols/shared-contracts.md#audio-assets)) and declares
+[audio contract](../../asset-formats/README.md#audio-assets)) and declares
 `reference/audio-target.json`, for example the fixture's:
 
 ```json
