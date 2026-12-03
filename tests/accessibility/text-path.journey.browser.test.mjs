@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -150,20 +150,11 @@ it("completes every Wave 4 journey without the canvas", async () => {
         (url) => url.pathname === "/src/renderer.ts",
         (route) => route.abort(),
       );
-      const report = [];
       const axe = async () => {
         await page.addScriptTag({
           content: await readFile(require.resolve("axe-core/axe.min.js"), "utf8"),
         });
         const result = await page.evaluate(() => globalThis.axe.run());
-        // The §19 accessibility report: each axe run's rule outcomes, for qualify:wave4.
-        report.push({
-          step: report.length + 1,
-          viewport: page.viewportSize(),
-          violations: result.violations.map((v) => v.id),
-          passes: result.passes.length,
-          incomplete: result.incomplete.map((v) => v.id),
-        });
         return result.violations.map((v) => v.id);
       };
       const focusedKey = () =>
@@ -470,12 +461,6 @@ it("completes every Wave 4 journey without the canvas", async () => {
         .boundingBox();
       expect(box.x >= 0 && box.x + box.width <= 320).toBe(true);
       expect(await axe()).toEqual([]);
-      const evidence = process.env.CLOCKGROVE_WAVE4_EVIDENCE;
-      if (evidence)
-        await writeFile(
-          path.join(evidence, "accessibility-report.json"),
-          `${JSON.stringify({ axeVersion: require("axe-core/package.json").version, webgl: false, runs: report }, null, 2)}\n`,
-        );
     } finally {
       await browser?.close();
       await server.close();

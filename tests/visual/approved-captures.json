@@ -1,5 +1,5 @@
 {
-  "note": "Approvals of the Wave 4 §15.3 golden captures. An entry {\"file\", \"sha256\"} approves one capture file at one SHA-256, written \"sha256:<hex>\" exactly as the visual suite writes it into captures.json and qualify:wave4 into the manifest; qualify:wave4 reports any other capture as pending or changed. The review block names its approver: a person listed in approvers.json, or an agent citing a delegation approvers.json records; `clockgrove-assets check` refuses any other. A person approves a capture in a reviewed change, or an agent does on the owner's recorded delegation; CI never approves.",
+  "note": "Approvals of the Wave 4 §15.3 golden captures. An entry {\"file\", \"sha256\"} approves one capture file at one SHA-256, written \"sha256:<hex>\" exactly as the visual suite writes it into captures.json; the capture tool reports any other capture as pending or changed. The review block names its approver: a person listed in approvers.json, or an agent citing a delegation approvers.json records; `clockgrove-assets check` refuses any other. A person approves a capture in a reviewed change, or an agent does on the owner's recorded delegation; CI never approves.",
   "approvals": [
     {
       "file": "daylight-dry@1536x864.png",

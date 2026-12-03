@@ -3,10 +3,10 @@ import { defineConfig } from "vitest/config";
 
 const root = path.resolve(import.meta.dirname, "..");
 
-// The capture tool (issue 619): `scripts/capture-world.mjs` and `qualify:wave4` (`pnpm test:visual`)
-// draw the golden states through this config, by hand, to produce pictures a person approves. No
-// CI test run uses it, so the per-file limit does not apply (docs/runbooks/testing.md). It needs the
-// pinned Playwright Chromium.
+// The capture tool (issue 619): `scripts/capture-world.mjs` (`pnpm capture:world`) and the fixture
+// caller in tests/visual/README.md draw the golden states through this config, by hand, to produce
+// pictures a person approves. No CI test run uses it, so the per-file limit does not apply. It needs
+// the pinned Playwright Chromium.
 export default defineConfig({
   root,
   // TEMPORARY until clockgrove/clockgrove#666: the engine's native harness runs the capture again in
