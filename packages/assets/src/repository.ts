@@ -2,52 +2,31 @@ import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "n
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  type AssetManifest,
+  type AssetStyleProfile,
   type AudioTargetProfile,
-  ContractDecodeError,
+  decodeAssetManifest,
+  decodeAssetStyleProfile,
   decodeAudioAssetManifest,
   decodeAudioTargetProfile,
   decodeModelAssetManifest,
   decodeModelTargetProfile,
+  decodePackPresentation,
   type ModelAssetManifest,
   type ModelTargetProfile,
   modelSideImages,
-} from "@clockgrove/contracts";
-import { type AssetManifest, decodeAssetManifest } from "@clockgrove/contracts/asset-manifest";
-import {
-  type AssetStyleProfile,
-  decodeAssetStyleProfile,
-} from "@clockgrove/contracts/asset-style-profile";
-import type { GoldenApprover } from "./approval.js";
+  type PackPresentation,
+} from "@clockgrove/asset-formats";
+import { ContractDecodeError } from "@clockgrove/contracts";
 import type { AssetEntry } from "./atlas.js";
 import type { AudioManifestFile } from "./audio.js";
-import { decodePackPresentation, type PackPresentation } from "./presentation.js";
-import type { SceneCamera } from "./scene.js";
 
 export const repositoryRoot = resolve(fileURLToPath(import.meta.url), "../../../..");
 
-export interface GoldenRecord {
-  camera: SceneCamera;
-  simulationTimeMs: number;
-  rainIntensity: number;
-  selectedObjectId: string | null;
-  sceneSha256: string;
-  approval: {
-    status: "pending" | "approved";
-    approver: GoldenApprover | null;
-    approvedSceneSha256: string | null;
-  };
-}
 export interface ManifestFile extends AssetEntry {
   /** Repository-relative path of the manifest JSON. */
   readonly path: string;
 }
-export interface PackScene {
-  readonly packDir: string;
-  readonly presentation: PackPresentation;
-  readonly placements: Map<string, [number, number]>;
-  readonly paths: [[number, number], [number, number]][];
-}
-
 const names = (dir: string, suffix: string): string[] =>
   existsSync(dir)
     ? readdirSync(dir)
@@ -73,19 +52,6 @@ export function decodeAs<T>(code: string, decode: () => T): T {
     if (error instanceof ContractDecodeError) throw new Error(`${code}: ${error.message}`);
     throw error;
   }
-}
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-const invalidScene = (file: string, detail: string) =>
-  new Error(`PACK_SCENE_INVALID: ${file}: ${detail}`);
-/** A wire point: at least two `{ "$bigint": "<integer>" }` coordinates, of which x and y are read. */
-function point(value: unknown, file: string, field: string): [number, number] {
-  const integer = (c: unknown) =>
-    isRecord(c) && typeof c.$bigint === "string" && /^-?\d+$/u.test(c.$bigint);
-  if (!Array.isArray(value) || value.length < 2 || !integer(value[0]) || !integer(value[1]))
-    throw invalidScene(file, `${field} must list integer { "$bigint" } coordinates`);
-  return [Number(value[0].$bigint), Number(value[1].$bigint)];
 }
 
 /** Presentation data lives beside presentation.json, outside the simulation pack hash. */
@@ -146,74 +112,6 @@ export function readPackPresentations(root: string, worldRoot = "worlds"): PackP
       return decodeAs("PRESENTATION_INVALID", () => decodePackPresentation(readJson(file), file));
     });
 }
-
-export function readPackScenes(root: string, worldRoot = "worlds"): PackScene[] {
-  const directories = presentationDirectories(root, worldRoot);
-  const sceneBase =
-    worldRoot === "worlds" || worldRoot.startsWith("worlds/")
-      ? join(root, "worlds")
-      : join(root, worldRoot);
-  return directories.sort().map((pack) => {
-    const packDir = relative(sceneBase, pack) || ".";
-    const placements = new Map<string, [number, number]>();
-    for (const name of names(join(pack, "resources/actors"), ".json")) {
-      const file = join(pack, "resources/actors", name);
-      const actor = readJson(file);
-      if (actor.placement === undefined || actor.placement === null) continue;
-      if (typeof actor.id !== "string")
-        throw invalidScene(file, "a placed actor needs a string id");
-      if (!isRecord(actor.placement)) throw invalidScene(file, "placement must be an object");
-      placements.set(actor.id, point(actor.placement.coordinates, file, "placement.coordinates"));
-    }
-    const paths: PackScene["paths"] = [];
-    for (const name of names(join(pack, "resources/spaces"), ".json")) {
-      const file = join(pack, "resources/spaces", name);
-      const graph = readJson(file).anchorGraph;
-      if (graph === undefined || graph === null) continue;
-      if (
-        !isRecord(graph) ||
-        !Array.isArray(graph.anchors ?? []) ||
-        !Array.isArray(graph.edges ?? [])
-      )
-        throw invalidScene(file, "anchorGraph must hold anchor and edge arrays");
-      const anchors = new Map<string, [number, number]>();
-      for (const [index, anchor] of ((graph.anchors ?? []) as unknown[]).entries()) {
-        if (!isRecord(anchor) || typeof anchor.anchorId !== "string")
-          throw invalidScene(file, `anchorGraph.anchors[${index}] needs a string anchorId`);
-        anchors.set(
-          anchor.anchorId,
-          point(anchor.coordinates, file, `anchorGraph.anchors[${index}].coordinates`),
-        );
-      }
-      for (const [index, edge] of ((graph.edges ?? []) as unknown[]).entries()) {
-        const from = isRecord(edge) ? anchors.get(edge.from as string) : undefined;
-        const to = isRecord(edge) ? anchors.get(edge.to as string) : undefined;
-        if (from === undefined || to === undefined)
-          throw invalidScene(file, `anchorGraph.edges[${index}] must join two declared anchors`);
-        paths.push([from, to]);
-      }
-    }
-    const presentationFile = join(pack, "presentation.json");
-    const json = readJson(presentationFile);
-    const presentation = decodeAs("PRESENTATION_INVALID", () =>
-      decodePackPresentation(json, presentationFile),
-    );
-    return {
-      packDir,
-      presentation,
-      placements,
-      paths,
-    };
-  });
-}
-
-export const goldenPaths = (root: string, packDir: string, assetRoot = "assets") => ({
-  record: join(root, assetRoot, "goldens", `${packDir.replaceAll("/", "-")}.scene.json`),
-  image: join(root, assetRoot, "goldens", `${packDir.replaceAll("/", "-")}.scene.png`),
-});
-
-export const readGolden = (path: string): GoldenRecord | null =>
-  existsSync(path) ? (readJson(path) as GoldenRecord) : null;
 
 export function readMaterialSources(
   root: string,
