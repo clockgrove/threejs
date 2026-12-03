@@ -157,9 +157,7 @@ const captureGoldenStates = async (backend) => {
     };
     const evidenceRoot =
       process.env.CLOCKGROVE_CAPTURE_OUT ??
-      (process.env.CLOCKGROVE_WAVE4_EVIDENCE === undefined
-        ? await mkdtemp(path.join(os.tmpdir(), "clockgrove-wave4-visual-"))
-        : path.join(process.env.CLOCKGROVE_WAVE4_EVIDENCE, "visual"));
+      (await mkdtemp(path.join(os.tmpdir(), "clockgrove-visual-")));
     const out = backend === "webgpu" ? evidenceRoot : path.join(evidenceRoot, "webgl2");
     await mkdir(out, { recursive: true });
     if (!external)
@@ -946,10 +944,7 @@ const captureGoldenStates = async (backend) => {
         webVitals: vitals,
       };
       await writeFile(path.join(out, "captures.json"), `${JSON.stringify(report, null, 2)}\n`);
-      if (
-        backend === "webgl2" &&
-        (process.env.CLOCKGROVE_WAVE4_EVIDENCE !== undefined || external)
-      ) {
+      if (backend === "webgl2" && external) {
         const primary = JSON.parse(
           await readFile(path.join(evidenceRoot, "captures.json"), "utf8"),
         );
