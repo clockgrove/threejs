@@ -6,12 +6,12 @@ import { expect, it, onTestFailed } from "vitest";
 import { encodePng, repositoryRoot, sha256Hex } from "../src/index.js";
 
 // #358: on the ubuntu-26.04 runner this test reached its 30 s limit and timed out at it on run
-// 44394054837, with the assets suite taking 80 s beside the other packages' suites. It starts eleven
+// 44394054837, with the assets suite taking 80 s beside the other packages' suites. It started eleven
 // CLI processes, ten of them refused at the preflight. Those no longer load the Basis encoder's wasm
 // (`runAssetsCommand`), which cut a refused process from 0.62 s to 0.22 s on a developer host and the
 // test from 5.2 s to 3.4–4.1 s on one of its CPUs. 120 s is four times the runner figure, as #401 set
 // for the material pipeline; each process keeps its own 30 s limit.
-it("preflights the declared profile for every CLI action before changing reviewed or golden output", {
+it("preflights the declared profile for every CLI action before changing reviewed output", {
   timeout: 120_000,
 }, () => {
   let step = "fixture world";
@@ -25,14 +25,12 @@ it("preflights the declared profile for every CLI action before changing reviewe
   const profilePath = join(world, "reference/asset-style.json");
   const manifestPath = join(world, "assets/manifests/fixture-critter/idle.json");
   const reviewedPath = join(world, "assets/reviewed/keep.txt");
-  const goldenPath = join(world, "assets/goldens/keep.scene.json");
   try {
     for (const dir of [
       "reference",
       "assets/manifests/fixture-critter",
       "assets/source/fixture-critter",
       "assets/reviewed",
-      "assets/goldens",
     ])
       fs.mkdirSync(join(world, dir), { recursive: true });
     const original = join(repositoryRoot, "packages/assets");
@@ -42,7 +40,7 @@ it("preflights the declared profile for every CLI action before changing reviewe
     fs.symlinkSync(join(original, "node_modules"), join(assetPackage, "node_modules"));
     const manifest = JSON.parse(
       fs.readFileSync(
-        new URL("../../contracts/test/fixtures/asset-manifest/approved.json", import.meta.url),
+        new URL("../../asset-formats/test/fixtures/asset-manifest/approved.json", import.meta.url),
         "utf8",
       ),
     );
@@ -59,7 +57,6 @@ it("preflights the declared profile for every CLI action before changing reviewe
     fs.writeFileSync(manifestPath, JSON.stringify(manifest));
     fs.writeFileSync(join(world, manifest.source.path), bytes);
     fs.writeFileSync(reviewedPath, "reviewed sentinel");
-    fs.writeFileSync(goldenPath, "golden sentinel");
     const profile = JSON.parse(
       fs.readFileSync(join(repositoryRoot, "worlds/fixture/reference/asset-style.json"), "utf8"),
     );
@@ -75,14 +72,13 @@ it("preflights the declared profile for every CLI action before changing reviewe
         profile.sizes.actor.maxWidth = 3;
         fs.writeFileSync(profilePath, JSON.stringify(profile));
       }
-      for (const command of ["check", "build", "update-golden"]) {
+      for (const command of ["check", "build"]) {
         step = `${command} refused with ${failure}`;
         const result = run(command);
         expect(result.error).toBeUndefined();
         expect(result.status).toBe(1);
         expect(result.stderr).toContain(failure);
         expect(fs.readFileSync(reviewedPath, "utf8")).toBe("reviewed sentinel");
-        expect(fs.readFileSync(goldenPath, "utf8")).toBe("golden sentinel");
       }
     }
     step = "build with a fitting profile";
@@ -93,7 +89,6 @@ it("preflights the declared profile for every CLI action before changing reviewe
     expect(fs.readFileSync(join(world, "assets/license-report.md"), "utf8")).toContain(
       "fixture-critter",
     );
-    expect(fs.readFileSync(goldenPath, "utf8")).toBe("golden sentinel");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

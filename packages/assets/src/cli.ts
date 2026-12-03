@@ -9,14 +9,15 @@ import {
 } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import {
+  assetDeployRefusals,
+  decodeAssetManifest,
   decodeAudioAssetManifest,
   decodeModelAssetManifest,
   type ModelImageSet,
   type ModelTierImages,
   modelImageFields,
   modelSideImages,
-} from "@clockgrove/contracts";
-import { assetDeployRefusals, decodeAssetManifest } from "@clockgrove/contracts/asset-manifest";
+} from "@clockgrove/asset-formats";
 import { ImageUtils } from "@gltf-transform/core";
 import { approverRefusal, readApprovers } from "./approval.js";
 import { buildAtlases, packAtlas, reviewedFiles } from "./atlas.js";
@@ -26,15 +27,11 @@ import { licenseReport } from "./license-report.js";
 import { inspectModel, sideImageUris, validateModel } from "./model.js";
 import {
   decodeAs,
-  type GoldenRecord,
-  goldenPaths,
   type ManifestFile,
   type ModelManifestFile,
-  type PackScene,
   readAssetStyleProfile,
   readAudioManifests,
   readAudioTargetProfile,
-  readGolden,
   readJson,
   readManifests,
   readMaterialSources,
@@ -43,12 +40,9 @@ import {
   readModelManifests,
   readModelTargetProfile,
   readPackPresentations,
-  readPackScenes,
   repositoryRoot,
 } from "./repository.js";
-import { renderScene } from "./scene.js";
-import { goldenApprovalRefusal } from "./upload.js";
-import { sha256Hex, validateSource, worldPaletteProblems } from "./validate.js";
+import { validateSource, worldPaletteProblems } from "./validate.js";
 
 /** Invalid command usage: exits 2, like a malformed command line. */
 class UsageError extends Error {}
@@ -108,9 +102,7 @@ function* assetsCli(argv: readonly string[]): Generator<void, AssetsCliResult, v
   const worldRoot = external ? "." : "worlds/fixture";
   const assetRoot = external ? "assets" : "worlds/fixture/assets";
   const referenceRoot = external ? "reference" : "worlds/fixture/reference";
-  const fixtures = "packages/contracts/test/fixtures/asset-manifest";
-  const regenerate =
-    "run `pnpm --filter @clockgrove/assets run update-golden` and get it approved by a listed person or a delegated agent";
+  const fixtures = "packages/asset-formats/test/fixtures/asset-manifest";
   let files: ManifestFile[] = [];
   let models: ModelManifestFile[] = [];
   let audios: AudioManifestFile[] = [];
@@ -234,21 +226,6 @@ function* assetsCli(argv: readonly string[]): Generator<void, AssetsCliResult, v
     return result;
   }
 
-  function render(scene: PackScene, golden: GoldenRecord): Uint8Array {
-    return renderScene({
-      presentation: scene.presentation,
-      // Only deployable manifests, so the approved golden shows what upload ships; a bound
-      // pending or refused asset fails the render as a missing manifest.
-      entries: deployable,
-      placements: scene.placements,
-      paths: scene.paths,
-      camera: golden.camera,
-      simulationTimeMs: golden.simulationTimeMs,
-      rainIntensity: golden.rainIntensity,
-      selectedObjectId: golden.selectedObjectId,
-    });
-  }
-
   const read = (path: string) => (existsSync(path) ? readFileSync(path) : null);
   const same = (a: Uint8Array | null, b: Uint8Array) => a !== null && Buffer.compare(a, b) === 0;
   const reportPath = join(root, assetRoot, "license-report.md");
@@ -334,29 +311,6 @@ function* assetsCli(argv: readonly string[]): Generator<void, AssetsCliResult, v
       );
       if (refusal !== null) problems.push(refusal);
     }
-    const scenes = readPackScenes(root, worldRoot);
-    if (scenes.length === 0 && files.length > 0)
-      problems.push("GOLDEN_SCENE_REQUIRED: world presentation metadata is missing");
-    for (const scene of scenes) {
-      const paths = goldenPaths(root, scene.packDir, assetRoot);
-      const golden = readGolden(paths.record);
-      if (golden === null) {
-        problems.push(`golden ${scene.packDir}: no golden scene; ${regenerate}`);
-        continue;
-      }
-      try {
-        const png = render(scene, golden);
-        const refusal = goldenApprovalRefusal(
-          { ...golden, file: relative(root, paths.record) },
-          approvers,
-        );
-        if (!same(read(paths.image), png) || sha256Hex(png) !== golden.sceneSha256)
-          problems.push(`visual diff: ${scene.packDir} golden scene changed; ${regenerate}`);
-        else if (refusal !== null) problems.push(`golden ${scene.packDir}: ${refusal}`);
-      } catch (error) {
-        problems.push(`golden ${scene.packDir}: ${(error as Error).message}`);
-      }
-    }
     return problems;
   }
 
@@ -373,33 +327,6 @@ function* assetsCli(argv: readonly string[]): Generator<void, AssetsCliResult, v
         ...audios.map((f) => f.manifest),
       ]),
     );
-  }
-
-  function updateGolden(): void {
-    for (const scene of readPackScenes(root, worldRoot)) {
-      const paths = goldenPaths(root, scene.packDir, assetRoot);
-      const previous = readGolden(paths.record);
-      const record: GoldenRecord = previous ?? {
-        camera: { originXMm: 0, originYMm: 0, mmPerPixel: 50, width: 800, height: 600 },
-        simulationTimeMs: 43_200_000,
-        rainIntensity: 0,
-        selectedObjectId: scene.presentation.bindings[0]?.objectId ?? null,
-        sceneSha256: "",
-        approval: { status: "pending", approver: null, approvedSceneSha256: null },
-      };
-      const png = render(scene, record);
-      const sceneSha256 = sha256Hex(png);
-      const approval =
-        sceneSha256 === record.sceneSha256
-          ? record.approval
-          : { status: "pending" as const, approver: null, approvedSceneSha256: null };
-      mkdirSync(join(root, assetRoot, "goldens"), { recursive: true });
-      writeFileSync(paths.image, png);
-      writeFileSync(
-        paths.record,
-        `${JSON.stringify({ ...record, sceneSha256, approval }, null, 2)}\n`,
-      );
-    }
   }
 
   function validateOne(): string[] {
@@ -462,11 +389,11 @@ function* assetsCli(argv: readonly string[]): Generator<void, AssetsCliResult, v
   const command = argv[0];
   if (
     invalidArguments ||
-    !["check", "build", "update-golden", "validate"].includes(command ?? "") ||
+    !["check", "build", "validate"].includes(command ?? "") ||
     (external && (!existsSync(root) || !statSync(root).isDirectory()))
   ) {
     stderr.push(
-      "usage: clockgrove-assets check | build | update-golden [--world <directory>] | validate <manifest> --world <directory>",
+      "usage: clockgrove-assets check | build [--world <directory>] | validate <manifest> --world <directory>",
     );
     status = 2;
   } else {
@@ -483,8 +410,7 @@ function* assetsCli(argv: readonly string[]): Generator<void, AssetsCliResult, v
           const problems = check();
           for (const problem of problems) stderr.push(problem);
           status = problems.length > 0 ? 1 : 0;
-        } else if (command === "build") build();
-        else updateGolden();
+        } else build();
       }
       if (external && !status) stdout.push(JSON.stringify({ status: "ok", command }));
     } catch (error) {

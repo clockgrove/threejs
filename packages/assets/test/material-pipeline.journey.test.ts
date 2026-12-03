@@ -6,7 +6,7 @@ import {
   decodeAssetManifest,
   decodeAssetStyleProfile,
   MATERIAL_CHANNELS,
-} from "@clockgrove/contracts";
+} from "@clockgrove/asset-formats";
 import { expect, it, onTestFailed } from "vitest";
 import { runAssetsCli } from "../src/cli.js";
 import {
@@ -16,7 +16,6 @@ import {
   materialAtlasFiles,
   readManifests,
   sha256Hex,
-  uploadReviewedAssets,
   validateSource,
 } from "../src/index.js";
 
@@ -25,7 +24,7 @@ const budgets = JSON.parse(
 ).budgets;
 const template = JSON.parse(
   readFileSync(
-    new URL("../../contracts/test/fixtures/asset-manifest/approved.json", import.meta.url),
+    new URL("../../asset-formats/test/fixtures/asset-manifest/approved.json", import.meta.url),
     "utf8",
   ),
 );
@@ -283,35 +282,6 @@ it("validates generated fixture-style actor and prop images through CLI, packing
       width: 8,
       height: 8,
     });
-    step = "reviewed delivery";
-    const stored = new Map<string, Uint8Array>();
-    const result = await uploadReviewedAssets(
-      {
-        head: async (key) => stored.has(key),
-        put: async (key, bytes) => {
-          stored.set(key, bytes);
-        },
-      },
-      {
-        entries,
-        profile,
-        golden: {
-          file: "goldens/test.scene.json",
-          sceneSha256: "a".repeat(64),
-          approval: {
-            status: "approved",
-            approver: { kind: "person", login: "test-person" },
-            approvedSceneSha256: "a".repeat(64),
-          },
-        },
-        // A test-only registry; the repository's approvers.json does not list this person.
-        approvers: { people: [{ login: "test-person" }], delegations: [] },
-      },
-    );
-    expect(result.uploaded.length).toBe(stored.size);
-    const normal = textures.find((t) => t.channel === "normal" && t.density === 1)!;
-    expect(stored.has(`sha256/${sha256Hex(normal.compressed)}`)).toBe(true);
-    expect(stored.has(`sha256/${sha256Hex(normal.png)}`)).toBe(true);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

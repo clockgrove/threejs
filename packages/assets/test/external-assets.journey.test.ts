@@ -1,19 +1,11 @@
 import { spawnSync } from "node:child_process";
-import {
-  cpSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { decodePackPresentation } from "@clockgrove/asset-formats";
 import { expect, it } from "vitest";
 import { runAssetsCli } from "../src/cli.js";
-import { ATLAS_ID, decodePng, encodePng, repositoryRoot, sha256Hex } from "../src/index.js";
-import { decodePackPresentation } from "../src/presentation.js";
+import { ATLAS_ID, encodePng, repositoryRoot, sha256Hex } from "../src/index.js";
 
 it.each(["pixel", "cartoon", "painterly"])(
   "builds and reviews an external %s world through the pinned CLI",
@@ -32,7 +24,7 @@ it.each(["pixel", "cartoon", "painterly"])(
       expect([empty.status, empty.stderr.includes("ASSETS_REQUIRED")]).toEqual([1, true]);
       const manifest = JSON.parse(
         readFileSync(
-          join(repositoryRoot, "packages/contracts/test/fixtures/asset-manifest/approved.json"),
+          join(repositoryRoot, "packages/asset-formats/test/fixtures/asset-manifest/approved.json"),
           "utf8",
         ),
       );
@@ -84,7 +76,7 @@ it.each(["pixel", "cartoon", "painterly"])(
       writeFileSync(join(world, manifest.source.path), bytes);
       expect(run("validate", path).status).toBe(0);
       expect(run("validate", join(world, "missing.json")).status).toBe(2);
-      const outside = join(repositoryRoot, "packages/contracts/test/fixtures/asset-manifest");
+      const outside = join(repositoryRoot, "packages/asset-formats/test/fixtures/asset-manifest");
       expect(run("validate", join(outside, "approved.json")).stderr).toContain(
         "ASSET_PATH_INVALID",
       );
@@ -186,38 +178,6 @@ it.each(["pixel", "cartoon", "painterly"])(
       expect(readFileSync(join(world, "assets/license-report.md"), "utf8")).toContain(
         manifest.assetId,
       );
-      expect(run("check").stderr).toContain("golden");
-      expect(run("update-golden").status).toBe(0);
-      const goldenPath = join(world, "assets/goldens/reference.scene.json");
-      // The world's own registry records a test-only person and delegation.
-      writeFileSync(
-        join(world, "approvers.json"),
-        JSON.stringify({
-          people: [{ login: "synthetic-person" }],
-          delegations: [
-            { id: "test-delegation", owner: "test", date: "2026-11-18", grant: "test" },
-          ],
-        }),
-      );
-      const approve = () => {
-        const golden = JSON.parse(readFileSync(goldenPath, "utf8"));
-        expect(golden.approval).toEqual({
-          status: "pending",
-          approver: null,
-          approvedSceneSha256: null,
-        });
-        golden.approval = {
-          status: "approved",
-          approver: { kind: "agent", agent: "synthetic-agent", delegation: "test-delegation" },
-          approvedSceneSha256: golden.sceneSha256,
-        };
-        writeFileSync(goldenPath, JSON.stringify(golden));
-      };
-      expect(run("check").stderr).toContain(
-        "GOLDEN_NOT_APPROVED: assets/goldens/reference.scene.json: not approved",
-      );
-      approve();
-      expect(run("update-golden").status).toBe(0);
       const pinned = spawnSync(
         process.execPath,
         [
@@ -229,46 +189,6 @@ it.each(["pixel", "cartoon", "painterly"])(
         { cwd: world, encoding: "utf8", timeout: 30_000 },
       );
       expect([pinned.status, pinned.stdout]).toEqual([0, '{"status":"ok","command":"check"}\n']);
-      if (style === "pixel") {
-        const record = readFileSync(goldenPath, "utf8");
-        // A listed person passes; a bare reviewer name, a bot, an unlisted person and an agent
-        // citing no recorded delegation are refused with the golden's file named.
-        for (const [approval, refusal] of [
-          [{ approver: { kind: "person", login: "synthetic-person" } }, ""],
-          [{ approver: undefined, reviewer: "synthetic-person" }, "GOLDEN_APPROVER_REQUIRED"],
-          [{ approver: { kind: "person", login: "renovate[bot]" } }, "GOLDEN_REVIEWER_NOT_HUMAN"],
-          [{ approver: { kind: "person", login: "anyone" } }, "GOLDEN_APPROVER_UNRECOGNISED"],
-          [{ approver: { kind: "agent", agent: "a" } }, "GOLDEN_DELEGATION_UNRECOGNISED"],
-        ] as const) {
-          const golden = JSON.parse(record);
-          Object.assign(golden.approval, approval);
-          writeFileSync(goldenPath, JSON.stringify(golden));
-          const result = run("check");
-          if (refusal === "") expect(result.status).toBe(0);
-          else
-            expect([result.status, result.stderr]).toEqual([
-              1,
-              expect.stringContaining(`${refusal}: assets/goldens/reference.scene.json:`),
-            ]);
-        }
-        writeFileSync(goldenPath, record);
-        // Malformed world data is a coded input refusal (exit 1), not an internal error (70).
-        const actors = join(world, "reference/resources/actors");
-        const actorPath = join(
-          actors,
-          readdirSync(actors)
-            .filter((name) => name.endsWith(".json"))
-            .sort()[0] as string,
-        );
-        const actor = readFileSync(actorPath, "utf8");
-        writeFileSync(actorPath, JSON.stringify({ ...JSON.parse(actor), placement: {} }));
-        const bad = run("check");
-        expect([bad.status, bad.stderr]).toEqual([
-          1,
-          expect.stringContaining("PACK_SCENE_INVALID"),
-        ]);
-        writeFileSync(actorPath, actor);
-      }
       if (style === "painterly") {
         // The small binary placeholder has already passed under the same soft-alpha profile.
         const painted = new Uint8Array(300 * 300 * 4);
@@ -283,21 +203,9 @@ it.each(["pixel", "cartoon", "painterly"])(
         writeFileSync(path, JSON.stringify(manifest));
         writeFileSync(join(world, manifest.source.path), png);
         expect(run("validate", path).status).toBe(0);
+        expect(run("check").stderr).toContain("stale");
         expect(run("build").status).toBe(0);
-        const changed = run("check");
-        expect(changed.status).toBe(1);
-        expect(changed.stderr).toContain("visual diff");
-        expect(run("update-golden").status).toBe(0);
-        approve();
         expect(run("check").status).toBe(0);
-        // Soft alpha blends over the grass (noon, [88, 140, 72]); the golden stays opaque.
-        const scene = decodePng(readFileSync(join(world, "assets/goldens/reference.scene.png")));
-        const pixels = new Set<string>();
-        for (let i = 0; i < scene.rgba.length; i += 4)
-          pixels.add(scene.rgba.slice(i, i + 4).join());
-        expect([...pixels].filter((p) => !p.endsWith(",255"))).toEqual([]);
-        expect(pixels).toContain("38,111,163,255");
-        expect(pixels).toContain("97,158,64,255");
       }
       const provenance = manifest.provenance;
       manifest.provenance = { prompt: provenance.prompt, references: provenance.references };
