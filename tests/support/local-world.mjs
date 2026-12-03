@@ -17,8 +17,10 @@ export const DEV_WORLD = path.join(root, ".clockgrove/scripts/dev-world.mjs");
 const READY_MS = 120_000;
 
 /**
- * Starts `node .clockgrove/scripts/dev-world.mjs --port 0 --seed <seed>` (and `--pack <pack>` when
- * given) and resolves once it prints its ready line. `stop()` sends SIGTERM and resolves with the
+ * Starts `node .clockgrove/scripts/dev-world.mjs --port 0 --seed <seed>` (and `--pack <pack>` and
+ * `--scenario <scenario>` when given) and resolves once it prints its ready line. A scenario brings
+ * the world into one of its pack's named states before the ready line (the engine's runtime runbook,
+ * "Local world scenarios"). `stop()` sends SIGTERM and resolves with the
  * command's exit code (0 once the world and its database are gone); `exited` resolves with it too.
  * `inheritStderr` passes the world's progress and logs through; otherwise they are kept for errors.
  * Aborting `signal` stops the world with SIGTERM, also before its ready line.
@@ -26,6 +28,7 @@ const READY_MS = 120_000;
 export async function startLocalWorld({
   seed,
   pack,
+  scenario,
   hours,
   port = 0,
   inheritStderr = false,
@@ -35,6 +38,7 @@ export async function startLocalWorld({
   if (!seed) throw new Error("A local world needs a fixed --seed");
   const args = [DEV_WORLD, "--port", String(port), "--seed", seed];
   if (pack !== undefined) args.push("--pack", path.resolve(root, pack));
+  if (scenario !== undefined) args.push("--scenario", scenario);
   if (hours !== undefined) args.push("--hours", String(hours));
   const world = spawn(process.execPath, args, {
     cwd: root,
