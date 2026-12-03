@@ -18,7 +18,10 @@ it("serves and builds an external world's theme and static assets, refusing inva
   let server;
   try {
     const shell = JSON.parse(
-      await readFile(new URL("../../../worlds/fixture/shell.json", import.meta.url), "utf8"),
+      await readFile(
+        new URL("../../../.clockgrove/worlds/fixture/shell.json", import.meta.url),
+        "utf8",
+      ),
     );
     shell.name = "External Harbor & Light";
     shell.wordmark = "External Harbor";
@@ -40,7 +43,7 @@ it("serves and builds an external world's theme and static assets, refusing inva
       const [checkout, world] = process.argv.slice(1);
       const { encodePng } = await import(pathToFileURL(join(checkout, 'packages/assets/src/png.ts')));
       const { sha256Hex } = await import(pathToFileURL(join(checkout, 'packages/assets/src/validate.ts')));
-      const manifest = JSON.parse(readFileSync(join(checkout, 'packages/contracts/test/fixtures/asset-manifest/approved.json')));
+      const manifest = JSON.parse(readFileSync(join(checkout, 'packages/asset-formats/test/fixtures/asset-manifest/approved.json')));
       const rgba = new Uint8Array(64);
       rgba.set([32,32,32,255],20); rgba.set([128,128,128,255],40);
       const png = encodePng({width:4,height:4,rgba});

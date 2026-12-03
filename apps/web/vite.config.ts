@@ -9,11 +9,14 @@ const shell = process.env.CLOCKGROVE_WORLD_SHELL
   ? readWorldShell(JSON.parse(readFileSync(process.env.CLOCKGROVE_WORLD_SHELL, "utf8")))
   : neutralShell;
 // The world's presentation records, from which the client derives effects, lighting and materials;
-// unset, the fixture's, as the assets below default to the fixture's reviewed output.
+// unset, the pinned engine's fixture world's, as the assets below default to this repository's
+// reviewed art for that world.
 const { presentationVersion, presentations } = JSON.parse(
   readFileSync(
     process.env.CLOCKGROVE_WORLD_PRESENTATION ??
-      fileURLToPath(new URL("../../worlds/fixture/reference/runtime.json", import.meta.url)),
+      fileURLToPath(
+        new URL("../../.clockgrove/worlds/fixture/reference/runtime.json", import.meta.url),
+      ),
     "utf8",
   ),
 );
@@ -35,7 +38,7 @@ if (assets !== undefined && (!assets.trim() || !statSync(publicDir).isDirectory(
   throw new Error(`CLOCKGROVE_WORLD_ASSETS must name a directory: ${assets}`);
 
 export default defineConfig({
-  esbuild: { jsx: "automatic" },
+  oxc: { jsx: { runtime: "automatic" } },
   define: {
     __WORLD_SHELL__: JSON.stringify(shell),
     __WORLD_PRESENTATION__: JSON.stringify(presentation),

@@ -1,11 +1,7 @@
 import { readFileSync } from "node:fs";
-import {
-  decodeSceneMaterialDelivery,
-  type SceneMaterialDelivery,
-} from "@clockgrove/assets/presentation";
+import { decodeSceneMaterialDelivery, type SceneMaterialDelivery } from "@clockgrove/asset-formats";
 import { SceneCompatibilityError } from "@clockgrove/contracts";
 import { expect, it } from "vitest";
-import { snapshot } from "../../../packages/client/test/convergence-fixture.js";
 import { decodeWorldPresentations, lookScene } from "../src/scene-look.js";
 import {
   MATERIAL_DELIVERY_BUDGET,
@@ -13,6 +9,7 @@ import {
   selectMaterialRendition,
 } from "../src/world-scene-adapter.js";
 import { Headless3DAdapter } from "./headless-3d-adapter.js";
+import { snapshot } from "./scene-socket-fixture.js";
 
 it("derives effects, lighting and materials from the feed's facts and the world's presentation, and delivers every channel while an albedo-only client selects density within budgets", () => {
   const declared = JSON.parse(
@@ -200,7 +197,7 @@ it("derives effects, lighting and materials from the feed's facts and the world'
     decodeWorldPresentations(
       JSON.parse(
         readFileSync(
-          new URL("../../../worlds/fixture/reference/runtime.json", import.meta.url),
+          new URL("../../../.clockgrove/worlds/fixture/reference/runtime.json", import.meta.url),
           "utf8",
         ),
       ),
@@ -240,7 +237,7 @@ it("derives effects, lighting and materials from the feed's facts and the world'
 it("draws each actor in its activity's family when the pack draws it, and refuses a malformed record naming the field", () => {
   const runtime = JSON.parse(
     readFileSync(
-      new URL("../../../worlds/fixture/reference/runtime.json", import.meta.url),
+      new URL("../../../.clockgrove/worlds/fixture/reference/runtime.json", import.meta.url),
       "utf8",
     ),
   );

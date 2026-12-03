@@ -1,6 +1,5 @@
 import { ContractDecodeError, decodeScenePatch, decodeSceneSurfaces } from "@clockgrove/contracts";
 import { expect, it } from "vitest";
-import { scope, snapshot } from "../../../packages/client/test/convergence-fixture.js";
 import { decodeWorldPresentations } from "../src/scene-look.js";
 import {
   bootStatusText,
@@ -11,6 +10,7 @@ import {
 } from "../src/world-boot.js";
 import { objectSurfacePoint, surfaceSentences } from "../src/world-scene-adapter.js";
 import { Headless3DAdapter } from "./headless-3d-adapter.js";
+import { scope, snapshot } from "./scene-socket-fixture.js";
 
 // Issue 267 / 648: the feed carries surface facts; the client derives the look from them and the
 // pack's presentation, never stored, the same for a snapshot, a replay and a set_surfaces patch.
