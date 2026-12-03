@@ -1,4 +1,4 @@
-import type { SurfaceTier } from "@clockgrove/assets/presentation";
+import type { SurfaceTier } from "@clockgrove/asset-formats";
 import {
   applyScenePatch,
   emptyScene,

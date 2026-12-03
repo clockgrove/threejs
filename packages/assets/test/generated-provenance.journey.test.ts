@@ -3,14 +3,14 @@ import {
   assetDeployRefusals,
   decodeAssetManifest,
   decodeAssetStyleProfile,
-} from "@clockgrove/contracts";
+} from "@clockgrove/asset-formats";
 import { expect, it } from "vitest";
 import { encodePng, licenseReport, sha256Hex, validateSource } from "../src/index.js";
 
 it("accepts larger painterly generated art and enforces provider output grants without relabelling", () => {
   const template = JSON.parse(
     readFileSync(
-      new URL("../../contracts/test/fixtures/asset-manifest/approved.json", import.meta.url),
+      new URL("../../asset-formats/test/fixtures/asset-manifest/approved.json", import.meta.url),
       "utf8",
     ),
   );

@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
-const { decodeAssetManifest } = await import("../../../packages/contracts/src/index.ts");
+const { decodeAssetManifest } = await import("../../../packages/asset-formats/src/index.ts");
 const { encodePng } = await import("../../../packages/assets/src/png.ts");
 const { sha256Hex } = await import("../../../packages/assets/src/validate.ts");
 const manifests = "worlds/fixture/assets/manifests";

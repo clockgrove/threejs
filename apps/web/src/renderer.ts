@@ -1,7 +1,4 @@
-import {
-  decodeSceneMaterialDelivery,
-  type SceneMaterialDelivery,
-} from "@clockgrove/assets/presentation";
+import { decodeSceneMaterialDelivery, type SceneMaterialDelivery } from "@clockgrove/asset-formats";
 import { applyScenePatch } from "@clockgrove/client";
 import type {
   ObjectId,
