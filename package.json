@@ -1,0 +1,32 @@
+{
+  "name": "@clockgrove/threejs-root",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": "24.21.0"
+  },
+  "packageManager": "pnpm@12.9.1",
+  "scripts": {
+    "check": "biome check . && pnpm -r run check && node scripts/check-browser-tests.mjs && node scripts/design-tokens.mjs && design.md lint DESIGN.md",
+    "format": "biome check --write .",
+    "test": "pnpm -r run test",
+    "test:browser": "node .clockgrove/node_modules/vitest/vitest.mjs run --config tests/ci/vitest.browser.config.ts",
+    "dev:world": "node scripts/dev-world.mjs",
+    "capture:world": "node scripts/capture-world.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@clockgrove/client": "link:.clockgrove/packages/client",
+    "@clockgrove/contracts": "link:.clockgrove/packages/contracts",
+    "@google/design.md": "0.4.0",
+    "@types/node": "26.6.11",
+    "@typescript/native": "npm:typescript@7.0.2",
+    "axe-core": "4.14.1",
+    "playwright": "1.65.2",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "vitest": "5.1.2",
+    "yaml": "2.9.1"
+  }
+}
