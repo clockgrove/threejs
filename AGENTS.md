@@ -1,0 +1,45 @@
+# Clockgrove Three.js client: contributor and agent instructions
+
+These rules apply to human and agent contributors alike. [README.md](README.md) says what this repository is and how to run it.
+
+## This repository is public
+
+- Never commit credentials, tokens, personal data or private source, and never put them in an issue, a pull request or a log you publish. Use synthetic values in tests and reproductions.
+- Everything committed here is published under the MIT licence; [REUSE.toml](REUSE.toml) gives every file its licence and copyright, and `reuse lint` checks it. Code, data or art that is not original work of this project needs an annotation there naming its source and licence.
+
+## A client, nothing upstream
+
+- This repository is a client of [Clockgrove](https://github.com/clockgrove/clockgrove). It holds the browser client, its asset formats and pipeline, the art of the test world and the client's tests. It never holds engine code, engine tests or world rules.
+- The engine never depends on this repository. Nothing here may be needed by the engine to build, test or run.
+- Tests here prove the client's behaviour. A test that proves what the engine does belongs in the engine.
+
+## Pin the engine by commit
+
+- `CLOCKGROVE_COMMIT` holds the one engine commit this repository builds against; `scripts/clockgrove.sh fetch` checks it out into `.clockgrove/`. Never point at a branch, a tag or a local engine clone.
+- Move the pin in its own pull request, with the fixes it needs (README.md, "The engine pin").
+- Node.js and pnpm versions follow the pinned engine: `mise.toml`, `package.json` `engines` and the workflows' `node-version` match its `engines.node`.
+
+## Talk to the engine only through its client SDK and the protocol
+
+- Application code imports the engine only as `@clockgrove/client` and `@clockgrove/contracts` (the pinned checkout's `packages/client` and `packages/contracts`), and talks to a running world only over the scene protocol and the HTTP routes the client SDK wraps. `tools/web-boundaries.mjs`, run by `pnpm check`, enforces the shell's and renderer's import boundaries.
+- Never import engine source outside those two packages: not `apps/runtime`, not `packages/application`, `persistence`, `kernel` or test helpers. The one exception is booting a local world for browser journeys and `pnpm dev:world`, which imports the engine's native world harness until the engine ships a supported command for it ([clockgrove/clockgrove#666](https://github.com/clockgrove/clockgrove/issues/666)). Every such import carries a `// TEMPORARY until clockgrove/clockgrove#666` comment; add none without it, and remove them all when that command lands.
+- Read the engine's fixture world (`.clockgrove/worlds/fixture/...`: packs, `runtime.json`, `shell.json`) from the pinned checkout; never copy it here. Its art (`worlds/fixture/assets`, `worlds/fixture/renderer`, `worlds/fixture/tools` and the reference style, audio and presentation files) belongs to this repository.
+
+## Copy formats, never import them
+
+- A file format this client reads or writes is owned here, in `packages/asset-formats`, even when the engine has a copy. Never import a format from `@clockgrove/contracts`: the engine refers to assets by opaque id and may drop or change its copies at any commit.
+- When a format needs a decoding helper the engine exports publicly from `@clockgrove/contracts`, use it; when the helper is engine-internal, copy it into `packages/asset-formats`.
+- No backward compatibility before 1.0: change a format, schema or contract in place, with no migration code, compatibility shim or old-version test.
+
+## Tests
+
+- Keep only tests that prove a behaviour a person can see or rely on, through the real path. No fakes of GitHub or of the engine's services, no duplicate coverage.
+- No test file runs longer than 60 s (`scripts/test-file-limit.mjs`, loaded by every test config).
+- Pull requests run the fast tier: `pnpm check`, `pnpm test` and `reuse lint` (`.github/workflows/ci.yml`). Browser journeys need PostgreSQL and the pinned Chromium; they live only in `tests/ci/vitest.browser.config.ts` (`scripts/check-browser-tests.mjs` refuses Playwright anywhere else) and run in `.github/workflows/browser.yml`, nightly and on demand.
+- Visual captures (`pnpm capture:world`, `tests/visual/README.md`) are approved by a person, or by an agent on the owner's recorded delegation in `approvers.json`. CI never approves a capture.
+
+## Workflows
+
+- Pin every GitHub Action by full commit SHA with its version in a comment.
+- Never use `pgrep -f` or `pkill -f`; stop the processes you started by their process group or PID.
+- Run `pnpm format`, `pnpm check` and `pnpm test` before you push, and `CI=true pnpm test:browser` when you change what a journey covers.

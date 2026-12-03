@@ -1,0 +1,13 @@
+# REUSE 3.3 licence metadata (https://reuse.software/spec-3.3/), checked by `reuse lint` in
+# .github/workflows/ci.yml. When annotations overlap, the last match wins, so the list runs from the
+# whole repository to specific files. Every annotation overrides in-file text, so prose that quotes a
+# copyright line is not read as one.
+version = 1
+
+# Code, documentation, configuration and media (the test world's art, visual captures): this
+# project's own work.
+[[annotations]]
+precedence = "override"
+path = "**"
+SPDX-FileCopyrightText = "2026 Clockgrove"
+SPDX-License-Identifier = "MIT"

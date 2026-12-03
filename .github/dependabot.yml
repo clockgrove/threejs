@@ -1,0 +1,41 @@
+# Dependabot: weekly version updates after a 7-day cooldown, grouped per ecosystem as minor-and-patch
+# and majors, plus grouped security updates (no cooldown). The engine is pinned by commit in
+# CLOCKGROVE_COMMIT, not by a package version, so Dependabot never moves it.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+      majors:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [major]
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+      majors:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [major]
+      github-actions-security:
+        applies-to: security-updates
+        patterns: ["*"]
