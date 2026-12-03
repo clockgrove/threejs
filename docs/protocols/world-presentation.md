@@ -135,7 +135,7 @@ CLOCKGROVE_WORLD_PRESENTATION="$PWD/worlds/raccoons/runtime.json" \
 
 This build checks browser composition; use the local session to observe the authenticated
 runtime, theme and presentation together. Inside this repository the fixture development
-command is `pnpm dev:world`; `--hours` bounds its session.
+command is `pnpm dev:world`; `--hours` or `CLOCKGROVE_DEV_WORLD_HOURS` bounds its session.
 The world maintainer owns adding these commands to the external repository's workflow.
 
 ## External visual captures

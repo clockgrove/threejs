@@ -26,6 +26,8 @@ try {
     strict: true,
     allowPositionals: false,
   });
+  // CLOCKGROVE_DEV_WORLD_HOURS still bounds a session when --hours is not given.
+  values.hours ??= process.env.CLOCKGROVE_DEV_WORLD_HOURS;
   options = { seed: values.seed ?? DEFAULT_SEED, hours: values.hours };
   const given = [values.pack, values.shell, values.assets];
   if (given.some((value) => value !== undefined)) {
@@ -38,8 +40,11 @@ try {
     Object.assign(options, { pack, shell, assets });
   }
   if (!options.seed || options.seed.startsWith("--")) throw new Error("--seed must name a text");
-  if (values.hours !== undefined && !(Number(values.hours) > 0))
-    throw new Error(`--hours must be a positive number of hours, not "${values.hours}"`);
+  // The engine's own bound: at most 596 h, under Node's longest timer.
+  if (values.hours !== undefined && !(Number(values.hours) > 0 && Number(values.hours) <= 596))
+    throw new Error(
+      `--hours must be a number of hours above 0 and at most 596, not "${values.hours}"`,
+    );
 } catch (error) {
   process.stderr.write(`${error.message}\n${usage}\n`);
   process.exit(2);

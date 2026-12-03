@@ -48,8 +48,14 @@ export async function startLocalWorld({
   world.stderr?.setEncoding("utf8").on("data", (chunk) => {
     log = (log + chunk).slice(-16_384);
   });
+  // A parent that exits without stopping its world (a failed run, a closed terminal) still stops it.
+  const orphaned = () => world.kill("SIGTERM");
+  process.once("exit", orphaned);
   const exited = new Promise((resolve) =>
-    world.on("exit", (code, signal) => resolve(code ?? (signal === null ? 1 : 128))),
+    world.on("exit", (code, signal) => {
+      process.off("exit", orphaned);
+      resolve(code ?? (signal === null ? 1 : 128));
+    }),
   );
   const lines = createInterface({ input: world.stdout });
   let timer;
@@ -74,9 +80,15 @@ export async function startLocalWorld({
   lines.close();
   // Nothing else comes on stdout; keep it drained.
   world.stdout.resume();
-  const ready = JSON.parse(line);
-  if (ready.event !== "clockgrove.world.ready" || ready.version !== 1)
-    throw new Error(`Not a ready line: ${line}`);
+  let ready;
+  try {
+    ready = JSON.parse(line);
+  } catch {}
+  if (ready?.event !== "clockgrove.world.ready" || ready.version !== 1) {
+    world.kill("SIGTERM");
+    await exited;
+    throw new Error(`Not a ready line: ${line}\n${log}`);
+  }
   let stopped;
   return {
     ...ready,
