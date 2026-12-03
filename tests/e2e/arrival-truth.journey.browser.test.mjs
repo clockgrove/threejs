@@ -7,10 +7,7 @@ import { root, serveShell, withLocalWorld, worldRoute } from "../support/local-w
 // vite.config.ts reads the shell when each server loads its config, so it is set per server.
 async function serveShellOf(world, shellPack, options) {
   const previous = process.env.CLOCKGROVE_WORLD_SHELL;
-  process.env.CLOCKGROVE_WORLD_SHELL = path.join(
-    root,
-    `.clockgrove/worlds/${shellPack}/shell.json`,
-  );
+  process.env.CLOCKGROVE_WORLD_SHELL = path.join(root, `worlds/${shellPack}/shell.json`);
   try {
     return await serveShell(world, options);
   } finally {

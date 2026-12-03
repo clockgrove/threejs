@@ -175,10 +175,7 @@ const captureGoldenStates = async (backend) => {
     const out = backend === "webgpu" ? evidenceRoot : path.join(evidenceRoot, "webgl2");
     await mkdir(out, { recursive: true });
     if (!external)
-      process.env.CLOCKGROVE_WORLD_SHELL = path.join(
-        root,
-        ".clockgrove/worlds/fixture/reference/shell.json",
-      );
+      process.env.CLOCKGROVE_WORLD_SHELL = path.join(root, "worlds/fixture/reference/shell.json");
     const visible = (await scene()).entities.map(({ objectId }) => objectId);
     // An entity with needs is an actor; the entity read names each one's.
     const hasNeeds = async (id) => {
