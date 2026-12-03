@@ -613,7 +613,7 @@ body {
 .rw-actor-status {
   margin: 0;
   text-align: center;
-  color: #2f7d46;
+  color: var(--cg-v1-text-muted);
 }
 
 .rw-actor-portrait {
