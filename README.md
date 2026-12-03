@@ -39,7 +39,7 @@ bash scripts/clockgrove.sh toolchain postgresql pgvector
 pnpm dev:world
 ```
 
-`pnpm dev:world` starts a disposable local world (the engine's fixture world: a den, a porch, a cedar and three inhabitants) and serves this client against it. Open the address it prints. Ctrl-C stops everything and cleans up after itself. No account, API key or cloud resource is involved.
+`pnpm dev:world` starts the engine's local world (its fixture world, in a disposable database: a den, a porch, a cedar and three inhabitants) and serves this client against it. It prints the address to open and an owner and a player credential to sign in with; they are new every run. Ctrl-C stops everything and cleans up after itself. No account, API key or cloud resource is involved. `--pack`, `--shell` and `--assets` run another world's pack with its shell and art, and `--seed` makes its start repeatable.
 
 ## Status
 

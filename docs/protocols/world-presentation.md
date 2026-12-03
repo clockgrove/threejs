@@ -101,16 +101,20 @@ node ../threejs/scripts/dev-world.mjs \
 ```
 
 Supply all three options together. Paths resolve from the caller's working directory, so the
-world remains outside the checkout. The command provisions the selected pack in
-disposable PostgreSQL, starts the native workerd runtime and serves the web shell with the
-selected theme and static assets. It reads optional `runtime.json` beside the pack's manifest,
-serializing `model` into the runtime binding described below, and sets
-`CLOCKGROVE_WORLD_PRESENTATION` to that file, unless already set, so the web client derives the
-world's look from its `presentations`. An omitted runtime file uses neutral presentation and the
+world remains outside the checkout. The command runs the pinned engine's local world command
+(`.clockgrove/scripts/dev-world.mjs`), which provisions the selected pack in disposable
+PostgreSQL and starts the runtime, then serves the web shell against it with the selected theme
+and static assets. It reads optional `runtime.json` beside the pack's manifest,
+serializing `model` into the runtime binding described below. With `--pack` it sets
+`CLOCKGROVE_WORLD_PRESENTATION` to that file, replacing any value already set, so the web client
+derives the world's look from its `presentations`; without `--pack` it sets the engine's reference
+fixture's `runtime.json` only when the variable is not already set. An omitted runtime file uses neutral presentation and the
 generic model defaults.
 
-Open the printed URL and sign in with the printed local credential. That credential grants
-observation only. Ctrl-C stops the session and removes its database and runtime storage;
+Open the printed URL and sign in with one of the two printed local credentials, both taken from
+the engine's local world ready line: `owner` grants observe, inspect, command, clock, operate,
+repair and purchase; `player` grants observe and command. The world is disposable and its runtime
+listens on loopback only. Ctrl-C stops the session and removes its database and runtime storage;
 the existing four-hour session bound also stops it. This local composition is a development
 session, not a production deployment. A direct Vite invocation above serves/builds only the
 browser shell; it does not provision a runtime or configure authentication.
@@ -135,7 +139,7 @@ CLOCKGROVE_WORLD_PRESENTATION="$PWD/worlds/raccoons/runtime.json" \
 
 This build checks browser composition; use the local session to observe the authenticated
 runtime, theme and presentation together. Inside this repository the fixture development
-command is `pnpm dev:world`; `CLOCKGROVE_DEV_WORLD_HOURS` overrides its session bound.
+command is `pnpm dev:world`; `--hours` or `CLOCKGROVE_DEV_WORLD_HOURS` bounds its session.
 The world maintainer owns adding these commands to the external repository's workflow.
 
 ## External visual captures
@@ -245,7 +249,7 @@ and scope fields, using the pinned engine's contracts. It supplies that read-onl
 to the adapter:
 
 ```ts
-import { decodeSceneProjection } from "../threejs/.clockgrove/packages/contracts/src/index.ts";
+import { decodeSceneProjection } from "@clockgrove/contracts";
 import { ThreeWorldSceneAdapter } from "../threejs/apps/web/src/renderer.ts";
 import committed from "./snapshot.json";
 import { content } from "./content.ts";

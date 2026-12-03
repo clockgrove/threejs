@@ -12,7 +12,7 @@
     "check": "biome check . && pnpm -r run check && node scripts/check-browser-tests.mjs && node scripts/design-tokens.mjs && design.md lint DESIGN.md",
     "format": "biome check --write .",
     "test": "pnpm -r run test",
-    "test:browser": "node .clockgrove/node_modules/vitest/vitest.mjs run --config tests/ci/vitest.browser.config.ts",
+    "test:browser": "vitest run --config tests/ci/vitest.browser.config.ts",
     "dev:world": "node scripts/dev-world.mjs",
     "capture:world": "node scripts/capture-world.mjs"
   },

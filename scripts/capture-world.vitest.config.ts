@@ -6,19 +6,9 @@ const root = path.resolve(import.meta.dirname, "..");
 // The capture tool (issue 619): `scripts/capture-world.mjs` (`pnpm capture:world`) and the fixture
 // caller in tests/visual/README.md draw the golden states through this config, by hand, to produce
 // pictures a person approves. No CI test run uses it, so the per-file limit does not apply. It needs
-// the pinned Playwright Chromium.
+// the pinned Playwright Chromium, and the engine's local world command starts each world.
 export default defineConfig({
   root,
-  // TEMPORARY until clockgrove/clockgrove#666: the engine's native harness runs the capture again in
-  // a child with the engine's Vitest; every `vitest` import resolves to that one copy.
-  resolve: {
-    alias: [
-      {
-        find: /^vitest$/u,
-        replacement: path.join(root, ".clockgrove/node_modules/vitest/dist/index.js"),
-      },
-    ],
-  },
   test: {
     testTimeout: 30_000,
     hookTimeout: 30_000,

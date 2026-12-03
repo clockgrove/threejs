@@ -1,0 +1,194 @@
+// A local world for this repository's browser journeys, visual captures and `pnpm dev:world`: the
+// pinned engine's own command (`.clockgrove/scripts/dev-world.mjs`, its development runbook, "Local
+// world") run as a process, the way any client starts one. Its one stdout line, the ready line, names
+// the world's origin, scope and an owner's and a player's credential; everything else it prints goes
+// to stderr. SIGTERM stops the world and removes its database, and the command then exits 0. Nothing
+// here imports the engine: the world is reached through the protocol alone.
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import path from "node:path";
+import { createInterface } from "node:readline";
+import { fileURLToPath } from "node:url";
+
+export const root = fileURLToPath(new URL("../../", import.meta.url));
+/** The engine's local world command in the pinned checkout (`scripts/clockgrove.sh fetch`). */
+export const DEV_WORLD = path.join(root, ".clockgrove/scripts/dev-world.mjs");
+/** How long a world may take to print its ready line: initdb, the schema, provisioning, workerd. */
+const READY_MS = 120_000;
+
+/**
+ * Starts `node .clockgrove/scripts/dev-world.mjs --port 0 --seed <seed>` (and `--pack <pack>` when
+ * given) and resolves once it prints its ready line. `stop()` sends SIGTERM and resolves with the
+ * command's exit code (0 once the world and its database are gone); `exited` resolves with it too.
+ * `inheritStderr` passes the world's progress and logs through; otherwise they are kept for errors.
+ * Aborting `signal` stops the world with SIGTERM, also before its ready line.
+ */
+export async function startLocalWorld({
+  seed,
+  pack,
+  hours,
+  port = 0,
+  inheritStderr = false,
+  env = process.env,
+  signal,
+}) {
+  if (!seed) throw new Error("A local world needs a fixed --seed");
+  const args = [DEV_WORLD, "--port", String(port), "--seed", seed];
+  if (pack !== undefined) args.push("--pack", path.resolve(root, pack));
+  if (hours !== undefined) args.push("--hours", String(hours));
+  const world = spawn(process.execPath, args, {
+    cwd: root,
+    env,
+    stdio: ["ignore", "pipe", inheritStderr ? "inherit" : "pipe"],
+  });
+  const terminate = () => world.kill("SIGTERM");
+  if (signal?.aborted) terminate();
+  else signal?.addEventListener("abort", terminate, { once: true });
+  let log = "";
+  world.stderr?.setEncoding("utf8").on("data", (chunk) => {
+    log = (log + chunk).slice(-16_384);
+  });
+  // A parent that exits without stopping its world (a failed run, a closed terminal) still stops it.
+  const orphaned = () => world.kill("SIGTERM");
+  process.once("exit", orphaned);
+  const exited = new Promise((resolve) =>
+    world.on("exit", (code, signal) => {
+      process.off("exit", orphaned);
+      resolve(code ?? (signal === null ? 1 : 128));
+    }),
+  );
+  const lines = createInterface({ input: world.stdout });
+  let timer;
+  const line = await Promise.race([
+    once(lines, "line").then(([first]) => first),
+    exited.then((code) => {
+      throw new Error(`The local world exited ${code} before its ready line\n${log}`);
+    }),
+    new Promise((_, reject) => {
+      timer = setTimeout(
+        () => reject(new Error(`The local world printed no ready line in ${READY_MS} ms\n${log}`)),
+        READY_MS,
+      );
+    }),
+  ])
+    .catch(async (error) => {
+      world.kill("SIGTERM");
+      await exited;
+      throw error;
+    })
+    .finally(() => clearTimeout(timer));
+  lines.close();
+  // Nothing else comes on stdout; keep it drained.
+  world.stdout.resume();
+  let ready;
+  try {
+    ready = JSON.parse(line);
+  } catch {}
+  if (ready?.event !== "clockgrove.world.ready" || ready.version !== 1) {
+    world.kill("SIGTERM");
+    await exited;
+    throw new Error(`Not a ready line: ${line}\n${log}`);
+  }
+  let stopped;
+  return {
+    ...ready,
+    ready,
+    exited,
+    /** The world's stderr so far (empty when it is inherited). */
+    log: () => log,
+    stop() {
+      stopped ??= (async () => {
+        if (world.exitCode === null && world.signalCode === null) world.kill("SIGTERM");
+        return exited;
+      })();
+      return stopped;
+    },
+  };
+}
+
+/**
+ * Runs `journey(world)` against a local world started with `options` (see startLocalWorld), then
+ * stops it with SIGTERM, whether the journey passed or not, and resolves with the command's exit
+ * code, which the caller checks is 0. A journey's failure is thrown after the world stopped.
+ */
+export async function withLocalWorld(options, journey) {
+  const world = await startLocalWorld(options);
+  try {
+    await journey(world);
+  } catch (error) {
+    await world.stop();
+    throw error;
+  }
+  return world.stop();
+}
+
+/** The world route this client opens for a scope: `/worlds/<tenant>/<world>/<timeline>/<space>`. */
+export const worldRoute = (scope) =>
+  `/worlds/${[scope.tenantId, scope.worldId, scope.timelineId, scope.spaceId].map(encodeURIComponent).join("/")}`;
+
+/** POSTs `body` to the runtime route `route` on the world with `credential`: { status, body }. */
+export async function runtimeRequest(world, route, body, credential) {
+  const response = await fetch(new URL(route, world.origin), {
+    method: "POST",
+    headers: { authorization: `Bearer ${credential}`, "content-type": "application/json" },
+    body: JSON.stringify(body, (_, value) =>
+      typeof value === "bigint" ? value.toString() : value,
+    ),
+  });
+  const text = await response.text();
+  let parsed = text;
+  try {
+    parsed = JSON.parse(text);
+  } catch {}
+  return { status: response.status, body: parsed };
+}
+
+/**
+ * This repository's web shell on Vite (apps/web/vite.config.ts) with the runtime's routes and scene
+ * socket (`/v1`) proxied to the world's origin, so the shell and the world share one origin. The
+ * shell, presentation and art come from CLOCKGROVE_WORLD_SHELL, CLOCKGROVE_WORLD_PRESENTATION and
+ * CLOCKGROVE_WORLD_ASSETS as the config reads them. Resolves with the listening server and its URL.
+ */
+export async function serveShell(world, { port = 0, plugins = [], proxy = {} } = {}) {
+  const { createServer } = await import(
+    path.join(root, "apps/web/node_modules/vite/dist/node/index.js")
+  );
+  const server = await createServer({
+    root: path.join(root, "apps/web"),
+    configFile: path.join(root, "apps/web/vite.config.ts"),
+    // Inline plugins are added to those of the config file.
+    plugins,
+    server: {
+      host: "127.0.0.1",
+      port,
+      proxy: { "/v1": { target: world.origin, ws: true }, ...proxy },
+    },
+  });
+  await server.listen();
+  const url = `http://127.0.0.1:${server.httpServer.address().port}`;
+  return { server, url, close: () => server.close() };
+}
+
+/**
+ * The kernel's canonical node of a plain value, the form in which `POST /v1/runtime/commands` takes
+ * its `command` (the engine's docs/protocols/runtime-world-commands.md): a tagged array keeping
+ * integers and bigints apart, record keys in UTF-16 code-unit order. Neither engine package exports
+ * the encoder, so this client keeps its own copy of the wire format.
+ */
+export function canonicalNode(value) {
+  if (value === null) return ["null"];
+  if (typeof value === "boolean") return ["boolean", value];
+  if (typeof value === "string") return ["string", value];
+  if (typeof value === "bigint") return ["bigint", value.toString()];
+  if (typeof value === "number") {
+    if (!Number.isSafeInteger(value)) throw new TypeError(`Not a canonical integer: ${value}`);
+    return ["integer", value.toString()];
+  }
+  if (Array.isArray(value)) return ["array", value.map(canonicalNode)];
+  return [
+    "record",
+    Object.keys(value)
+      .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0))
+      .map((key) => [key, canonicalNode(value[key])]),
+  ];
+}

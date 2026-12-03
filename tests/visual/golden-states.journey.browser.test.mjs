@@ -4,32 +4,24 @@ import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { decodeLivingScene } from "@clockgrove/contracts";
+import { decodeEntitySelection, decodeLivingScene, decodeWorldStatus } from "@clockgrove/contracts";
 import { chromium } from "playwright";
 import { expect, it } from "vitest";
-// TEMPORARY until clockgrove/clockgrove#666: the pinned engine's native world harness boots the
-// world; this repository serves its own shell and static assets.
-import {
-  advanceCommand,
-  packDirectory,
-  provisionTestWorld,
-  truthOf,
-} from "../../.clockgrove/apps/runtime/test/world-fixture.ts";
-// TEMPORARY until clockgrove/clockgrove#666: the pinned engine's native world harness boots the
-// world; this repository serves its own shell and static assets.
-import {
-  isNativeWorldOwnerChild,
-  runNativeWorldOwnerProcess,
-  withNativeWorldOwner,
-} from "../../.clockgrove/apps/runtime/test/world-owner/native-harness.ts";
-import { createServer } from "../../apps/web/node_modules/vite/dist/node/index.js";
 import { worldRoutePath } from "../../apps/web/src/world-route.ts";
+import {
+  canonicalNode,
+  runtimeRequest,
+  serveShell,
+  withLocalWorld,
+} from "../support/local-world.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const external = process.env.CLOCKGROVE_CAPTURE_PACK !== undefined;
-const pack = process.env.CLOCKGROVE_CAPTURE_PACK ?? "fixture/reference";
-// The harness runs this file again in a child from the engine checkout, so its paths are absolute.
-const FILE = fileURLToPath(import.meta.url);
+// The engine's default pack, the fixture world, unless the capture tool names one.
+const pack =
+  process.env.CLOCKGROVE_CAPTURE_PACK ?? path.join(root, ".clockgrove/worlds/fixture/reference");
+// Each capture run starts the same world, so its states and hashes repeat.
+const SEED = "golden-states";
 /** Wave 4 plan §15.3: two desktop layouts and one narrow layout (390×844, a phone portrait). */
 const VIEWPORTS = [
   { width: 1536, height: 864 },
@@ -83,60 +75,82 @@ function pngSize(bytes) {
   return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
 }
 
+/** A `world.advance` to `targetTime` at partition revision `expected`, keyed by `key`. */
+function advanceCommand(
+  scope,
+  key,
+  targetTime,
+  expected,
+  budget = { maxInputs: 64, maxEvents: 256 },
+) {
+  const { tenantId, worldId, timelineId } = scope;
+  return {
+    schemaVersion: 1,
+    commandId: key,
+    type: "world.advance",
+    target: { version: 1, tenantId, worldId, timelineId, kind: "world", id: worldId },
+    expected: { partitionRevision: expected },
+    issuedAt: new Date().toISOString(),
+    context: { version: 1, correlationId: `correlation-${key}`, requestId: key },
+    attribution: { effectiveActorId: "integration-test", causalRootActionId: `action-${key}` },
+    payload: { schemaVersion: 1, targetTime, ...budget },
+  };
+}
+
 // issue 814: the §15.3 golden states at each matrix viewport, captured with their SHA-256 for the Wave 4
 // manifest, which compares them with human approvals; the journey itself asserts state, not pixels.
 const captureGoldenStates = async (backend) => {
   throwIfStopped();
-  if (!isNativeWorldOwnerChild()) {
-    const previous = process.env.CLOCKGROVE_RENDERER_PROOF;
-    process.env.CLOCKGROVE_RENDERER_PROOF = backend;
-    try {
-      await runNativeWorldOwnerProcess(FILE, pack, {
-        vitestConfig: path.join(root, "scripts/capture-world.vitest.config.ts"),
-        timeoutMs: 210_000,
-        inheritOutput: true,
-        prepare: (fixture) =>
-          truthOf(fixture)(
-            `UPDATE clockgrove.world_memberships SET grants=ARRAY['runtime:world-observe','runtime:world-inspect','runtime:world-command'] WHERE principal_id='principal-runtime';
-          UPDATE clockgrove_auth.session SET token='hall-inspect' WHERE token='local-reader-session'`,
-          ),
-      });
-    } finally {
-      if (previous === undefined) delete process.env.CLOCKGROVE_RENDERER_PROOF;
-      else process.env.CLOCKGROVE_RENDERER_PROOF = previous;
-    }
-    return;
-  }
-  await withNativeWorldOwner(async (native) => {
-    const { fixture, world } = native;
-    const provisioned = await provisionTestWorld(fixture, world, "principal-runtime");
-    const scope = {
-      ...provisioned.partition.target,
-      spaceId: provisioned.partition.route.spaceId,
+  const options = { seed: SEED, inheritStderr: true, ...(external ? { pack } : {}) };
+  const exitCode = await withLocalWorld(options, async (world) => {
+    const { scope } = world;
+    // The owner's credential: the rail's subjective perspective, the inspection and the Why
+    // evidence need `runtime:world-inspect`, and the clock and weather commands
+    // `runtime:world-command`.
+    const credential = world.owner.credential;
+    const scene = async () => {
+      const { status, body } = await runtimeRequest(
+        world,
+        "/v1/runtime/scene",
+        { version: 1, ...scope },
+        credential,
+      );
+      expect(status, JSON.stringify(body)).toBe(200);
+      return decodeLivingScene(body);
     };
-    const truth = truthOf(fixture);
+    // The scene's revision is its partition's, which a command expects.
+    const revision = async () => BigInt((await scene()).revision);
+    const commit = async (command) => {
+      const { status, body } = await runtimeRequest(
+        world,
+        "/v1/runtime/commands",
+        {
+          schemaVersion: 1,
+          ...scope,
+          routingEpoch: "1",
+          authorityEpoch: "1",
+          command: canonicalNode(command),
+        },
+        credential,
+      );
+      expect(status, JSON.stringify(body)).toBe(200);
+    };
     // The HUD shows a 24-hour face scaled from the world's day length (apps/web/src/hud.tsx), so
     // each state's time is a face time on the selected world's day.
-    const dayLength = world.behavior.policy.environment?.dayLengthMs;
-    if (dayLength === undefined)
-      throw new Error("Capture states need a world clock: the behavior policy has no environment");
+    const worldStatus = await runtimeRequest(
+      world,
+      "/v1/runtime/world-status",
+      { version: 1, ...scope },
+      credential,
+    );
+    expect(worldStatus.status, JSON.stringify(worldStatus.body)).toBe(200);
+    const declaredDay = decodeWorldStatus(worldStatus.body).clock.dayLengthMs;
+    if (declaredDay === null)
+      throw new Error("Capture states need a world clock: the pack declares no day length");
+    const dayLength = BigInt(declaredDay);
     const face = (time) => {
       const minutes = ((time % dayLength) * 1440n) / dayLength;
       return `${(minutes / 60n).toString().padStart(2, "0")}:${(minutes % 60n).toString().padStart(2, "0")}`;
-    };
-    const revision = async () =>
-      BigInt(
-        await truth(
-          `SELECT revision FROM clockgrove.partition_states WHERE partition_id = '${provisioned.partition.route.partitionId}'`,
-        ),
-      );
-    const scene = async () =>
-      decodeLivingScene(
-        (await native.request("/v1/runtime/scene", { version: 1, ...scope }, "hall-inspect")).body,
-      );
-    const commit = async (command) => {
-      const { status, body } = await native.submit(command, {}, "hall-inspect");
-      expect(status, JSON.stringify(body)).toBe(200);
     };
     /** Advances to the next face time `hour`:`minute` and returns the face the HUD must show. */
     const advanceTo = async (key, hour, minute = 0n) => {
@@ -147,12 +161,12 @@ const captureGoldenStates = async (backend) => {
       let target = day + ((hour * 60n + minute) * dayLength + 1439n) / 1440n;
       if (external && target < now) target += dayLength;
       if (target > now)
-        await commit({
-          ...advanceCommand(world, key, target, await revision(), {
+        await commit(
+          advanceCommand(scope, key, target, await revision(), {
             maxInputs: 1024,
             maxEvents: 4096,
           }),
-        });
+        );
       return face(target);
     };
     const evidenceRoot =
@@ -165,35 +179,35 @@ const captureGoldenStates = async (backend) => {
         root,
         ".clockgrove/worlds/fixture/reference/shell.json",
       );
-    const visible = new Set((await scene()).entities.map(({ objectId }) => objectId));
-    const entities = world.birth.state.entities.filter(({ objectId }) => visible.has(objectId));
-    const actorId = external
-      ? (process.env.CLOCKGROVE_CAPTURE_ACTOR ?? entities.find((entity) => entity.needs)?.objectId)
-      : "fixture.keeper";
-    const objectId = external
-      ? (process.env.CLOCKGROVE_CAPTURE_OBJECT ??
-        entities.find((entity) => !entity.needs && entity.objectId !== actorId)?.objectId)
-      : "fixture.den";
+    const visible = (await scene()).entities.map(({ objectId }) => objectId);
+    // An entity with needs is an actor; the entity read names each one's.
+    const hasNeeds = async (id) => {
+      const { status, body } = await runtimeRequest(
+        world,
+        "/v1/runtime/entity",
+        { version: 1, ...scope, objectId: id },
+        credential,
+      );
+      expect(status, JSON.stringify(body)).toBe(200);
+      return decodeEntitySelection(body).physical.needs !== null;
+    };
+    let actorId = external ? process.env.CLOCKGROVE_CAPTURE_ACTOR : "fixture.keeper";
+    let objectId = external ? process.env.CLOCKGROVE_CAPTURE_OBJECT : "fixture.den";
+    if (actorId === undefined || objectId === undefined)
+      for (const id of visible) {
+        const needs = await hasNeeds(id);
+        if (needs) actorId ??= id;
+        else if (id !== actorId) objectId ??= id;
+      }
     for (const id of [actorId, objectId])
-      if (!id || !entities.some((entity) => entity.objectId === id))
+      if (!id || !visible.includes(id))
         throw new Error(
           `Capture selection is absent from the world: ${id ?? "supply --actor and --object"}`,
         );
-    const presentation = path.resolve(
-      root,
-      ".clockgrove/worlds",
-      packDirectory(pack),
-      "runtime.json",
-    );
+    const presentation = path.join(pack, "runtime.json");
     if (existsSync(presentation)) process.env.CLOCKGROVE_WORLD_PRESENTATION ??= presentation;
-    const server = await createServer({
-      root: path.join(root, "apps/web"),
-      configFile: path.join(root, "apps/web/vite.config.ts"),
-      server: {
-        host: "127.0.0.1",
-        port: 0,
-        proxy: { "/v1": { target: await native.origin(), ws: true } },
-      },
+    throwIfStopped();
+    const shell = await serveShell(world, {
       plugins: [
         {
           name: "expose-client-measurements",
@@ -223,8 +237,6 @@ const captureGoldenStates = async (backend) => {
     }, 250);
     try {
       throwIfStopped();
-      await server.listen();
-      const { port } = server.httpServer.address();
       browser = await chromium.launch({ headless: true, args: CAPTURE_FLAGS });
       throwIfStopped();
       const vitals = [];
@@ -255,8 +267,8 @@ const captureGoldenStates = async (backend) => {
             (url) => url.pathname === "/world.png",
             (route) => route.fulfill({ status: 404 }),
           );
-        await page.goto(`http://127.0.0.1:${port}/`);
-        await page.getByLabel("Local session credential").fill("hall-inspect");
+        await page.goto(`${shell.url}/`);
+        await page.getByLabel("Local session credential").fill(credential);
         await page.getByRole("button", { name: "Sign in", exact: true }).click();
         if (external) await page.locator("select#world").selectOption(worldRoutePath(scope));
         else
@@ -439,7 +451,7 @@ const captureGoldenStates = async (backend) => {
       const externalWeather = async (key, rainIntensity) => {
         if (external && (await scene()).weather.rainIntensity !== rainIntensity) {
           await commit({
-            ...advanceCommand(world, key, 0n, await revision()),
+            ...advanceCommand(scope, key, 0n, await revision()),
             type: "world.weather.set",
             payload: { schemaVersion: 2, rainIntensity },
           });
@@ -698,7 +710,7 @@ const captureGoldenStates = async (backend) => {
         }
       };
       await commit({
-        ...advanceCommand(world, "visual-rain", 0n, await revision()),
+        ...advanceCommand(scope, "visual-rain", 0n, await revision()),
         type: "world.weather.set",
         payload: { schemaVersion: 2, rainIntensity: 9000 },
       });
@@ -911,7 +923,7 @@ const captureGoldenStates = async (backend) => {
         if (point.worldId !== undefined) expect(point.worldId).toBe(scope.worldId);
       }
       const serialized = JSON.stringify(points);
-      for (const hidden of ["principal-runtime", "hall-inspect", actorId, "Keeper", "scripted:"])
+      for (const hidden of [world.owner.principalId, credential, actorId, "Keeper", "scripted:"])
         expect(serialized.includes(hidden), hidden).toBe(false);
       console.info(
         "Renderer tier correctness",
@@ -928,7 +940,7 @@ const captureGoldenStates = async (backend) => {
       const report = {
         ...(external
           ? {
-              pack: world.artifact.packId,
+              pack: world.pack.id,
               dayLengthMs: dayLength.toString(),
               actor: actorId,
               object: objectId,
@@ -965,9 +977,10 @@ const captureGoldenStates = async (backend) => {
     } finally {
       clearInterval(watch);
       await browser?.close();
-      await server.close();
+      await shell.close();
     }
   });
+  expect(exitCode).toBe(0);
 };
 it.each(BACKENDS)(
   "captures the Wave 4 golden states at each visual matrix viewport (%s)",
