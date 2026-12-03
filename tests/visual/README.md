@@ -47,9 +47,14 @@ After installing the pinned browser and native-runtime toolchain
 repository:
 
 ```sh
-node .clockgrove/node_modules/vitest/vitest.mjs run --config scripts/capture-world.vitest.config.ts
+node node_modules/vitest/vitest.mjs run --config scripts/capture-world.vitest.config.ts
 ```
 
+Each backend's capture starts its own world with the pinned engine's local world command
+(`node .clockgrove/scripts/dev-world.mjs --port 0 --seed golden-states`, through
+[`tests/support/local-world.mjs`](../support/local-world.mjs)), drives its clock and weather
+through `/v1/runtime/commands` and signs the shell in with the ready line's owner credential, and
+stops the world with SIGTERM, checking it exits 0. The fixed seed starts the same world every run.
 The suite runs through `scripts/capture-world.vitest.config.ts`, which no CI test run uses: the
 suite is a capture tool run by hand, and the renderer claims CI checks live in
 `tests/ci/renderer-content.journey.browser.test.mjs` (issue 619). It writes the full matrix to a
@@ -82,8 +87,8 @@ All four options are required exactly once. Paths are relative to the caller, or
 output directory must lie outside the checkout. Inside the checkout the same tool is
 `pnpm capture:world` with absolute paths. Use `--actor <id>` and `--object <id>` to choose
 specific projected entities; the default selection uses suitable entities from that world.
-The actor must have recorded Why evidence. Optional `runtime.json` beside the pack is read by
-the native runtime. Reviewed static assets must already be hydrated. The suite never copies the
+The actor must have recorded Why evidence. Optional `runtime.json` in the pack directory is read by
+the local world (`dev-world.mjs --pack <pack>`) and served as the shell's presentation. Reviewed static assets must already be hydrated. The suite never copies the
 world into the checkout.
 
 Output contains the named PNG captures and `captures.json` with SHA-256 hashes; forced WebGL2
@@ -93,8 +98,8 @@ directory. A successful command prints its progress and a final
 approved it. Exit 1 denotes a capture validation failure, 2 invalid arguments or input locations,
 and 70 an unexpected internal error; failure diagnostics go to stderr.
 
-SIGINT, SIGTERM or SIGHUP asks the run to stop: the suite tears down its runtime, browser and
-PostgreSQL cluster as after a failure, and the command exits 128 plus the signal number. A run
+SIGINT, SIGTERM or SIGHUP asks the run to stop: the suite closes its browser and stops its local
+world with SIGTERM, which removes its PostgreSQL cluster, as after a failure, and the command exits 128 plus the signal number. A run
 that has not stopped 60 seconds later, or a second signal, ends the suite by force; the command
 then stops every process and cluster the run started and removes its temporary directory. A run
 past its 540-second bound is stopped the same way and exits 1.

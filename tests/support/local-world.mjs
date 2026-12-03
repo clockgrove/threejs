@@ -21,6 +21,7 @@ const READY_MS = 120_000;
  * given) and resolves once it prints its ready line. `stop()` sends SIGTERM and resolves with the
  * command's exit code (0 once the world and its database are gone); `exited` resolves with it too.
  * `inheritStderr` passes the world's progress and logs through; otherwise they are kept for errors.
+ * Aborting `signal` stops the world with SIGTERM, also before its ready line.
  */
 export async function startLocalWorld({
   seed,
@@ -29,6 +30,7 @@ export async function startLocalWorld({
   port = 0,
   inheritStderr = false,
   env = process.env,
+  signal,
 }) {
   if (!seed) throw new Error("A local world needs a fixed --seed");
   const args = [DEV_WORLD, "--port", String(port), "--seed", seed];
@@ -39,6 +41,9 @@ export async function startLocalWorld({
     env,
     stdio: ["ignore", "pipe", inheritStderr ? "inherit" : "pipe"],
   });
+  const terminate = () => world.kill("SIGTERM");
+  if (signal?.aborted) terminate();
+  else signal?.addEventListener("abort", terminate, { once: true });
   let log = "";
   world.stderr?.setEncoding("utf8").on("data", (chunk) => {
     log = (log + chunk).slice(-16_384);
@@ -59,12 +64,13 @@ export async function startLocalWorld({
         READY_MS,
       );
     }),
-  ]).catch(async (error) => {
-    world.kill("SIGTERM");
-    await exited;
-    throw error;
-  });
-  clearTimeout(timer);
+  ])
+    .catch(async (error) => {
+      world.kill("SIGTERM");
+      await exited;
+      throw error;
+    })
+    .finally(() => clearTimeout(timer));
   lines.close();
   // Nothing else comes on stdout; keep it drained.
   world.stdout.resume();
@@ -149,4 +155,28 @@ export async function serveShell(world, { port = 0, plugins = [], proxy = {} } =
   await server.listen();
   const url = `http://127.0.0.1:${server.httpServer.address().port}`;
   return { server, url, close: () => server.close() };
+}
+
+/**
+ * The kernel's canonical node of a plain value, the form in which `POST /v1/runtime/commands` takes
+ * its `command` (the engine's docs/protocols/runtime-world-commands.md): a tagged array keeping
+ * integers and bigints apart, record keys in UTF-16 code-unit order. Neither engine package exports
+ * the encoder, so this client keeps its own copy of the wire format.
+ */
+export function canonicalNode(value) {
+  if (value === null) return ["null"];
+  if (typeof value === "boolean") return ["boolean", value];
+  if (typeof value === "string") return ["string", value];
+  if (typeof value === "bigint") return ["bigint", value.toString()];
+  if (typeof value === "number") {
+    if (!Number.isSafeInteger(value)) throw new TypeError(`Not a canonical integer: ${value}`);
+    return ["integer", value.toString()];
+  }
+  if (Array.isArray(value)) return ["array", value.map(canonicalNode)];
+  return [
+    "record",
+    Object.keys(value)
+      .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0))
+      .map((key) => [key, canonicalNode(value[key])]),
+  ];
 }

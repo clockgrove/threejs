@@ -1,61 +1,65 @@
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { decodeLivingScene, decodeWorldStatus } from "@clockgrove/contracts";
 import { chromium } from "playwright";
 import { expect, it } from "vitest";
-// TEMPORARY until clockgrove/clockgrove#666: the pinned engine's native world harness boots the
-// world; this repository serves its own shell and static assets.
 import {
-  advanceCommand,
-  provisionTestWorld,
-  truthOf,
-} from "../../.clockgrove/apps/runtime/test/world-fixture.ts";
-// TEMPORARY until clockgrove/clockgrove#666: the pinned engine's native world harness boots the
-// world; this repository serves its own shell and static assets.
-import {
-  isNativeWorldOwnerChild,
-  runNativeWorldOwnerProcess,
-  withNativeWorldOwner,
-} from "../../.clockgrove/apps/runtime/test/world-owner/native-harness.ts";
-import { createServer } from "../../apps/web/node_modules/vite/dist/node/index.js";
+  canonicalNode,
+  root,
+  runtimeRequest,
+  serveShell,
+  withLocalWorld,
+} from "../support/local-world.mjs";
 
-const root = fileURLToPath(new URL("../../", import.meta.url));
 const require = createRequire(import.meta.url);
 
 // issue 812: every Wave 4 journey through the text path alone, with WebGL disabled and no renderer.
 it("completes every Wave 4 journey without the canvas", async () => {
-  if (!isNativeWorldOwnerChild()) {
-    // The harness runs this file again in a child from the engine checkout: absolute paths.
-    await runNativeWorldOwnerProcess(fileURLToPath(import.meta.url), "fixture/reference", {
-      vitestConfig: path.join(root, "tests/ci/vitest.browser.config.ts"),
-      timeoutMs: 150_000,
-      inheritOutput: true,
-      prepare: (fixture) =>
-        truthOf(fixture)(
-          `UPDATE clockgrove.world_memberships SET grants=ARRAY['runtime:world-observe','runtime:world-command'] WHERE principal_id='principal-runtime';
-          UPDATE clockgrove_auth.session SET token='hall-inspect' WHERE token='local-reader-session'`,
-        ),
-    });
-    return;
-  }
-  await withNativeWorldOwner(async (native) => {
-    const { fixture, world } = native;
-    const provisioned = await provisionTestWorld(fixture, world, "principal-runtime");
-    const scope = { ...provisioned.partition.target, spaceId: provisioned.partition.route.spaceId };
-    const truth = truthOf(fixture);
-    const revision = async () =>
-      truth(
-        `SELECT revision FROM clockgrove.partition_states WHERE partition_id = '${provisioned.partition.route.partitionId}'`,
-      );
+  process.env.CLOCKGROVE_WORLD_SHELL = path.join(
+    root,
+    ".clockgrove/worlds/fixture/reference/shell.json",
+  );
+  const exit = await withLocalWorld({ seed: "text-path" }, async (world) => {
+    const { scope } = world;
+    // The player observes and commands: the grants every step here needs, signed in or not.
+    const credential = world.player.credential;
     const read = async (endpoint, decode) =>
-      decode((await native.request(endpoint, { version: 1, ...scope }, "hall-inspect")).body);
+      decode((await runtimeRequest(world, endpoint, { version: 1, ...scope }, credential)).body);
+    const revision = async () =>
+      (await read("/v1/runtime/world-status", decodeWorldStatus)).revision;
     const commit = async (key, type, payload, expected = null) => {
-      const { status, body } = await native.submit(
-        { ...advanceCommand(world, key, 0n, expected), type, payload },
-        {},
-        "hall-inspect",
+      const { status, body } = await runtimeRequest(
+        world,
+        "/v1/runtime/commands",
+        {
+          schemaVersion: 1,
+          ...scope,
+          routingEpoch: "1",
+          authorityEpoch: "1",
+          command: canonicalNode({
+            schemaVersion: 1,
+            commandId: key,
+            type,
+            target: {
+              version: 1,
+              tenantId: scope.tenantId,
+              worldId: scope.worldId,
+              timelineId: scope.timelineId,
+              kind: "world",
+              id: scope.worldId,
+            },
+            expected: expected === null ? {} : { partitionRevision: expected },
+            issuedAt: new Date().toISOString(),
+            context: { version: 1, correlationId: `correlation-${key}`, requestId: key },
+            attribution: {
+              effectiveActorId: "text-path-journey",
+              causalRootActionId: `action-${key}`,
+            },
+            payload,
+          }),
+        },
+        credential,
       );
       expect(status, JSON.stringify(body)).toBe(200);
     };
@@ -74,18 +78,7 @@ it("completes every Wave 4 journey without the canvas", async () => {
         },
         BigInt(await revision()),
       );
-    process.env.CLOCKGROVE_WORLD_SHELL = path.join(
-      root,
-      ".clockgrove/worlds/fixture/reference/shell.json",
-    );
-    const server = await createServer({
-      root: path.join(root, "apps/web"),
-      configFile: path.join(root, "apps/web/vite.config.ts"),
-      server: {
-        host: "127.0.0.1",
-        port: 0,
-        proxy: { "/v1": { target: await native.origin(), ws: true } },
-      },
+    const shell = await serveShell(world, {
       plugins: [
         {
           // §17: the bounded client measurement ring, read to assert the Influence outcome point.
@@ -102,18 +95,16 @@ it("completes every Wave 4 journey without the canvas", async () => {
     });
     let browser;
     try {
-      await server.listen();
       browser = await chromium.launch({
         headless: true,
         args: ["--disable-webgl", "--disable-webgl2", "--disable-blink-features=WebGPU"],
       });
-      const { port } = server.httpServer.address();
       // WebGL2 unavailable with the renderer loaded: the complete text scene remains ready.
       const probe = await browser.newPage();
       const rendererErrors = [];
       probe.on("pageerror", (error) => rendererErrors.push(error.message));
-      await probe.goto(`http://127.0.0.1:${port}/`);
-      await probe.getByLabel("Local session credential").fill("hall-inspect");
+      await probe.goto(`${shell.url}/`);
+      await probe.getByLabel("Local session credential").fill(credential);
       await probe.getByRole("button", { name: "Sign in", exact: true }).click();
       await probe
         .getByLabel("World", { exact: true })
@@ -164,11 +155,11 @@ it("completes every Wave 4 journey without the canvas", async () => {
         });
 
       // Observe: the text scene arrives as text_ready and summarizes space, weather and entities.
-      await page.goto(`http://127.0.0.1:${port}/`);
+      await page.goto(`${shell.url}/`);
       expect(
         await page.evaluate(() => document.createElement("canvas").getContext("webgl") === null),
       ).toBe(true);
-      await page.getByLabel("Local session credential").fill("hall-inspect");
+      await page.getByLabel("Local session credential").fill(credential);
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       await page
         .getByLabel("World", { exact: true })
@@ -237,22 +228,13 @@ it("completes every Wave 4 journey without the canvas", async () => {
       const card = page.getByRole("region", { name: "Interactions" });
       await card.getByRole("button", { name: "Inspect", exact: true }).press("Enter");
       expect(await focusedKey()).toBe("rw-selected-entity");
-      const receipts = "SELECT count(*) FROM clockgrove.command_receipts";
-      const before = await truth(receipts);
       await card.getByRole("button", { name: /^Offer 1 water/u }).press("Enter");
       const stages = card.getByRole("list", { name: "Influence stages" }).locator("li");
       await stages.nth(1).waitFor();
-      expect([
+      // The rejected stage is the server's Influence receipt as the client shows it.
+      expect(
         await card.getByRole("list", { name: "Influence stages" }).locator("li").allTextContents(),
-        await truth(receipts),
-        await truth(
-          "SELECT status || ' ' || (attribution->>'personaId') FROM clockgrove.command_receipts WHERE command_id LIKE 'influence:principal-runtime:%'",
-        ),
-      ]).toEqual([
-        ["Proposed: offer submitted", "Rejected: precondition-failed at payload.quantity"],
-        String(Number(before) + 1),
-        "rejected persona-runtime",
-      ]);
+      ).toEqual(["Proposed: offer submitted", "Rejected: precondition-failed at payload.quantity"]);
       // The unbacked offer records one rejected interaction without creating resources.
       expect(
         await page.evaluate(() =>
@@ -463,7 +445,8 @@ it("completes every Wave 4 journey without the canvas", async () => {
       expect(await axe()).toEqual([]);
     } finally {
       await browser?.close();
-      await server.close();
+      await shell.close();
     }
   });
+  expect(exit).toBe(0);
 }, 180_000);

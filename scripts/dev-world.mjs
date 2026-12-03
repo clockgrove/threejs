@@ -1,87 +1,132 @@
-// `pnpm dev:world`: the local living-hall checkpoint. The session itself is
-// scripts/dev-world.session.mjs, run through Vitest. Vitest exits at once on Ctrl-C, before the
-// harness can stop PostgreSQL and remove its temporary directories, so this launcher runs it in its
-// own process group and turns Ctrl-C, SIGTERM or a closed terminal (SIGHUP) into a stop file the session watches. The session
-// then returns and the harness tears everything down as it does after a journey.
-import { spawn } from "node:child_process";
-import { mkdtemp, rm, stat, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+// `pnpm dev:world`: the pinned engine's local world (`.clockgrove/scripts/dev-world.mjs`) run as a
+// process, with this repository's shell and the test world's art served against it on Vite. It
+// prints the address to open and the owner's and player's credentials. Ctrl-C, SIGTERM or a closed
+// terminal (SIGHUP) closes Vite, then stops the world with SIGTERM, which removes its database.
+import { existsSync } from "node:fs";
+import { stat } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { root, serveShell, startLocalWorld, worldRoute } from "../tests/support/local-world.mjs";
 
 const usage =
-  "Usage: node scripts/dev-world.mjs [--pack <pack-directory> --shell <shell-json> --assets <static-directory>]";
-let inputs = {};
+  "Usage: node scripts/dev-world.mjs [--pack <pack-directory> --shell <shell-json> --assets <static-directory>] [--seed <text>] [--hours <hours>]";
+/** The seed the world starts from unless --seed names another. */
+const DEFAULT_SEED = "dev-world";
+
+let options;
 try {
-  const { values, tokens } = parseArgs({
-    options: { pack: { type: "string" }, shell: { type: "string" }, assets: { type: "string" } },
+  const { values } = parseArgs({
+    options: {
+      pack: { type: "string" },
+      shell: { type: "string" },
+      assets: { type: "string" },
+      seed: { type: "string" },
+      hours: { type: "string" },
+    },
     strict: true,
     allowPositionals: false,
-    tokens: true,
   });
-  if (tokens.length !== 0) {
-    if (
-      tokens.length !== 3 ||
-      [values.pack, values.shell, values.assets].some((value) => !value || value.startsWith("--"))
-    )
-      throw new Error(usage);
-    const pack = path.resolve(values.pack);
-    const shell = path.resolve(values.shell);
-    const assets = path.resolve(values.assets);
+  options = { seed: values.seed ?? DEFAULT_SEED, hours: values.hours };
+  const given = [values.pack, values.shell, values.assets];
+  if (given.some((value) => value !== undefined)) {
+    if (given.some((value) => !value || value.startsWith("--")))
+      throw new Error("--pack, --shell and --assets are given together");
+    const [pack, shell, assets] = given.map((value) => path.resolve(value));
     for (const directory of [pack, assets])
       if (!(await stat(directory)).isDirectory()) throw new Error(`Not a directory: ${directory}`);
     if (!(await stat(shell)).isFile()) throw new Error(`Not a file: ${shell}`);
-    inputs = {
-      CLOCKGROVE_DEV_WORLD_PACK: pack,
-      CLOCKGROVE_WORLD_SHELL: shell,
-      CLOCKGROVE_WORLD_ASSETS: assets,
-    };
+    Object.assign(options, { pack, shell, assets });
   }
+  if (!options.seed || options.seed.startsWith("--")) throw new Error("--seed must name a text");
+  if (values.hours !== undefined && !(Number(values.hours) > 0))
+    throw new Error(`--hours must be a positive number of hours, not "${values.hours}"`);
 } catch (error) {
   process.stderr.write(`${error.message}\n${usage}\n`);
   process.exit(2);
 }
 
-const root = fileURLToPath(new URL("../", import.meta.url));
-// TEMPORARY until clockgrove/clockgrove#666: the session boots its world with the pinned engine's
-// native harness, which needs the engine's own Vitest (scripts/dev-world.vitest.config.ts).
-const vitest = path.join(root, ".clockgrove/node_modules/vitest/vitest.mjs");
-// CLOCKGROVE_DEV_WORLD_HOURS overrides the 4 h session bound (and the credential's lifetime).
-const hours = process.env.CLOCKGROVE_DEV_WORLD_HOURS;
-if (hours !== undefined && !(Number(hours) > 0)) {
-  process.stderr.write(
-    `CLOCKGROVE_DEV_WORLD_HOURS must be a positive number of hours, not "${hours}".\n`,
-  );
-  process.exit(2);
+// apps/web/vite.config.ts reads these when Vite loads it. Without --pack the world is the engine's
+// reference fixture, shown in the neutral shell unless this repository has a shell.json for it.
+if (options.pack === undefined) {
+  const packShell = path.join(root, "worlds/fixture/reference/shell.json");
+  if (existsSync(packShell)) process.env.CLOCKGROVE_WORLD_SHELL ??= packShell;
+  const presentation = path.join(root, ".clockgrove/worlds/fixture/reference/runtime.json");
+  if (existsSync(presentation)) process.env.CLOCKGROVE_WORLD_PRESENTATION ??= presentation;
+} else {
+  process.env.CLOCKGROVE_WORLD_SHELL = options.shell;
+  process.env.CLOCKGROVE_WORLD_ASSETS = options.assets;
+  const presentation = path.join(options.pack, "runtime.json");
+  if (existsSync(presentation)) process.env.CLOCKGROVE_WORLD_PRESENTATION = presentation;
 }
-const control = await mkdtemp(path.join(tmpdir(), "clockgrove-dev-hall-"));
-const stopFile = path.join(control, "stop");
-const session = spawn(
-  process.execPath,
-  [vitest, "run", "--config", "scripts/dev-world.vitest.config.ts"],
-  {
-    cwd: root,
-    stdio: ["ignore", "pipe", "pipe"],
-    detached: true,
-    env: { ...process.env, ...inputs, CLOCKGROVE_DEV_WORLD_STOP: stopFile },
-  },
-);
-// The session writes through this launcher, never to the terminal itself, so a closed terminal
-// cannot fail its writes; the launcher drops output it can no longer deliver.
+
+// A closed terminal fails writes; the world still stops and cleans up.
 for (const stream of [process.stdout, process.stderr]) stream.on("error", () => undefined);
-session.stdout.on("data", (chunk) => process.stdout.writable && process.stdout.write(chunk));
-session.stderr.on("data", (chunk) => process.stderr.writable && process.stderr.write(chunk));
+const say = (text) => process.stdout.writable && process.stdout.write(text);
+const exitWith = (code) => process.exit(code === 0 ? 0 : code || 1);
+
+let world;
+let shell;
+const starting = new AbortController();
+let requested = false;
+let stopping;
+/** Closes Vite, then stops the world; exits 0 only when the world exited 0. */
 const stop = () => {
-  if (process.stdout.writable)
-    process.stdout.write("\nStopping the living hall and removing its database…\n");
-  writeFile(stopFile, "stop").catch(() => undefined);
+  stopping ??= (async () => {
+    await shell?.close().catch(() => undefined);
+    exitWith(await world.stop());
+  })();
+  return stopping;
 };
-process.on("SIGINT", stop);
-process.on("SIGTERM", stop);
-process.on("SIGHUP", stop);
-const [code, signal] = await new Promise((resolve) =>
-  session.on("exit", (exitCode, exitSignal) => resolve([exitCode, exitSignal])),
-);
-await rm(control, { recursive: true, force: true });
-process.exit(code ?? (signal === null ? 1 : 128));
+const onSignal = () => {
+  if (requested) return;
+  requested = true;
+  say("\nStopping the shell and the world, and removing its database…\n");
+  // Before the world is ready, the launcher stops it and startup below exits.
+  if (world !== undefined) stop();
+  else starting.abort();
+};
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(signal, onSignal);
+
+try {
+  world = await startLocalWorld({
+    seed: options.seed,
+    pack: options.pack,
+    hours: options.hours,
+    inheritStderr: true,
+    signal: starting.signal,
+  });
+} catch (error) {
+  // A stop asked for before the ready line: the world stopped before printing it.
+  if (requested && / exited 0 before /u.test(error.message)) process.exit(0);
+  process.stderr.write(`${error.message}\n`);
+  process.exit(1);
+}
+// The world may end on its own (its --hours bound passed, or a failure): the shell goes with it.
+world.exited.then(async (code) => {
+  if (stopping !== undefined) return;
+  stopping = Promise.resolve();
+  await shell?.close().catch(() => undefined);
+  exitWith(code);
+});
+if (requested) await stop();
+
+try {
+  // The preferred port 5173 moves to the next free one (strictPort is off), so a second session can
+  // run beside the first.
+  shell = await serveShell(world, { port: 5173 });
+} catch (error) {
+  process.stderr.write(`${error.message}\n`);
+  await world.stop();
+  process.exit(1);
+}
+if (stopping !== undefined) await shell.close();
+else if (requested) await stop();
+else
+  say(
+    `\nLocal world: ${world.pack.id}@${world.pack.version} (seed "${world.seed}", ${world.scope.worldId} / ${world.scope.spaceId})\n` +
+      `  Open:    ${shell.url}${worldRoute(world.scope)}\n` +
+      `  Sign in: paste one of these in "Local session credential":\n` +
+      `           owner   ${world.owner.credential}\n` +
+      `           player  ${world.player.credential}\n` +
+      `  Stop:    Ctrl-C; the world's database is temporary and removed on exit.\n\n`,
+  );

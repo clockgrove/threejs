@@ -22,7 +22,7 @@ const usage =
   "Usage: node scripts/capture-world.mjs --pack <pack-directory> --shell <shell-json> --assets <static-directory> --out <world-capture-directory> [--actor <object-id>] [--object <object-id>]";
 // Two existing 240 s backend bounds plus teardown.
 const RUN_DEADLINE_MS = 540_000;
-// The harness's own teardown margin: PostgreSQL's 12 s stop and the native owner's settling.
+// The suite's own teardown margin: the local world's SIGTERM stop, which removes its database.
 const STOP_GRACE_MS = 60_000;
 if (process.argv.length === 3 && process.argv[2] === "--help") {
   console.log(usage);
@@ -101,10 +101,9 @@ if (options && process.exitCode === undefined) {
     ).catch((error) => {
       if (error.code !== "EEXIST") throw error;
     });
-    // TEMPORARY until clockgrove/clockgrove#666: the capture boots its world with the pinned
-    // engine's native harness, which needs the engine's own Vitest.
-    const vitest = path.join(root, ".clockgrove/node_modules/vitest/vitest.mjs");
-    // The run owns this directory: its temporary files, PostgreSQL cluster and stop request.
+    const vitest = path.join(root, "node_modules/vitest/vitest.mjs");
+    // The run owns this directory: its temporary files, the local world's PostgreSQL cluster and
+    // the stop request.
     const run = await mkdtemp(path.join(os.tmpdir(), "clockgrove-capture-"));
     const stopFile = path.join(run, "stop");
     const marker = `CLOCKGROVE_CAPTURE_RUN=${path.basename(run)}`;
@@ -120,7 +119,6 @@ if (options && process.exitCode === undefined) {
       CLOCKGROVE_WORLD_ASSETS: options.assets,
     };
     delete env.CLOCKGROVE_RENDERER_PROOF;
-    delete env.CLOCKGROVE_WORLD_OWNER_FIXTURE;
     delete env.CLOCKGROVE_CAPTURE_ACTOR;
     delete env.CLOCKGROVE_CAPTURE_OBJECT;
     if (options.actor) env.CLOCKGROVE_CAPTURE_ACTOR = options.actor;
@@ -140,7 +138,7 @@ if (options && process.exitCode === undefined) {
     for (const stream of [process.stdout, process.stderr]) stream.on("error", () => undefined);
     child.stdout.on("data", (chunk) => process.stderr.writable && process.stderr.write(chunk));
     child.stderr.on("data", (chunk) => process.stderr.writable && process.stderr.write(chunk));
-    // Vitest exits at once on a signal, before the harness stops PostgreSQL (see dev-world.mjs), so a
+    // Vitest exits at once on a signal, before the suite stops its local world with SIGTERM, so a
     // stop is a request the suite observes; it then tears down as it does after a failure. Only a run
     // that has not finished `STOP_GRACE_MS` after the request is terminated by force.
     let stopped;

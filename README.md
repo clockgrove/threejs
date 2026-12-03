@@ -19,7 +19,7 @@ Clockgrove itself is an engine with no UI, renderer or art. This repository is d
 
 ## Requirements
 
-Linux with Node.js 24.21.0 and pnpm 12.9.1, both exact (`mise install` provides them from `mise.toml`, or use Corepack). The browser journeys and `pnpm dev:world` also need PostgreSQL 18.6 with pgvector 0.8.7 and the pinned Playwright Chromium; the engine's toolchain script installs them on Ubuntu 26.04:
+Linux with Node.js 24.21.0 and pnpm 12.9.1, both exact (`mise install` provides them from `mise.toml`, or use Corepack). The browser journeys, the visual captures and `pnpm dev:world` start the engine's local world, which needs PostgreSQL 18.6 with pgvector 0.8.7 and the pinned Playwright Chromium; the engine's toolchain script installs them on Ubuntu 26.04:
 
 ```bash
 bash scripts/clockgrove.sh toolchain postgresql pgvector browser-deps browser
@@ -45,7 +45,7 @@ pnpm test                                 # unit and contract tests
 pnpm dev:world
 ```
 
-starts a disposable local world from the pinned engine's fixture pack, with its own PostgreSQL, and serves this client against it. It prints the world's URL and a sign-in credential, and removes everything on Ctrl-C. `pnpm dev:world --pack <pack> --shell <shell.json> --assets <reviewed-directory>` runs another world's pack with its shell and art.
+starts the pinned engine's local world (`node .clockgrove/scripts/dev-world.mjs`, the engine's development runbook, "Local world"): a disposable world from its fixture pack, with its own PostgreSQL, served over the protocol alone. It then serves this repository's shell and the test world's art against it on Vite, with the runtime's routes proxied to the world, and prints the address to open and the world's owner and player credentials to sign in with. Ctrl-C stops both, removes the world's database and exits 0. `pnpm dev:world --pack <pack> --shell <shell.json> --assets <reviewed-directory>` runs another world's pack with its shell and art; `--seed <text>` reseeds it and `--hours <hours>` bounds it (4 by default).
 
 ### Browser journeys
 
@@ -53,7 +53,7 @@ starts a disposable local world from the pinned engine's fixture pack, with its 
 CI=true pnpm test:browser
 ```
 
-runs the client's journeys in headless Chromium against a world the pinned engine boots: arrival, conversation states, research, the text path without a canvas, and renderer content on both WebGPU and WebGL2 under SwiftShader. `CI=true` is the explicit opt-in; the suite refuses to run without it. Pull requests do not run these on every push; `.github/workflows/browser.yml` runs them nightly, on dispatch, and on a pull request when it gets the `browser` label.
+runs the client's journeys in headless Chromium, each against a local world it starts with the pinned engine's own command (`node .clockgrove/scripts/dev-world.mjs --port 0 --seed <text>`, `tests/support/local-world.mjs`) and stops with SIGTERM: arrival, conversation states, the text path without a canvas, and renderer content on both WebGPU and WebGL2 under SwiftShader. `CI=true` is the explicit opt-in; the suite refuses to run without it. Pull requests do not run these on every push; `.github/workflows/browser.yml` runs them nightly, on dispatch, and on a pull request when it gets the `browser` label.
 
 ## The engine pin
 

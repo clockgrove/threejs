@@ -1,4 +1,4 @@
-import { decodeSceneProjection } from "../../../.clockgrove/packages/contracts/src/index.js";
+import { decodeSceneProjection } from "@clockgrove/contracts";
 import { ThreeWorldSceneAdapter, type QualityTier } from "../../../apps/web/src/renderer.js";
 import { occlusionText } from "../../../apps/web/src/world-scene-adapter.js";
 import { FLASHBACK_PIP_LIMITS } from "../../../apps/web/src/quality-tier.js";

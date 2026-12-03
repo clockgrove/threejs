@@ -135,7 +135,7 @@ CLOCKGROVE_WORLD_PRESENTATION="$PWD/worlds/raccoons/runtime.json" \
 
 This build checks browser composition; use the local session to observe the authenticated
 runtime, theme and presentation together. Inside this repository the fixture development
-command is `pnpm dev:world`; `CLOCKGROVE_DEV_WORLD_HOURS` overrides its session bound.
+command is `pnpm dev:world`; `--hours` bounds its session.
 The world maintainer owns adding these commands to the external repository's workflow.
 
 ## External visual captures
@@ -245,7 +245,7 @@ and scope fields, using the pinned engine's contracts. It supplies that read-onl
 to the adapter:
 
 ```ts
-import { decodeSceneProjection } from "../threejs/.clockgrove/packages/contracts/src/index.ts";
+import { decodeSceneProjection } from "@clockgrove/contracts";
 import { ThreeWorldSceneAdapter } from "../threejs/apps/web/src/renderer.ts";
 import committed from "./snapshot.json";
 import { content } from "./content.ts";
