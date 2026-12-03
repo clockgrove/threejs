@@ -35,7 +35,7 @@ process.env.CLOCKGROVE_WORLD_SHELL = path.join(
   ".clockgrove/worlds/fixture/reference/shell.json",
 );
 
-it("shows each turn state, cancels, retries a stale offer, opens run details, continues across spaces and revokes an internal grant", async () => {
+it("shows each turn state, cancels, retries a stale offer and continues across spaces", async () => {
   if (!isNativeWorldOwnerChild()) {
     await runNativeWorldOwnerProcess(FILE, "fixture/reference", {
       vitestConfig: path.join(root, "tests/ci/vitest.browser.config.ts"),
@@ -46,18 +46,13 @@ it("shows each turn state, cancels, retries a stale offer, opens run details, co
           `UPDATE clockgrove.world_memberships
               SET grants = ARRAY(SELECT DISTINCT unnest(grants || ARRAY['runtime:world-observe', 'runtime:world-command'])),
                   persona_id = 'persona-caretaker',
-                  privacy_ceiling = '{"version":1,"allowedCategories":["public_scene","conversation","operator_evidence"]}'`,
+                  privacy_ceiling = '{"version":1,"allowedCategories":["public_scene","conversation"]}'`,
         );
       },
     });
     return;
   }
   await withNativeWorldOwner(async (native) => {
-    const grant = (sql) =>
-      native.sql(
-        `UPDATE clockgrove.world_memberships SET grants=${sql} WHERE principal_id='principal-runtime'`,
-      );
-    await grant("grants||ARRAY['runtime:world-inspect']");
     const keeper = async (fields) => {
       const { status } = await native.request(
         "/actor-agent",
@@ -186,12 +181,6 @@ it("shows each turn state, cancels, retries a stale offer, opens run details, co
         .toBe("cancelled/cancel_requested");
       expect(await keeperRows("command_receipts", id)).toBe("0");
       expect(await keeperRows("events", id)).toBe("0");
-      // The cancelled turn has no reply, so its settled state line carries its run details.
-      await panel.getByRole("button", { name: "Run details", exact: true }).last().click();
-      const drawer = page.getByRole("complementary", { name: "Run drawer", exact: true });
-      await drawer.getByText("Status: cancelled", { exact: true }).waitFor();
-      await drawer.getByText("Outcome: cancel_requested", { exact: true }).waitFor();
-      await drawer.getByRole("button", { name: "Close run drawer", exact: true }).click();
 
       // 3. A world change during a held offer refuses it as stale; Retry reaches the closed world.
       await keeper({ op: "fault", phase: "hold:proposal_validating" });
@@ -314,35 +303,7 @@ it("shows each turn state, cancels, retries a stale offer, opens run details, co
       await panel.getByRole("button", { name: "Unarchive", exact: true }).click();
       await messageBox.waitFor();
 
-      // 4. The run drawer shows SQL-derived run evidence, and vanishes with the grant.
-      const run = await native.sql(
-        `SELECT r.status||'|'||coalesce(r.outcome_code,'none')||'|'||r.model||'|'||r.input_revision||'|'||
-           (SELECT string_agg(kind||' · '||status||coalesce(' · '||model,'')||coalesce(' · '||tool,'')||coalesce(' · '||outcome_code,''), ';' ORDER BY step) FROM clockgrove.run_steps s WHERE s.run_id=r.run_id)||'|'||
-           (SELECT count(*) FROM clockgrove.run_steps s WHERE s.run_id=r.run_id AND kind='model_attempt')||'|'||
-           (SELECT CASE WHEN count(*) FILTER (WHERE kind='tool_execution')>0 THEN count(*) FILTER (WHERE kind='tool_execution') ELSE count(*) FILTER (WHERE kind='tool_proposal') END FROM clockgrove.run_steps s WHERE s.run_id=r.run_id)||'|'||
-           (SELECT CASE WHEN count(cost_microusd)=0 THEN 'unknown' ELSE '$'||to_char(sum(cost_microusd)/1e6,'FM0.000000') END FROM clockgrove.run_steps s WHERE s.run_id=r.run_id)
-         FROM clockgrove.agent_runs r WHERE session_id='${id}' AND input_message_id=(
-           SELECT input_message_id FROM clockgrove.agent_runs WHERE session_id='${id}' ORDER BY started_at LIMIT 1)`,
-      );
-      const [status, outcome, model, revision, steps, attempts, tools, cost] = run.split("|");
-      await history.getByRole("button", { name: "Run details", exact: true }).first().click();
-      await drawer.getByText(`Status: ${status}`, { exact: true }).waitFor();
-      for (const line of [
-        `Outcome: ${outcome}`,
-        `Model: ${model}`,
-        `World revision: ${revision}`,
-        `Model attempts: ${attempts}`,
-        `Tool calls: ${tools}`,
-        `Cost: ${cost}`,
-      ])
-        await drawer.getByText(line, { exact: true }).waitFor();
-      expect(
-        await drawer.getByRole("list", { name: "Steps" }).getByRole("listitem").allTextContents(),
-      ).toEqual(steps.split(";"));
-      await drawer.getByRole("button", { name: "Close run drawer", exact: true }).click();
-      expect(await drawer.count()).toBe(0);
-
-      // 5. Cross-space continuation: Keeper walks to snack-house while a reply streams. The person
+      // 4. Cross-space continuation: Keeper walks to snack-house while a reply streams. The person
       // continues the same session from where they are, then follows him and continues again.
       const continuity = () =>
         native.sql(
@@ -400,106 +361,8 @@ it("shows each turn state, cancels, retries a stale offer, opens run details, co
       await state("Completed").waitFor();
       expect(await continuity()).toBe(identity);
 
-      // 6. Internal grants: an operator sees the actor's grants with their budgets and revokes one;
-      // the actor's next call to it is refused as revoked.
-      const grantsView = page.getByRole("region", { name: "Internal grants", exact: true });
-      expect(await grantsView.count()).toBe(0);
-      const perceptionSteps = () =>
-        native.sql(
-          `SELECT coalesce(string_agg(s.status||'/'||coalesce(s.outcome_code,'none'), ',' ORDER BY r.started_at), '')
-             FROM clockgrove.run_steps s JOIN clockgrove.agent_runs r
-               ON r.tenant_id=s.tenant_id AND r.run_id=s.run_id
-            WHERE r.session_id='${id}' AND s.kind='world_command_proposal' AND s.tool='perception.list'`,
-        );
-      await grant("grants||ARRAY['runtime:world-operate']");
-      await openTalk();
-      const capabilities = grantsView.getByRole("list", { name: "Internal capabilities" });
-      await capabilities
-        .getByRole("listitem")
-        .filter({ hasText: /^perception\.list · read · 1 call per turnRevoke perception\.list$/u })
-        .waitFor();
-      await grantsView.getByText(/^Model budget: \d+ of \d+ used/u).waitFor();
-      await send("fixture:use perception.list {}");
-      await expect.poll(perceptionSteps).toBe("succeeded/none");
-      await state("Completed").waitFor();
-      // The internal-grants view passes axe and is operable by keyboard.
-      expect(await scanAxe("Internal grants")).toEqual([]);
-      const revoke = grantsView.getByRole("button", {
-        name: "Revoke perception.list",
-        exact: true,
-      });
-      await revoke.focus();
-      await expect
-        .poll(() => revoke.evaluate((node) => node === document.activeElement))
-        .toBe(true);
-      await page.keyboard.press("Enter");
-      await capabilities
-        .getByRole("listitem")
-        .filter({ hasText: /^perception\.list · read · 1 call per turn · revoked$/u })
-        .waitFor();
-      expect(
-        await native.sql(
-          "SELECT array_to_string(revoked_capabilities, ',') FROM clockgrove.actor_activation_policies WHERE actor_id='fixture.keeper'",
-        ),
-      ).toBe("perception.list");
-      await send("fixture:use perception.list {}");
-      await expect.poll(perceptionSteps).toBe("succeeded/none,failed/revoked");
-      await state("Completed").waitFor();
-
-      // 7. The open conversation panel has no accessibility violations.
+      // 5. The open conversation panel has no accessibility violations.
       expect(await scanAxe("Private conversation")).toEqual([]);
-
-      // An operator who does not own the actor's policy sees the canonical revocations, but neither
-      // a budget it cannot read nor a revoke it would be refused.
-      const ownPolicy = (principal) =>
-        native.sql(
-          `UPDATE clockgrove.actor_activation_policies SET principal_id='${principal}' WHERE actor_id='fixture.keeper'`,
-        );
-      await ownPolicy("principal-elsewhere");
-      await openTalk();
-      await grantsView.getByText(/^Another member owns this actor's policy/u).waitFor();
-      await capabilities
-        .getByRole("listitem")
-        .filter({ hasText: /^perception\.list · read · 1 call per turn · revoked$/u })
-        .waitFor();
-      expect(await grantsView.getByText(/^Model budget:/u).count()).toBe(0);
-      expect(await grantsView.getByRole("button").count()).toBe(0);
-      await ownPolicy("principal-runtime");
-
-      // Without the inspect and operator grants, neither the run drawer nor the grants view shows.
-      await grant(
-        "array_remove(array_remove(grants,'runtime:world-inspect'),'runtime:world-operate')",
-      );
-      let inspected = 0;
-      page.on("response", (response) => {
-        if (response.url().endsWith("/v1/runtime/activations/inspect")) inspected += 1;
-      });
-      await openTalk();
-      await history
-        .getByText(/Scripted fixture reply/u)
-        .first()
-        .waitFor();
-      expect(await page.getByRole("button", { name: "Run details", exact: true }).count()).toBe(0);
-      expect(
-        await page.getByRole("complementary", { name: "Run drawer", exact: true }).count(),
-      ).toBe(0);
-      // Both of the panel's activation reads have answered: the grants view stays absent.
-      await expect.poll(() => inspected).toBeGreaterThanOrEqual(2);
-      expect(await grantsView.count()).toBe(0);
-      // Nor can a non-operator change the actor's policy without a configuration: refused, and
-      // the canonical revocations stand.
-      const policyOnly = await native.request("/v1/runtime/activations/configure", {
-        version: 1,
-        scope: native.scope,
-        actorId: "fixture.keeper",
-        policy: { allowModel: false, modelBudget: 0, revokedCapabilities: [] },
-      });
-      expect(policyOnly.status).toBe(403);
-      expect(
-        await native.sql(
-          "SELECT array_to_string(revoked_capabilities, ',') FROM clockgrove.actor_activation_policies WHERE actor_id='fixture.keeper'",
-        ),
-      ).toBe("perception.list");
 
       // Each voice mode's disclosure shows in the browser: Keeper cognitive, the cedar interpreted, the gate canonical.
       const disclosures = {};

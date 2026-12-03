@@ -2,11 +2,9 @@ import { sameSceneScope, sceneSocket } from "@clockgrove/client";
 import type { ClientViewTrace, LivingScene, SceneProjection, SpaceId } from "@clockgrove/contracts";
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import type { BrowserAuthenticationPort } from "./api.js";
-import { OperatorEffects } from "./conversations/operator-effects.js";
 import { FlashbackPanel } from "./flashback.js";
 import { useFocusRecovery } from "./focus.js";
 import { MaterialFeed, SoundControl, WorldClockHud } from "./hud.js";
-import { McpCapabilities } from "./mcp-capabilities.js";
 import { clientMeasurements, measure, measurePoint } from "./measurements.js";
 import { PlaygroundPack, playgroundHosted } from "./playground-pack.js";
 import { ArrivalReadiness, CompatibilityRecovery } from "./recovery.js";
@@ -45,7 +43,6 @@ import {
 import { Timeline } from "./timeline.js";
 import { RecordedWhyPanel } from "./why.js";
 import { bootStatusText, presentationCause } from "./world-boot.js";
-import { WorldDebugger } from "./world-debugger.js";
 import { worldPresentations } from "./world-presentation.js";
 import { parseWorldRoute, worldRoutePath } from "./world-route.js";
 import {
@@ -331,9 +328,6 @@ export function WorldApp({
   const path = useWorldChoice((choice) => choice.path);
   const show = useWorldChoice((choice) => choice.show);
   const [credential, setCredential] = useState("");
-  const [capabilitiesOpen, setCapabilitiesOpen] = useState(
-    new URLSearchParams(location.search).has("state"),
-  );
   const selected = useSceneView((view) => view.selected);
   const select = useSceneView((view) => view.select);
   const focused = useEntityFocus((view) => view.focused);
@@ -520,15 +514,6 @@ export function WorldApp({
           {scene && shown && entry && (
             <SoundControl key={worldRoutePath(entry)} projection={looked} />
           )}
-          {signedIn && entry && (
-            <button
-              type="button"
-              aria-expanded={capabilitiesOpen}
-              onClick={() => setCapabilitiesOpen(!capabilitiesOpen)}
-            >
-              Capabilities
-            </button>
-          )}
           {scene && shown && (
             <button
               type="button"
@@ -546,13 +531,6 @@ export function WorldApp({
         </div>
       </header>
       <main className="rw-main">
-        <a className="rw-mcp-link" href="/mcp/tokens">
-          Manage first-party MCP access
-        </a>
-        {signedIn && entry && capabilitiesOpen && (
-          <McpCapabilities key={worldRoutePath(entry)} session={session} scope={entry} />
-        )}
-        {signedIn && entry && <OperatorEffects key={worldRoutePath(entry)} session={session} />}
         {playgroundHosted && signedIn && entry && (
           <PlaygroundPack key={`playground:${worldRoutePath(entry)}`} session={session} />
         )}
@@ -692,13 +670,6 @@ export function WorldApp({
           />
         )}
         {scene && shown && <Timeline session={session} scene={scene} status={status} />}
-        {scene && shown && signedIn && entry && (
-          <WorldDebugger
-            key={`debugger:${worldRoutePath(entry)}`}
-            session={session}
-            scene={scene}
-          />
-        )}
         {scene && shown && <RecordedWhyPanel session={session} />}
         {scene && shown && (
           <FlashbackPanel
