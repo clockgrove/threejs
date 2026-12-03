@@ -2,20 +2,24 @@ import { readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { decodeLivingScene, decodeWorldStatus } from "@clockgrove/contracts";
 import { chromium } from "playwright";
 import { expect, it } from "vitest";
+// TEMPORARY until clockgrove/clockgrove#666: the pinned engine's native world harness boots the
+// world; this repository serves its own shell and static assets.
 import {
   advanceCommand,
   provisionTestWorld,
   truthOf,
-} from "../../apps/runtime/test/world-fixture.ts";
+} from "../../.clockgrove/apps/runtime/test/world-fixture.ts";
+// TEMPORARY until clockgrove/clockgrove#666: the pinned engine's native world harness boots the
+// world; this repository serves its own shell and static assets.
 import {
   isNativeWorldOwnerChild,
   runNativeWorldOwnerProcess,
   withNativeWorldOwner,
-} from "../../apps/runtime/test/world-owner/native-harness.ts";
+} from "../../.clockgrove/apps/runtime/test/world-owner/native-harness.ts";
 import { createServer } from "../../apps/web/node_modules/vite/dist/node/index.js";
-import { decodeLivingScene, decodeWorldStatus } from "../../packages/contracts/src/index.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const require = createRequire(import.meta.url);
@@ -23,20 +27,17 @@ const require = createRequire(import.meta.url);
 // issue 812: every Wave 4 journey through the text path alone, with WebGL disabled and no renderer.
 it("completes every Wave 4 journey without the canvas", async () => {
   if (!isNativeWorldOwnerChild()) {
-    await runNativeWorldOwnerProcess(
-      "tests/accessibility/text-path.journey.browser.test.mjs",
-      "fixture/reference",
-      {
-        vitestConfig: "tests/ci/vitest.browser.config.ts",
-        timeoutMs: 150_000,
-        inheritOutput: true,
-        prepare: (fixture) =>
-          truthOf(fixture)(
-            `UPDATE clockgrove.world_memberships SET grants=ARRAY['runtime:world-observe','runtime:world-command'] WHERE principal_id='principal-runtime';
+    // The harness runs this file again in a child from the engine checkout: absolute paths.
+    await runNativeWorldOwnerProcess(fileURLToPath(import.meta.url), "fixture/reference", {
+      vitestConfig: path.join(root, "tests/ci/vitest.browser.config.ts"),
+      timeoutMs: 150_000,
+      inheritOutput: true,
+      prepare: (fixture) =>
+        truthOf(fixture)(
+          `UPDATE clockgrove.world_memberships SET grants=ARRAY['runtime:world-observe','runtime:world-command'] WHERE principal_id='principal-runtime';
           UPDATE clockgrove_auth.session SET token='hall-inspect' WHERE token='local-reader-session'`,
-          ),
-      },
-    );
+        ),
+    });
     return;
   }
   await withNativeWorldOwner(async (native) => {
@@ -73,7 +74,10 @@ it("completes every Wave 4 journey without the canvas", async () => {
         },
         BigInt(await revision()),
       );
-    process.env.CLOCKGROVE_WORLD_SHELL = path.join(root, "worlds/fixture/reference/shell.json");
+    process.env.CLOCKGROVE_WORLD_SHELL = path.join(
+      root,
+      ".clockgrove/worlds/fixture/reference/shell.json",
+    );
     const server = await createServer({
       root: path.join(root, "apps/web"),
       configFile: path.join(root, "apps/web/vite.config.ts"),

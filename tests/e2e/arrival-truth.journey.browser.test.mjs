@@ -3,27 +3,32 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { expect, it } from "vitest";
-import { provisionTestWorld, truthOf } from "../../apps/runtime/test/world-fixture.ts";
+// TEMPORARY until clockgrove/clockgrove#666: the pinned engine's native world harness boots the
+// world; this repository serves its own shell and static assets.
+import { provisionTestWorld, truthOf } from "../../.clockgrove/apps/runtime/test/world-fixture.ts";
+// TEMPORARY until clockgrove/clockgrove#666: the pinned engine's native world harness boots the
+// world; this repository serves its own shell and static assets.
 import {
   isNativeWorldOwnerChild,
   runNativeWorldOwnerProcess,
   withNativeWorldOwner,
-} from "../../apps/runtime/test/world-owner/native-harness.ts";
+} from "../../.clockgrove/apps/runtime/test/world-owner/native-harness.ts";
 import { createServer } from "../../apps/web/node_modules/vite/dist/node/index.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 process.env.CLOCKGROVE_WORLD_SHELL = path.join(
   root,
-  `worlds/${process.env.CLOCKGROVE_FIXTURE_SHELL ? "fixture" : "fixture/reference"}/shell.json`,
+  `.clockgrove/worlds/${process.env.CLOCKGROVE_FIXTURE_SHELL ? "fixture" : "fixture/reference"}/shell.json`,
 );
-const FILE = "tests/e2e/arrival-truth.journey.browser.test.mjs";
+// The harness runs this file again in a child from the engine checkout, so its paths are absolute.
+const FILE = fileURLToPath(import.meta.url);
 
 // issue 22: Wave 4 §15.2 S10 and S9, §16 F10. Arrival tells the truth about an unready world and a
 // damaged atlas: a status screen instead of a blank or false scene_ready, and a refused atlas copy.
 it("shows provisioning, failed and ready arrival, and refuses a hash-mismatched atlas", async () => {
   if (!isNativeWorldOwnerChild()) {
     await runNativeWorldOwnerProcess(FILE, "fixture/reference", {
-      vitestConfig: "tests/ci/vitest.browser.config.ts",
+      vitestConfig: path.join(root, "tests/ci/vitest.browser.config.ts"),
       timeoutMs: 150_000,
       inheritOutput: true,
       prepare: (fixture) =>
@@ -35,7 +40,7 @@ it("shows provisioning, failed and ready arrival, and refuses a hash-mismatched 
     process.env.CLOCKGROVE_FIXTURE_SHELL = "1";
     try {
       await runNativeWorldOwnerProcess(FILE, "fixture", {
-        vitestConfig: "tests/ci/vitest.browser.config.ts",
+        vitestConfig: path.join(root, "tests/ci/vitest.browser.config.ts"),
         timeoutMs: 150_000,
         inheritOutput: true,
         prepare: (fixture) =>

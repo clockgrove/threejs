@@ -3,27 +3,35 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { expect, it } from "vitest";
+// TEMPORARY until clockgrove/clockgrove#666: the pinned engine's native world harness boots the
+// world; this repository serves its own shell and static assets.
 import {
   ACTOR,
   CAPABILITY,
   seedResearch,
   withResearchFixture,
-} from "../../apps/runtime/test/research-node-fixture.ts";
+} from "../../.clockgrove/apps/runtime/test/research-node-fixture.ts";
+// TEMPORARY until clockgrove/clockgrove#666: the pinned engine's native world harness boots the
+// world; this repository serves its own shell and static assets.
 import {
   isNativeWorldOwnerChild,
   runNativeWorldOwnerProcess,
   withNativeWorldOwner,
-} from "../../apps/runtime/test/world-owner/native-harness.ts";
+} from "../../.clockgrove/apps/runtime/test/world-owner/native-harness.ts";
 import { createServer } from "../../apps/web/node_modules/vite/dist/node/index.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const FILE = "tests/e2e/research.journey.browser.test.mjs";
-process.env.CLOCKGROVE_WORLD_SHELL = path.join(root, "worlds/fixture/reference/shell.json");
+// The harness runs this file again in a child from the engine checkout, so its paths are absolute.
+const FILE = fileURLToPath(import.meta.url);
+process.env.CLOCKGROVE_WORLD_SHELL = path.join(
+  root,
+  ".clockgrove/worlds/fixture/reference/shell.json",
+);
 it("shows queued research, the cited answer and its canonical tool evidence", async () => {
   if (!isNativeWorldOwnerChild()) {
     await withResearchFixture(() =>
       runNativeWorldOwnerProcess(FILE, "fixture/reference", {
-        vitestConfig: "tests/ci/vitest.browser.config.ts",
+        vitestConfig: path.join(root, "tests/ci/vitest.browser.config.ts"),
         queues: true,
         timeoutMs: 300000,
         inheritOutput: true,

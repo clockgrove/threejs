@@ -5,7 +5,6 @@
 // then returns and the harness tears everything down as it does after a journey.
 import { spawn } from "node:child_process";
 import { mkdtemp, rm, stat, writeFile } from "node:fs/promises";
-import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -45,10 +44,9 @@ try {
 }
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const vitest = path.join(
-  path.dirname(createRequire(import.meta.url).resolve("vitest/package.json")),
-  "vitest.mjs",
-);
+// TEMPORARY until clockgrove/clockgrove#666: the session boots its world with the pinned engine's
+// native harness, which needs the engine's own Vitest (scripts/dev-world.vitest.config.ts).
+const vitest = path.join(root, ".clockgrove/node_modules/vitest/vitest.mjs");
 // CLOCKGROVE_DEV_WORLD_HOURS overrides the 4 h session bound (and the credential's lifetime).
 const hours = process.env.CLOCKGROVE_DEV_WORLD_HOURS;
 if (hours !== undefined && !(Number(hours) > 0)) {

@@ -3,17 +3,22 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { expect, it } from "vitest";
-import { advanceCommand, truthOf } from "../../apps/runtime/test/world-fixture.ts";
+// TEMPORARY until clockgrove/clockgrove#666: the pinned engine's native world harness boots the
+// world; this repository serves its own shell and static assets.
+import { advanceCommand, truthOf } from "../../.clockgrove/apps/runtime/test/world-fixture.ts";
+// TEMPORARY until clockgrove/clockgrove#666: the pinned engine's native world harness boots the
+// world; this repository serves its own shell and static assets.
 import {
   isNativeWorldOwnerChild,
   runNativeWorldOwnerProcess,
   withNativeWorldOwner,
-} from "../../apps/runtime/test/world-owner/native-harness.ts";
+} from "../../.clockgrove/apps/runtime/test/world-owner/native-harness.ts";
 import { createServer } from "../../apps/web/node_modules/vite/dist/node/index.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const require = createRequire(import.meta.url);
-const FILE = "tests/e2e/conversation-states.journey.browser.test.mjs";
+// The harness runs this file again in a child from the engine checkout, so its paths are absolute.
+const FILE = fileURLToPath(import.meta.url);
 const OFFER = "fixture:offer fixture.water-bowl water";
 // The panel is DOM, not canvas: one run under SwiftShader. Both renderer backends are proven by the
 // living-hall, golden-state and renderer-content journeys.
@@ -25,12 +30,15 @@ const ARGS = [
   "--enable-features=Vulkan",
   "--use-vulkan=swiftshader",
 ];
-process.env.CLOCKGROVE_WORLD_SHELL = path.join(root, "worlds/fixture/reference/shell.json");
+process.env.CLOCKGROVE_WORLD_SHELL = path.join(
+  root,
+  ".clockgrove/worlds/fixture/reference/shell.json",
+);
 
 it("shows each turn state, cancels, retries a stale offer, opens run details, continues across spaces and revokes an internal grant", async () => {
   if (!isNativeWorldOwnerChild()) {
     await runNativeWorldOwnerProcess(FILE, "fixture/reference", {
-      vitestConfig: "tests/ci/vitest.browser.config.ts",
+      vitestConfig: path.join(root, "tests/ci/vitest.browser.config.ts"),
       timeoutMs: 300000,
       inheritOutput: true,
       prepare: async (fixture) => {
