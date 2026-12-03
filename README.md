@@ -1,72 +1,74 @@
-# Clockgrove Three.js client
+# Clockgrove for the browser
 
-The Three.js player client for [Clockgrove](https://github.com/clockgrove/clockgrove) worlds: a React shell and a Three.js renderer that watch a world in the browser, show who is where and what is happening, and ask why. It talks to a running world only through Clockgrove's scene protocol and its TypeScript client SDK.
+**A Three.js client for [Clockgrove](https://github.com/clockgrove/clockgrove) worlds: watch a persistent world live, talk to the people in it, and ask why anything happened.**
 
-Clockgrove itself is an engine with no UI, renderer or art. This repository is downstream of it: it pins one engine commit and builds against that commit's `packages/client` and `packages/contracts`. The engine never depends on this repository.
+A Clockgrove world keeps running whether or not anyone is watching. Rain fills the water bowl. An inhabitant gets wet, gets hungry, walks to the feeder. Every one of those facts comes from a deterministic simulation and is written to a journal, with its cause.
 
-**Status:** in active development, with no release. Pull requests from outside contributors are not accepted before 1.0; issues are welcome ([CONTRIBUTING.md](CONTRIBUTING.md)).
+This repository is the window onto that world. It opens a live connection to a running world, draws it with Three.js on WebGPU or WebGL2, and keeps it in step as the world changes. You can pick any inhabitant, follow what it is doing and talk with it. Behind every event is a **Why**: the recorded command, decision and evidence that produced it, read from the world's journal, not made up by the browser.
 
-## What is here
+## What you get
 
-| Path | What it is |
-| --- | --- |
-| `apps/web` | The client: shell, scene state, renderer adapter, text path, audio ([apps/web/README.md](apps/web/README.md)) |
-| `packages/asset-formats` | The asset formats this client reads: asset, model and audio manifests, style profiles, materials and pack presentation, with their decoders |
-| `packages/assets` | The asset pipeline (`clockgrove-assets`): validates source art, packs atlases, builds the reviewed output and licence report ([packages/assets/README.md](packages/assets/README.md)) |
-| `worlds/fixture` | The art of the engine's fixture world: manifests, sources, reviewed output, the renderer content fixture and generator tools. The world itself (packs, `runtime.json`, `shell.json`) is the engine's and is read from the pinned checkout |
-| `tests` | Browser journeys (`tests/e2e`, `tests/accessibility`, `tests/ci`) and the visual capture suite (`tests/visual`) |
-| `DESIGN.md` | The shell's design tokens; `apps/web/src/world-shell-tokens.css` is generated from it |
+- **A live world view.** The client streams the world's scene as snapshots and ordered patches, buffers gaps, asks for what it missed and reconnects on its own. A world that is briefly behind or ahead after a deploy is handled, not crashed on.
+- **Why, Flashback and the timeline.** Step back through recent events, open the recorded cause of any of them, or replay a moment picture-in-picture with what was true then.
+- **Conversations.** Private, durable conversations with a world's inhabitants, plus public speech in the scene.
+- **A complete text path.** Everything works without a canvas: keyboard, screen reader, 200% text and reduced motion. If the GPU or the art fails, the world stays usable as text.
+- **Both renderers, checked in CI.** WebGPU and WebGL2 draw the same content, under scene budgets for frame time, first render and texture memory.
+- **An asset pipeline.** Sprite atlases, KTX2 textures, models and audio, each with its licence and provenance checked before it ships.
 
-## Requirements
+## How it fits
 
-Linux with Node.js 24.21.0 and pnpm 12.9.1, both exact (`mise install` provides them from `mise.toml`, or use Corepack). The browser journeys, the visual captures and `pnpm dev:world` start the engine's local world, which needs PostgreSQL 18.6 with pgvector 0.8.7 and the pinned Playwright Chromium; the engine's toolchain script installs them on Ubuntu 26.04:
-
-```bash
-bash scripts/clockgrove.sh toolchain postgresql pgvector browser-deps browser
+```text
+ your world pack ──▶  Clockgrove engine  ◀── scene protocol ──▶  this client (browser players)
+                      simulation, journal,                       clockgrove/console (world owners)
+                      runtime, AI agents                         clockgrove/godot   (Godot games)
 ```
 
-## Quick start
+The engine has no UI. Clients like this one connect to it through its published protocol and its TypeScript client SDK, and nothing else. The engine never depends on a client, so you can replace this one, fork it for your game, or write your own.
+
+## Try it
+
+You need Linux, [Node.js 24.21.0](https://nodejs.org/) with Corepack, and, to run a world locally, PostgreSQL 18.6 with pgvector 0.8.7. [mise](https://mise.jdx.dev/) installs the right Node.js and pnpm from `mise.toml`, and the engine's toolchain script installs the rest on Ubuntu.
 
 ```bash
 git clone https://github.com/clockgrove/threejs.git
 cd threejs
 corepack enable
-bash scripts/clockgrove.sh fetch          # the pinned engine, into .clockgrove/
+bash scripts/clockgrove.sh fetch                     # the engine, at the commit this client is built against
 pnpm install --frozen-lockfile --ignore-scripts
-pnpm check                                # Biome, type-check, boundaries, build, budgets, design tokens
-pnpm test                                 # unit and contract tests
-```
-
-`scripts/clockgrove.sh fetch` clones the engine at the commit in `CLOCKGROVE_COMMIT` into `.clockgrove/` (ignored by Git) and installs its locked dependencies. Run it before `pnpm install`: the workspace links `@clockgrove/client` and `@clockgrove/contracts` from that checkout.
-
-### Watch a local world
-
-```bash
+bash scripts/clockgrove.sh toolchain postgresql pgvector
 pnpm dev:world
 ```
 
-starts the pinned engine's local world (`node .clockgrove/scripts/dev-world.mjs`, the engine's development runbook, "Local world"): a disposable world from its fixture pack, with its own PostgreSQL, served over the protocol alone. It then serves this repository's shell and the test world's art against it on Vite, with the runtime's routes proxied to the world, and prints the address to open and the world's owner and player credentials to sign in with. Ctrl-C stops both, removes the world's database and exits 0. `pnpm dev:world --pack <pack> --shell <shell.json> --assets <reviewed-directory>` runs another world's pack with its shell and art; `--seed <text>` reseeds it and `--hours <hours>` bounds it (4 by default).
+`pnpm dev:world` starts the engine's local world (its fixture world, in a disposable database: a den, a porch, a cedar and three inhabitants) and serves this client against it. It prints the address to open and an owner and a player credential to sign in with; they are new every run. Ctrl-C stops everything and cleans up after itself. No account, API key or cloud resource is involved. `--pack`, `--shell` and `--assets` run another world's pack with its shell and art, and `--seed` makes its start repeatable.
 
-### Browser journeys
+## Status
+
+This is early, pre-1.0 software. There is no release and no npm package yet, and the fixture world's art is placeholder art for testing. The client will adopt [Assetgrove](https://github.com/clockgrove/assetgrove)'s atlases and textures next. Issues are welcome. Pull requests from outside contributors are not accepted before 1.0.
+
+## Find your way around
+
+| Path | What it is |
+| --- | --- |
+| [`apps/web`](apps/web) | The client: the React shell, scene state, the Three.js renderer behind one adapter, the text path and audio |
+| [`packages/asset-formats`](packages/asset-formats) | The asset formats the client reads (asset, model and audio manifests, style profiles, materials, presentation) and their decoders |
+| [`packages/assets`](packages/assets) | The asset pipeline: validates source art, packs atlases, writes the reviewed output and licence report |
+| [`worlds/fixture`](worlds/fixture) | The fixture world's art and the renderer content fixture |
+| [`tests`](tests) | Browser journeys and the visual capture suite |
+| [`DESIGN.md`](DESIGN.md) | The shell's design tokens |
+| [`docs/adr`](docs/adr) | Why the renderer is Three.js |
+
+## Develop
 
 ```bash
-CI=true pnpm test:browser
+pnpm check                  # format, types, import boundaries, build and scene budgets
+pnpm test                   # unit and contract tests
+CI=true pnpm test:browser   # browser journeys in headless Chromium, against a local world
 ```
 
-runs the client's journeys in headless Chromium, each against a local world it starts with the pinned engine's own command (`node .clockgrove/scripts/dev-world.mjs --port 0 --seed <text>`, `tests/support/local-world.mjs`) and stops with SIGTERM: arrival, conversation states, the text path without a canvas, and renderer content on both WebGPU and WebGL2 under SwiftShader. `CI=true` is the explicit opt-in; the suite refuses to run without it. Pull requests do not run these on every push; `.github/workflows/browser.yml` runs them nightly, on dispatch, and on a pull request when it gets the `browser` label.
+Pull requests run `pnpm check` and `pnpm test`. The browser journeys run nightly, and on any pull request labelled `browser`. The client builds against one engine commit, named in [`CLOCKGROVE_COMMIT`](CLOCKGROVE_COMMIT); [CONTRIBUTING.md](CONTRIBUTING.md) says how to move it. [AGENTS.md](AGENTS.md) has the rules for human and agent contributors alike.
 
-## The engine pin
-
-`CLOCKGROVE_COMMIT` holds one full engine commit SHA. Everything that needs the engine (`pnpm install`, the tests, CI) uses that commit, fetched by `scripts/clockgrove.sh`. To move to a newer engine:
-
-1. Put the new full SHA in `CLOCKGROVE_COMMIT` and run `bash scripts/clockgrove.sh fetch`. If the engine's `package.json` pins another Node.js, the fetch says so: update `mise.toml`, `package.json` `engines` and the `node-version` in `.github/workflows/` to match.
-2. Run `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm check`, `pnpm test` and `CI=true pnpm test:browser`.
-3. Fix what the engine changed. The scene-protocol examples the client's tests start from (`apps/web/test/fixtures/scene-*.json`) are copies of the engine's protocol examples, decoded with the pinned decoder; when the protocol changes, copy the new ones from the engine's `packages/contracts/test/fixtures/realtime-projection/`.
-4. Open one pull request with the pin and its fixes.
-
-## Help, security, contributing and licence
+## Help, security and licence
 
 - Questions and bugs: [issues](https://github.com/clockgrove/threejs/issues).
 - Security: report privately, as [SECURITY.md](SECURITY.md) describes.
-- Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
-- Licence: [MIT](LICENSE). Licence metadata for every file is in [REUSE.toml](REUSE.toml).
+- Licence: [MIT](LICENSE).

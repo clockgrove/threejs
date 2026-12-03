@@ -91,7 +91,7 @@ before using it, as described in the [scene contract](../../apps/web/docs/scene.
 ## External local session
 
 Install a checkout of this repository at an exact commit beside the world, as its
-[README](../../README.md#quick-start) describes. The local runtime also needs the pinned
+[README](../../README.md#try-it) describes. The local runtime also needs the pinned
 PostgreSQL and pgvector toolchain (`bash scripts/clockgrove.sh toolchain postgresql pgvector`
 in the checkout). From the world repository:
 

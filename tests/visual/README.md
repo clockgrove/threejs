@@ -74,7 +74,7 @@ reviewer, a bot, an unlisted person or an agent citing no recorded delegation
 ## External caller
 
 Use a checkout of this repository at an exact commit, installed as its
-[README](../../README.md#quick-start) describes, with the same PostgreSQL, pgvector and browser
+[README](../../README.md#try-it) describes, with the same PostgreSQL, pgvector and browser
 toolchain. The world needs no npm project. From its repository:
 
 ```sh
