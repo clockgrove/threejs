@@ -44,15 +44,18 @@ env:
   PENDULUM_REVIEW_POLICY: safety-only # one review round; only security, data-safety and state-safety findings hold a merge, the rest go to a follow-up issue
   PENDULUM_PUBLISH_TRANSCRIPTS: "false" # true: on a public repository the usage artifacts carry the agent's event stream and sessions readable by anyone signed in to GitHub; false seals them (docs/PRIVACY.md)
   PENDULUM_NOTIFY: kirkmarple-clockgrove#318831919 # login#id: the id pins the account (setup writes it)
-  PENDULUM_SETUP: corepack enable && bash scripts/clockgrove.sh fetch # the engine at the commit in CLOCKGROVE_COMMIT; the workspace links its packages
+  PENDULUM_SETUP: corepack enable && bash scripts/clockgrove.sh fetch && bash scripts/clockgrove.sh toolchain postgresql pgvector browser-deps # the engine at CLOCKGROVE_COMMIT, and what its world command and the pinned Chromium need
   PENDULUM_INSTALL: pnpm install --frozen-lockfile --ignore-scripts # auto (from the lockfile), none, or your own command
-  PENDULUM_VALIDATION: 'pnpm check, parallel: pnpm test' # pnpm check includes the vite build; the browser journeys run in browser.yml
+  PENDULUM_VALIDATION: 'pnpm check, parallel: pnpm test, parallel: pnpm exec playwright install chromium && env CI=true pnpm test:browser' # the browser journeys too, so an Objective cannot leave browser.yml red
   PENDULUM_BUDGET_COMMAND: ""
   PENDULUM_REGENERATE: "" # writes the paths .gitattributes marks pendulum-generated, in place (docs/INSTALL.md, Generated files); empty: none
   PENDULUM_PROTECTED_PATHS: scripts/clockgrove.sh # setup runs it on the runner, beside the App key
   PENDULUM_CI_CHECKS: checks, reuse
   PENDULUM_NODE_VERSION: 24.21.0 # the Node.js your CI uses
   PENDULUM_PROJECT: PVT_kwDOEvXlbc4BuX49 # the "Pendulum: threejs" board
+  # Playwright's pinned Chromium: the CDN redirects every download to the Microsoft mirror.
+  PENDULUM_LOCAL_DOMAINS: cdn.playwright.dev playwright.download.prss.microsoft.com
+  PENDULUM_ALLOWED_DOMAINS: cdn.playwright.dev playwright.download.prss.microsoft.com # the same, for every step on Actions and in a cloud sandbox
   PENDULUM_TIME_ZONE: "" # the IANA zone visible times are written in (America/Los_Angeles); empty: the machine's own in local mode, UTC on Actions and in the cloud sandbox
 permissions: # the job token reads code and Actions; every write goes through the App's token
   contents: read
