@@ -22,7 +22,6 @@ import {
   type ClientViewTrace,
   type ClientViewTraceRequest,
   type CommandId,
-  decodeRunWalk,
   type EntitySelection,
   type EntitySelectionRequest,
   type EventId,
@@ -37,11 +36,9 @@ import {
   type RecordedWhy,
   type RecordedWhyEntry,
   type RecordedWhyRequest,
-  type RunSummary,
   type SayReceipt,
   type SpaceId,
   type TalkReceipt,
-  type UsagePage,
   type WorldDirectory,
   type WorldDirectoryEntry,
   type WorldReadiness,
@@ -79,84 +76,6 @@ export type {
   WhyProjection,
 } from "./scene-queries.js";
 
-export interface InternalGrant {
-  readonly capability: string;
-  readonly effect: string;
-  readonly callsPerTurn: number;
-  readonly commandTypes?: readonly string[];
-  readonly revoked: boolean;
-}
-export interface ActorGrants {
-  readonly grants: readonly InternalGrant[];
-  readonly policy: {
-    readonly allowModel: boolean;
-    readonly modelBudget: number;
-    readonly revokedCapabilities: readonly string[];
-  };
-  readonly modelCallsReserved: number;
-  /** The current budget period; absent from an older runtime. */
-  readonly period?: {
-    readonly periodMs: number;
-    readonly wakeLimit: number;
-    readonly wakes: number;
-    readonly endsAt: number;
-  };
-  /** False when another member owns the actor's policy: no budget shown, no revoke offered. */
-  readonly policyOwned: boolean;
-}
-
-function decodePeriod(value: unknown): Pick<ActorGrants, "period"> {
-  const p = value as Record<string, unknown> | undefined;
-  return typeof p?.periodMs === "number" &&
-    typeof p.wakeLimit === "number" &&
-    typeof p.wakes === "number" &&
-    typeof p.endsAt === "number"
-    ? { period: { periodMs: p.periodMs, wakeLimit: p.wakeLimit, wakes: p.wakes, endsAt: p.endsAt } }
-    : {};
-}
-
-function decodeActorGrants(body: unknown): ActorGrants | undefined {
-  const value = body as Record<string, unknown> | undefined;
-  const list = value?.grants;
-  const policy = value?.policy as Record<string, unknown> | undefined;
-  if (!Array.isArray(list) || !policy) return undefined;
-  const revoked = Array.isArray(policy.revokedCapabilities)
-    ? policy.revokedCapabilities.filter((item): item is string => typeof item === "string")
-    : [];
-  return {
-    grants: list.flatMap((item: Record<string, unknown>) =>
-      typeof item?.capability === "string" &&
-      typeof item.effect === "string" &&
-      typeof item.callsPerTurn === "number"
-        ? [
-            {
-              capability: item.capability,
-              effect: item.effect,
-              callsPerTurn: item.callsPerTurn,
-              ...(Array.isArray(item.commandTypes)
-                ? {
-                    commandTypes: item.commandTypes.filter(
-                      (type): type is string => typeof type === "string",
-                    ),
-                  }
-                : {}),
-              revoked: item.revoked === true,
-            },
-          ]
-        : [],
-    ),
-    policy: {
-      allowModel: policy.allowModel === true,
-      modelBudget: typeof policy.modelBudget === "number" ? policy.modelBudget : 0,
-      revokedCapabilities: revoked,
-    },
-    modelCallsReserved:
-      typeof value?.modelCallsReserved === "number" ? value.modelCallsReserved : 0,
-    policyOwned: value?.policyOwned === true,
-    ...decodePeriod(value?.period),
-  };
-}
-
 export interface ActivationSummary {
   readonly activationId: string;
   readonly sessionId: string;
@@ -185,44 +104,6 @@ export class PlaygroundRefusal extends ApiRefusal {
 }
 
 /** Coordinates authorized transport and transient intents; all read data/status live in Query. */
-/** The runtime's journal window (`/v1/runtime/journal`), as the world debugger reads it. */
-export interface DebuggerJournalPage {
-  readonly journalHead: string;
-  readonly events: readonly {
-    readonly eventId: EventId;
-    readonly type: string;
-    readonly partitionSequence: string;
-    readonly simulationTime: string;
-    readonly recordedAt: string;
-    readonly privacyClass: string;
-    readonly commandId: string;
-    readonly causationId: string | null;
-    readonly effectiveActorId: string;
-    readonly causalRootActionId: string;
-    readonly ruleFiringId: string | null;
-    readonly decisionTraceId: string | null;
-  }[];
-  readonly beforeSequence: string | null;
-  readonly replay?:
-    | {
-        readonly status: "replayed";
-        readonly to: string;
-        readonly start: string;
-        readonly eventsApplied: number;
-        readonly stateHash: string;
-        readonly revision: string;
-        readonly simulationTime: string;
-        readonly rainIntensity: number;
-        readonly matchesLive?: boolean;
-        readonly entities: readonly {
-          readonly objectId: string;
-          readonly locationId: string | null;
-          readonly selectedAction: string | null;
-        }[];
-      }
-    | { readonly status: "unavailable"; readonly to: string; readonly reason: string };
-}
-
 export class SceneSession {
   private intent = 0;
   private selectionIntent = 0;
@@ -335,32 +216,6 @@ export class SceneSession {
   }
   readonly getSnapshot = (): SceneStateProjection =>
     this.queries.getQueryData<SceneStateProjection>(sceneProjectionKey) ?? emptyScene;
-  /** Operator requests retain the authenticated session and never persist entered credentials. */
-  async mcpRequest<T>(scope: BrowserScope, operation: string, payload: object = {}): Promise<T> {
-    const credential = this.account?.credential;
-    if (!credential) throw new ApiRefusal(401);
-    const response = await fetch(new URL(`/v1/runtime/mcp/${operation}`, this.origin), {
-      method: "POST",
-      headers: { authorization: `Bearer ${credential}`, "content-type": "application/json" },
-      body: JSON.stringify({
-        ...scope,
-        ...payload,
-        commandId: crypto.randomUUID(),
-        issuedAt: new Date().toISOString(),
-      }),
-    });
-    const result: unknown = await response.json();
-    if (!response.ok) {
-      const code =
-        typeof result === "object" && result !== null && "error" in result
-          ? result.error
-          : undefined;
-      throw new Error(
-        typeof code === "string" && /^[a-z_]+$/.test(code) ? code : "MCP request refused",
-      );
-    }
-    return result as T;
-  }
   async playgroundRequest<T>(route: string, payload: object = {}): Promise<T> {
     const credential = this.account?.credential;
     if (!credential) throw new ApiRefusal(401);
@@ -377,18 +232,6 @@ export class SceneSession {
     }
     if (!response.ok) throw new PlaygroundRefusal(response.status, result);
     return result as T;
-  }
-  async effectRequest<T>(operation: string, payload: object = {}): Promise<T> {
-    const scope = this.getSnapshot().scope;
-    const credential = this.account?.credential;
-    if (!scope || !credential) throw new Error("Effect controls unavailable");
-    const response = await fetch(new URL(`/v1/runtime/effects/${operation}`, this.origin), {
-      method: "POST",
-      headers: { authorization: `Bearer ${credential}`, "content-type": "application/json" },
-      body: JSON.stringify({ ...scope, ...payload, commandId: crypto.randomUUID() }),
-    });
-    if (!response.ok) throw new Error("Effect controls unavailable");
-    return response.json() as Promise<T>;
   }
   readonly getDirectoryKey = (): DirectoryQueryKey => this.directoryKey;
   readonly getSelectionKey = (): EntityQueryKey => this.selectionKey;
@@ -775,60 +618,6 @@ export class SceneSession {
   cancelTurn(sessionId: string, messageId: string) {
     return this.world.cancelTurn(this.access(), sessionId, messageId);
   }
-  /** Whether this session's role may read run evidence; the server's role check decides. */
-  async runAccess(sessionId: string): Promise<boolean> {
-    const answer = await this.world.interact(this.access(), "/v1/runtime/runs/search", {
-      sessionId,
-      limit: 1,
-    });
-    return answer.status === 200;
-  }
-  /**
-   * Whether the runtime-state read, the owner's evidence route, admits this session: `allowed` on 200,
-   * `denied` on 401 or 403, otherwise the refusal (rate limit, unavailable runtime) to retry.
-   */
-  async debuggerAccess(): Promise<"allowed" | "denied" | { readonly unavailable: string }> {
-    const answer = await this.ownerRead("/v1/runtime/runtime-state", {});
-    if (answer.status === 200) return "allowed";
-    if (answer.status === 401 || answer.status === 403) return "denied";
-    return { unavailable: answer.refused };
-  }
-  /** One window of the space's journal, newest first, and optionally a replay to one position. */
-  async readJournal(
-    options: { readonly beforeSequence?: string; readonly replayTo?: string } = {},
-  ): Promise<DebuggerJournalPage | { readonly refused: string }> {
-    const answer = await this.ownerRead("/v1/runtime/journal", options);
-    const page = answer.body as DebuggerJournalPage | undefined;
-    if (answer.status !== 200 || !Array.isArray(page?.events)) return { refused: answer.refused };
-    return page;
-  }
-  /** An owner inspection read (`schemaVersion` 1 and the scope) under the signed-in credential. */
-  private async ownerRead(
-    endpoint: "/v1/runtime/runtime-state" | "/v1/runtime/journal",
-    body: object,
-  ): Promise<{ status: number; body: unknown; refused: string }> {
-    const scope = this.getSnapshot().scope;
-    const credential = this.account?.credential;
-    if (!scope || !credential) return { status: 401, body: undefined, refused: "not signed in" };
-    try {
-      const response = await fetch(new URL(endpoint, this.origin), {
-        method: "POST",
-        cache: "no-store",
-        headers: { authorization: `Bearer ${credential}`, "content-type": "application/json" },
-        body: JSON.stringify({ schemaVersion: 1, ...scope, ...body }),
-      });
-      const json: unknown = await response.json().catch(() => undefined);
-      const error = (json as { error?: unknown } | undefined)?.error;
-      if (error === "world_mode_refused") this.refreshWorldStatus();
-      return {
-        status: response.status,
-        body: json,
-        refused: typeof error === "string" ? error : `status ${response.status}`,
-      };
-    } catch {
-      return { status: 0, body: undefined, refused: "runtime unavailable" };
-    }
-  }
   /** Reads the Recorded Why of an event without opening the Why panel. */
   async readEventWhy(eventId: EventId): Promise<RecordedWhy> {
     const scope = this.getSnapshot().scope;
@@ -850,21 +639,6 @@ export class SceneSession {
       { ...scope, objectId, ...(cursor ? { cursor } : {}) },
       new AbortController().signal,
     );
-  }
-  /** The scene's recent runs, newest page first; the server's role check decides access. */
-  async searchRuns(limit: number): Promise<readonly RunSummary[] | { readonly refused: string }> {
-    const answer = await this.world.interact(this.access(), "/v1/runtime/runs/search", { limit });
-    const runs = (answer.body as { runs?: unknown } | undefined)?.runs;
-    if (answer.status !== 200 || !Array.isArray(runs)) return { refused: answer.refused };
-    return runs.filter(
-      (run): run is RunSummary =>
-        typeof run?.runId === "string" &&
-        typeof run.status === "string" &&
-        typeof run.model === "string",
-    );
-  }
-  inspectRun(runId: string) {
-    return this.world.call(this.access(), "/v1/runtime/runs/inspect", { runId }, decodeRunWalk);
   }
   async inspectActivations(
     actorId: ObjectId,
@@ -894,46 +668,6 @@ export class SceneSession {
         : [],
     );
   }
-  /** Undefined when the server withheld grants: the person is not an operator. */
-  async actorGrants(
-    actorId: ObjectId,
-  ): Promise<ActorGrants | undefined | { readonly refused: string }> {
-    const answer = await this.world.interact(
-      this.access(),
-      "/v1/runtime/activations/inspect",
-      { actorId },
-      true,
-    );
-    if (answer.status !== 200)
-      return answer.status === 403 ? undefined : { refused: answer.refused };
-    return decodeActorGrants(answer.body);
-  }
-  async revokeCapability(
-    actorId: ObjectId,
-    capability: string,
-  ): Promise<ActorGrants | { readonly refused: string }> {
-    const current = await this.actorGrants(actorId);
-    if (!current) return { refused: "not permitted" };
-    if ("refused" in current) return current;
-    if (!current.policyOwned) return { refused: "activation_not_found" };
-    const { allowModel, modelBudget, revokedCapabilities } = current.policy;
-    const answer = await this.world.interact(
-      this.access(),
-      "/v1/runtime/activations/configure",
-      {
-        actorId,
-        policy: {
-          allowModel,
-          modelBudget,
-          revokedCapabilities: [...new Set([...revokedCapabilities, capability])],
-        },
-      },
-      true,
-    );
-    if (answer.status !== 200) return { refused: answer.refused };
-    // Configure answers the policy; the grants and their revocations come from inspect.
-    return (await this.actorGrants(actorId)) ?? { refused: "not permitted" };
-  }
   listConversations(actorId: ObjectId) {
     return this.world.listConversations(this.access(), actorId);
   }
@@ -950,18 +684,6 @@ export class SceneSession {
   /** Records the choice of an offer shown in the session; checkout stays the developer's. */
   chooseOffer(sessionId: string, offerId: string) {
     return this.world.chooseOffer(this.access(), sessionId, offerId);
-  }
-  /** One page of the space's usage feed, oldest first after `after` (issue 329). */
-  readUsage(after?: string): Promise<UsagePage | Refused> {
-    return this.world.readUsage(this.access(), after);
-  }
-  inspectConversationRun(sessionId: string, messageId: string) {
-    return this.world.call(
-      this.access(),
-      "/v1/runtime/runs/inspect",
-      { sessionId, messageId },
-      decodeRunWalk,
-    );
   }
   titleConversation(sessionId: string, title: string) {
     return this.world.titleConversation(this.access(), sessionId, title);

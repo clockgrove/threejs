@@ -6,7 +6,6 @@ import {
   type InteractionActionKind,
   type InteractionSummary,
   type ObjectId,
-  type RunWalk,
   type TalkCommandOutcome,
   TERMINAL_TURN_PHASES,
   type TurnPhase,
@@ -18,10 +17,7 @@ import type { ActivationSummary, SceneSession } from "../scene-api.js";
 import { useSelectionQuery } from "../scene-queries.js";
 import { useEntityRail } from "../scene-state.js";
 import { whyOpener } from "../why.js";
-import { EffectApprovals } from "./effect-approvals.js";
-import { InternalGrants } from "./internal-grants.js";
 import { ConversationOffers } from "./offers.js";
-import { RunDrawer } from "./run-drawer.js";
 import { settledResult, type TurnResult, turnStateLabel } from "./turn-state.js";
 
 const RAIL_ACTIONS = [
@@ -111,8 +107,6 @@ export function ConversationPanel({
     reported.current += 1;
     setPhase(value);
   }, []);
-  const [toolEvidence, setToolEvidence] = useState<RunWalk>();
-  const evidenceRequest = useRef(0);
   // The one turn this panel tracks, with its own conversation: the person may open another one
   // while it runs, and status and cancel always address the turn's conversation.
   const [turn, setTurn] = useState<TrackedTurn>();
@@ -127,8 +121,6 @@ export function ConversationPanel({
   const [inFlight, setInFlight] = useState(false);
   const [recovered, setRecovered] = useState(false);
   const [result, setResult] = useState<TurnResult>();
-  const [runAccess, setRunAccess] = useState(false);
-  const [drawerFor, setDrawerFor] = useState<string>();
   const [deferred, setDeferred] = useState<readonly ActivationSummary[]>([]);
   const turnState = turnStateLabel({
     phase,
@@ -141,10 +133,6 @@ export function ConversationPanel({
   const turnHere = turn === undefined || turn.sessionId === selectedId;
   const inputIdOf = (messageId: string) =>
     messageId.endsWith(":reply") ? messageId.slice(0, -6) : messageId;
-  const revokeRuns = useCallback(() => {
-    setRunAccess(false);
-    setDrawerFor(undefined);
-  }, []);
   const cancelTurn = async () => {
     const target = turn;
     if (target?.messageId === undefined) return;
@@ -224,18 +212,6 @@ export function ConversationPanel({
     whyOpener.current = opener;
     session.explainReceipt(commandId as CommandId);
   };
-  const inspectTools = async (messageId: string) => {
-    if (!current) return;
-    const request = ++evidenceRequest.current;
-    setToolEvidence(undefined);
-    setRefusal(undefined);
-    // Reply IDs append :reply to their canonical input; entering by input reaches every attempt.
-    const inputMessageId = messageId.endsWith(":reply") ? messageId.slice(0, -6) : messageId;
-    const evidence = await session.inspectConversationRun(current.sessionId, inputMessageId);
-    if (request !== evidenceRequest.current) return;
-    if ("refused" in evidence) setRefusal(evidence.refused);
-    else setToolEvidence(evidence);
-  };
   const railAction = (kind: InteractionActionKind, opener: HTMLElement) => {
     if (kind === "talk") input.current?.focus();
     else if (kind === "why" && whyCommand) openWhy(whyCommand, opener);
@@ -247,10 +223,6 @@ export function ConversationPanel({
   };
 
   const choose = useCallback((id: string | undefined) => {
-    if (chosen.current !== id) {
-      ++evidenceRequest.current;
-      setToolEvidence(undefined);
-    }
     chosen.current = id;
     setSelectedId(id);
   }, []);
@@ -295,12 +267,9 @@ export function ConversationPanel({
       setResult(undefined);
       setPhase(undefined);
     }
-    setDrawerFor(undefined);
-    setRunAccess(false);
     setDeferred([]);
     if (!selectedId) return;
     let live = true;
-    void session.runAccess(selectedId).then((allowed) => live && setRunAccess(allowed));
     void session.inspectActivations(actorId).then((found) => {
       if (live && !("refused" in found))
         setDeferred(found.filter((a) => a.status === "deferred" && a.sessionId === selectedId));
@@ -590,7 +559,6 @@ export function ConversationPanel({
           ))}
         </div>
       )}
-      {selectedId && <EffectApprovals key={selectedId} session={session} sessionId={selectedId} />}
       {selectedId && (
         <ConversationOffers key={`offers:${selectedId}`} session={session} sessionId={selectedId} />
       )}
@@ -665,19 +633,6 @@ export function ConversationPanel({
                     <em> ({VOICE_DISCLOSURES[message.voiceMode]})</em>
                   )}
                   <p>{message.text}</p>
-                  {!mine && message.toolCallsRecorded === true && (
-                    <button type="button" onClick={() => void inspectTools(message.messageId)}>
-                      Why? Tool evidence
-                    </button>
-                  )}
-                  {!mine && runAccess && (
-                    <button
-                      type="button"
-                      onClick={() => setDrawerFor(inputIdOf(message.messageId))}
-                    >
-                      Run details
-                    </button>
-                  )}
                   <time dateTime={message.createdAt} data-wall-clock>
                     {worldTime(message.createdAt)}
                   </time>
@@ -748,72 +703,7 @@ export function ConversationPanel({
                 Cancel turn
               </button>
             )}
-          {/* A cancelled, failed or abandoned turn has no reply to carry this control. */}
-          {turnHere && runAccess && turnId && (
-            <button type="button" onClick={() => setDrawerFor(turnId)}>
-              Run details
-            </button>
-          )}
         </div>
-        {runAccess && current && drawerFor && (
-          <RunDrawer
-            key={drawerFor}
-            session={session}
-            sessionId={current.sessionId}
-            inputMessageId={drawerFor}
-            refresh={drawerFor === turnId ? (turnState?.key ?? "") : ""}
-            onClose={() => setDrawerFor(undefined)}
-            onRevoked={revokeRuns}
-          />
-        )}
-        {toolEvidence && (
-          <aside aria-label="Tool evidence">
-            <h3>Tool evidence</h3>
-            <button type="button" onClick={() => setToolEvidence(undefined)}>
-              Close evidence
-            </button>
-            {toolEvidence.runs.map((run) => (
-              <div key={run.runId}>
-                <p>
-                  Run {run.runId} · message {run.inputMessageId} · {run.status}
-                </p>
-                <ol>
-                  {run.steps
-                    .filter(
-                      (step) => step.kind === "tool_proposal" || step.kind === "tool_execution",
-                    )
-                    .map((step) => (
-                      <li key={step.step}>
-                        <p>
-                          {step.tool} · {step.status} · {step.outcomeCode ?? "ok"}
-                        </p>
-                        <p>{step.summary}</p>
-                        {step.toolEvidence && (
-                          <dl>
-                            <dt>Call</dt>
-                            <dd>{step.toolEvidence.callId}</dd>
-                            <dt>Effect</dt>
-                            <dd>{step.toolEvidence.effectId}</dd>
-                            <dt>Grant</dt>
-                            <dd>{step.toolEvidence.grantId ?? "none"}</dd>
-                            <dt>Result</dt>
-                            <dd>{step.toolEvidence.resultArtifactId ?? "none"}</dd>
-                            <dt>Queue latency</dt>
-                            <dd>
-                              {step.toolEvidence.queueLatencyMs === null
-                                ? "unknown"
-                                : `${step.toolEvidence.queueLatencyMs} ms`}
-                            </dd>
-                          </dl>
-                        )}
-                        {step.output && <p>Protected result: {step.output.artifactId}</p>}
-                      </li>
-                    ))}
-                </ol>
-              </div>
-            ))}
-          </aside>
-        )}
         {next !== null && (
           <button type="button" onClick={() => void loadMore()}>
             Load more
@@ -841,7 +731,6 @@ export function ConversationPanel({
           </form>
         )}
       </>
-      <InternalGrants key={actorId} session={session} actorId={actorId} />
       {refusal && <p role="status">Conversation refused: {refusal}</p>}
     </section>
   );
