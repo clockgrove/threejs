@@ -14,6 +14,7 @@ import {
 
 const require = createRequire(import.meta.url);
 const OFFER = "fixture:offer fixture.water-bowl water";
+const STALE_OFFER = "fixture:stale-offer fixture.water-bowl water";
 // The panel is DOM, not canvas: one run under SwiftShader. Both renderer backends are proven by the
 // living-hall, golden-state and renderer-content journeys.
 const ARGS = [
@@ -25,8 +26,9 @@ const ARGS = [
   "--use-vulkan=swiftshader",
 ];
 
-it("shows each turn state, refuses an unbacked offer and continues across spaces", async () => {
-  const exitCode = await withLocalWorld({ seed: "conversation-states" }, async (world) => {
+it("shows deferred and stale turns, each turn state, an unbacked offer and cross-space talk", async () => {
+  const scenario = { seed: "conversation-states", scenario: "conversations" };
+  const exitCode = await withLocalWorld(scenario, async (world) => {
     const previousShell = process.env.CLOCKGROVE_WORLD_SHELL;
     process.env.CLOCKGROVE_WORLD_SHELL = path.join(
       root,
@@ -46,18 +48,100 @@ it("shows each turn state, refuses an unbacked offer and continues across spaces
         { version: 1, ...world.scope, ...fields },
         world.player.credential,
       );
+    const owner = (route, fields) =>
+      runtimeRequest(
+        world,
+        route,
+        { version: 1, ...world.scope, ...fields },
+        world.owner.credential,
+      );
     let browser;
     try {
       browser = await chromium.launch({ headless: true, args: ARGS });
-      const page = await browser.newPage();
-      const openTalk = async (entity = "fixture.keeper") => {
+      const openTalk = async (page, credential, entity = "fixture.keeper") => {
         await page.goto(`${shell.url}${worldRoute(world.scope)}`);
-        await page.getByLabel("Local session credential").fill(world.player.credential);
+        await page.getByLabel("Local session credential").fill(credential);
         await page.getByRole("button", { name: "Sign in", exact: true }).click();
         await page.getByRole("button", { name: entity, exact: true }).press("Enter");
         await page.getByRole("button", { name: "Talk", exact: true }).click();
       };
-      await openTalk();
+
+      // 1. The owner's conversation from the scenario opens with its deferred activation turn, as
+      // the world's activation inspection reports it.
+      const ownerPage = await browser.newPage();
+      await openTalk(ownerPage, world.owner.credential);
+      const ownerPanel = ownerPage.getByRole("region", { name: "Private conversation" });
+      const ownerHistory = ownerPage.getByRole("list", { name: "Conversation history" });
+      const owned = await owner("/v1/runtime/conversations/list", { actorId: "fixture.keeper" });
+      expect(owned.status, JSON.stringify(owned.body)).toBe(200);
+      expect(owned.body.sessions).toHaveLength(1);
+      const ownedId = owned.body.sessions[0].sessionId;
+      const inspected = await runtimeRequest(
+        world,
+        "/v1/runtime/activations/inspect",
+        { version: 1, scope: world.scope, actorId: "fixture.keeper" },
+        world.owner.credential,
+      );
+      expect(inspected.status, JSON.stringify(inspected.body)).toBe(200);
+      const deferred = inspected.body.activations.filter(
+        (activation) => activation.status === "deferred" && activation.sessionId === ownedId,
+      );
+      expect(deferred.map((activation) => activation.causalRoot)).toEqual(["conversations-wake-1"]);
+      const deferredList = ownerPanel.getByRole("list", { name: "Deferred activations" });
+      await deferredList.waitFor();
+      await expect
+        .poll(() => deferredList.getByRole("listitem").allTextContents())
+        .toEqual(deferred.map((activation) => `Deferred activation: ${activation.outcome}`));
+
+      // 2. The stale offer the world refused because it changed meanwhile, with its retry.
+      await ownerHistory.getByText(STALE_OFFER, { exact: true }).waitFor();
+      await ownerHistory
+        .getByText("refused: World command refused: revision_conflict", { exact: false })
+        .waitFor();
+      await ownerHistory
+        .getByText("The world changed while this turn ran, so nothing was changed.", {
+          exact: true,
+        })
+        .waitFor();
+      const retry = ownerHistory.getByRole("button", {
+        name: "Retry against the current world",
+        exact: true,
+      });
+      expect(await retry.isVisible()).toBe(true);
+
+      // 3. Retrying sends the original offer again, and the world decides it against the current
+      // world; the panel shows the outcome the world recorded.
+      let retried;
+      // The local world's scripted model marks a stale offer by its text and always proposes it
+      // against the previous revision, where a real model re-perceives the world on a retry. The
+      // panel's request must carry the original text; it reaches the world in the script's form for
+      // the same offer against the current world.
+      await ownerPage.route("**/v1/runtime/talk", async (route) => {
+        const body = route.request().postDataJSON();
+        retried = body.text;
+        await route.continue({ postData: JSON.stringify({ ...body, text: OFFER }) });
+      });
+      await retry.click();
+      await ownerPanel.getByText("Completed", { exact: true }).waitFor();
+      await ownerPage.unroute("**/v1/runtime/talk");
+      expect(retried).toBe(STALE_OFFER);
+      const ownedRead = await owner("/v1/runtime/conversations/read", { sessionId: ownedId });
+      expect(ownedRead.status, JSON.stringify(ownedRead.body)).toBe(200);
+      const reply = ownedRead.body.messages.at(-1);
+      expect(reply.role).toBe("actor");
+      expect(reply.command.commandId).not.toBeNull();
+      expect(reply.command.code).not.toBe("revision_conflict");
+      const outcome =
+        reply.command.status === "committed"
+          ? "Keeper's proposal committed"
+          : `refused: ${reply.command.summary}`;
+      const outcomeLine = ownerHistory.locator(".rw-outcome", { hasText: outcome });
+      await outcomeLine.getByText(outcome, { exact: false }).waitFor();
+      await outcomeLine.getByRole("button", { name: "Why?", exact: true }).waitFor();
+      await ownerPage.close();
+
+      const page = await browser.newPage();
+      await openTalk(page, world.player.credential);
       await page.getByRole("button", { name: "New conversation", exact: true }).click();
       const panel = page.getByRole("region", { name: "Private conversation" });
       const history = page.getByRole("list", { name: "Conversation history" });
@@ -85,7 +169,7 @@ it("shows each turn state, refuses an unbacked offer and continues across spaces
         return body.session;
       };
 
-      // 1. A sent turn shows Queued until the world accepts it, while the scene stays usable; the
+      // 4. A sent turn shows Queued until the world accepts it, while the scene stays usable; the
       // local world's scripted model then completes it.
       let forwardTalk;
       const talkHeld = new Promise((resolve) => {
@@ -112,14 +196,14 @@ it("shows each turn state, refuses an unbacked offer and continues across spaces
       expect(listed.body.sessions).toHaveLength(1);
       const id = listed.body.sessions[0].sessionId;
 
-      // 2. Keeper's offer without a physical donor is refused by the world, and the turn completes.
+      // 5. Keeper's offer without a physical donor is refused by the world, and the turn completes.
       await send(OFFER);
       await history
         .getByText("refused: World command refused: precondition_failed", { exact: false })
         .waitFor();
       await state("Completed").waitFor();
 
-      // 3. Two changes in quick succession: the server applies a rename, then an archive, but the
+      // 6. Two changes in quick succession: the server applies a rename, then an archive, but the
       // rename's answer reaches the panel last. Once both settle, the panel shows the server's
       // state: the new title, archived, without the message box.
       const messageBox = page.getByLabel("Message Keeper…", { exact: true });
@@ -170,7 +254,7 @@ it("shows each turn state, refuses an unbacked offer and continues across spaces
       await panel.getByRole("button", { name: "Unarchive", exact: true }).click();
       await messageBox.waitFor();
 
-      // 4. Cross-space continuation: Keeper walks to snack-house after a turn. The person continues
+      // 7. Cross-space continuation: Keeper walks to snack-house after a turn. The person continues
       // the same session from where they are, then follows him and continues again.
       const continuity = async () => {
         const all = await player("/v1/runtime/conversations/list", {});
@@ -246,13 +330,13 @@ it("shows each turn state, refuses an unbacked offer and continues across spaces
       await state("Completed").waitFor();
       expect(await continuity()).toEqual(identity);
 
-      // 5. The open conversation panel has no accessibility violations.
+      // 8. The open conversation panel has no accessibility violations.
       expect(await scanAxe("Private conversation")).toEqual([]);
 
-      // Each voice mode's disclosure shows in the browser: Keeper cognitive, the cedar interpreted, the gate canonical.
+      // 9. Each voice mode's disclosure shows in the browser: Keeper cognitive, the cedar interpreted, the gate canonical.
       const disclosures = {};
       for (const entity of ["fixture.keeper", "fixture.cedar", "fixture.fence-gate"]) {
-        await openTalk(entity);
+        await openTalk(page, world.player.credential, entity);
         await page.getByRole("button", { name: "New conversation", exact: true }).click();
         await panel.getByText("Manage conversation", { exact: true }).click();
         disclosures[entity] = await panel.locator("details .rw-disclosure").textContent();
