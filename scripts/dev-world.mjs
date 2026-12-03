@@ -121,8 +121,10 @@ try {
   shell = await serveShell(world, { port: 5173 });
 } catch (error) {
   process.stderr.write(`${error.message}\n`);
-  await world.stop();
-  process.exit(1);
+  // Claim the stop first, so the world's exit below is not taken for a clean one: a failed start
+  // exits 1 even when the world itself exits 0.
+  stopping ??= world.stop().then(() => process.exit(1));
+  await stopping;
 }
 if (stopping !== undefined) await shell.close();
 else if (requested) await stop();
