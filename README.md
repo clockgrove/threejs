@@ -53,7 +53,7 @@ starts a disposable local world from the pinned engine's fixture pack, with its 
 CI=true pnpm test:browser
 ```
 
-runs the client's journeys in headless Chromium against a world the pinned engine boots: arrival, conversation states, research, the text path without a canvas, and renderer content on both WebGPU and WebGL2 under SwiftShader. `CI=true` is the explicit opt-in; the suite refuses to run without it. Pull requests do not run these; `.github/workflows/browser.yml` runs them nightly and on demand.
+runs the client's journeys in headless Chromium against a world the pinned engine boots: arrival, conversation states, research, the text path without a canvas, and renderer content on both WebGPU and WebGL2 under SwiftShader. `CI=true` is the explicit opt-in; the suite refuses to run without it. Pull requests do not run these on every push; `.github/workflows/browser.yml` runs them nightly, on dispatch, and on a pull request when it gets the `browser` label.
 
 ## The engine pin
 

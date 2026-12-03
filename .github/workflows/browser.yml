@@ -2,11 +2,15 @@ name: Browser
 
 # The client's browser journeys in headless Chromium (SwiftShader for WebGPU and WebGL2), against a
 # local world the engine commit pinned in CLOCKGROVE_COMMIT boots with its PostgreSQL. Too slow for
-# every pull request, so it runs nightly and on demand: `gh workflow run browser.yml --ref <branch>`.
+# every pull request, so it runs nightly and on demand: `gh workflow run browser.yml --ref <branch>`,
+# or, for a pull request before it merges, by adding the `browser` label to it (GitHub dispatches
+# only workflows that are already on the default branch).
 on:
   schedule:
     - cron: "37 10 * * *" # daily, 2:37 AM Pacific (PST)
   workflow_dispatch:
+  pull_request:
+    types: [labeled]
 
 concurrency:
   group: browser-${{ github.ref }}
@@ -17,6 +21,7 @@ permissions:
 
 jobs:
   journeys:
+    if: ${{ github.event_name != 'pull_request' || github.event.label.name == 'browser' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 40
     steps:
