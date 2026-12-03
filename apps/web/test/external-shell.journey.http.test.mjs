@@ -19,7 +19,7 @@ it("serves and builds an external world's theme and static assets, refusing inva
   try {
     const shell = JSON.parse(
       await readFile(
-        new URL("../../../.clockgrove/worlds/fixture/shell.json", import.meta.url),
+        new URL("../../../.clockgrove/worlds/fixture/reference/shell.json", import.meta.url),
         "utf8",
       ),
     );
