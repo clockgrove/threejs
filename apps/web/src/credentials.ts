@@ -21,8 +21,7 @@ export interface TokenSignIn extends GameSignIn {
 }
 
 /**
- * A pasted token kept in memory only: never written to storage, a cookie or the URL, and dropped on
- * sign-out. The provider returns it as long as it is held.
+ * A pasted token kept in memory only: never stored and never put in a URL, and dropped on sign-out. The provider returns it as long as it is held.
  */
 export function tokenSignIn(): TokenSignIn {
   let token: string | undefined;

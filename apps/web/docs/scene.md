@@ -107,7 +107,7 @@ The feed carries facts, and the web client derives the look (`apps/web/src/scene
 `lookScene`): from the feed's `pack`, `routes`, `movements`, `activities`, entities, clock and
 weather and the world's
 presentation records, which Vite compiles in from `CLOCKGROVE_WORLD_PRESENTATION` (a world's
-`runtime.json`; the fixture's when unset; see
+`runtime.json`; this repository's `worlds/fixture/reference/presentations.json` when unset; see
 [browser shell v1](../../../docs/protocols/world-presentation.md#browser-shell-v1), read with
 `@clockgrove/asset-formats`, which refuses a malformed record naming the field), it derives
 each projected object's binding (an actor's activity family when its asset draws it: `moving` while

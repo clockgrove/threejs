@@ -23,10 +23,11 @@ rename world objects.
 
 Worlds may consume this client; application source never imports a world. A composition root
 supplies a world's inputs through the environment variables below. The engine's fixture world is
-the deliberate test-world exception: its art is this repository's `worlds/fixture`, and its packs,
-`runtime.json` and `shell.json` are read from the pinned engine checkout under
-`.clockgrove/worlds/fixture`. Its reviewed art and presentation records are the defaults when no
-input names a world.
+the deliberate test-world exception: its art and presentation records are this repository's
+`worlds/fixture` (the records in `worlds/fixture/reference/presentations.json`, since the engine's
+feed names no assets), and its packs and `runtime.json` are read from the pinned engine checkout
+under `.clockgrove/worlds/fixture`. Its reviewed art and presentation records are the defaults when
+no input names a world.
 
 ## Browser shell v1
 
@@ -46,7 +47,7 @@ Vite's working directory. Without this input the shell serves the fixture's
 records described under [Presentation records](#presentation-records)); only `presentationVersion` and
 `presentations` are compiled into the browser. Vite refuses a malformed record at startup, naming
 the field (for example `presentations[0].activity.moving`). Without it the client uses the
-fixture's `runtime.json` from the pinned engine checkout. Use absolute paths when invoking pnpm from another repository.
+fixture's records, `worlds/fixture/reference/presentations.json`. Use absolute paths when invoking pnpm from another repository.
 For example, from an external world repository beside a checkout of this repository at an exact commit:
 
 ```sh
@@ -107,12 +108,14 @@ PostgreSQL and starts the runtime, then serves the web shell against it with the
 and static assets. It reads optional `runtime.json` beside the pack's manifest,
 serializing `model` into the runtime binding described below. With `--pack` it sets
 `CLOCKGROVE_WORLD_PRESENTATION` to that file, replacing any value already set, so the web client
-derives the world's look from its `presentations`; without `--pack` it sets the engine's reference
-fixture's `runtime.json` only when the variable is not already set. An omitted runtime file uses neutral presentation and the
+derives the world's look from its `presentations`; without `--pack` the web client uses this
+repository's records for the reference fixture. An omitted runtime file uses neutral presentation and the
 generic model defaults.
 
-Open the printed URL and sign in with one of the two printed local credentials, both taken from
-the engine's local world ready line: `owner` grants observe, inspect, command, clock, operate,
+The shell is served from its own origin, which the world names (`--client-origin`); nothing is
+proxied. Open the printed URL and paste one of the two printed tokens into the sign-in field, both
+taken from the engine's local world ready line (`owner.credential`, `player.credential`); the shell
+keeps it in memory only: `owner` grants observe, inspect, command, clock, operate,
 repair and purchase; `player` grants observe and command. The world is disposable and its runtime
 listens on loopback only. Ctrl-C stops the session and removes its database and runtime storage;
 the existing four-hour session bound also stops it. This local composition is a development
@@ -179,7 +182,7 @@ coordinates, adaptation inputs, failure categories and resource ownership.
 Install the pinned checkout's frozen dependencies first. Use its rendering library through
 [`renderer-content.ts`](../../apps/web/src/renderer-content.ts), including its curated context or
 static `THREE`/`TSL` exports; do not install another Three copy in the world. A composition root can
-also pass `content` to the live `WorldApp` as an optional prop alongside its authentication port.
+also pass `content` to the live `WorldApp` as an optional prop alongside its `signIn`, the game's credential provider.
 The shell JSON, grants and renderer-neutral presentation records remain unchanged. Omitted content
 preserves the existing rendering path. Optional content-light descriptors and shadow participation
 are visual composition data owned by that separate content seam; they grant no world authority.

@@ -544,6 +544,7 @@ export function WorldApp({
               id="credential"
               type="password"
               autoComplete="off"
+              aria-describedby="credential-hint"
               required
               value={credential}
               onChange={(event) => setCredential(event.target.value)}
@@ -551,6 +552,10 @@ export function WorldApp({
             <button type="submit" disabled={directory.status === "signing in"}>
               Sign in
             </button>
+            <p id="credential-hint">
+              A token from the game's sign-in, such as the owner.credential or player.credential a
+              local world's ready line prints. It is kept in memory only.
+            </p>
           </form>
         )}
         {directory.status === "refused" && <p role="alert">Sign-in refused.</p>}
