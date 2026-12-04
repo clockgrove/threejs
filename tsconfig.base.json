@@ -21,8 +21,7 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "paths": {
-      "@clockgrove/asset-formats": ["./packages/asset-formats/src/index.ts"],
-      "@clockgrove/assets": ["./packages/assets/src/index.ts"]
+      "@clockgrove/asset-formats": ["./packages/asset-formats/src/index.ts"]
     },
     "resolveJsonModule": true,
     "skipLibCheck": false,

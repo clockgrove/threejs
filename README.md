@@ -13,7 +13,7 @@ This repository is the window onto that world. It opens a live connection to a r
 - **Conversations.** Private, durable conversations with a world's inhabitants, plus public speech in the scene.
 - **A complete text path.** Everything works without a canvas: keyboard, screen reader, 200% text and reduced motion. If the GPU or the art fails, the world stays usable as text.
 - **Both renderers, checked in CI.** WebGPU and WebGL2 draw the same content, under scene budgets for frame time, first render and texture memory.
-- **An asset pipeline.** Sprite atlases, KTX2 textures, models and audio, each with its licence and provenance checked before it ships.
+- **Art from Assetgrove.** The client draws and plays a world's [Assetgrove](https://github.com/clockgrove/assetgrove) hand-off: its sprite atlas, animation manifests and audio renditions, each with its licence and provenance checked by `assetgrove` before it comes in.
 
 ## How it fits
 
@@ -41,20 +41,19 @@ pnpm dev:world
 
 The client installs the engine's SDK from npm as `@clockgrove/client` and builds only against what it publishes, so `pnpm install`, `pnpm check` and `pnpm test` need no engine checkout. `scripts/clockgrove.sh fetch` checks out the engine into `.clockgrove/` only to start a local world: `pnpm dev:world`, the browser journeys (`pnpm test:browser`) and the visual captures (`pnpm capture:world`) need it.
 
-`pnpm dev:world` starts the engine's local world (its fixture world, in a disposable database: a den, a porch, a cedar and three inhabitants) and serves this client against it. It serves the client from its own origin, which the world names (`--client-origin`), and prints the address to open and an owner and a player token to paste into the sign-in field; they are new every run, and the client keeps them in memory only. Ctrl-C stops everything and cleans up after itself. No account, API key or cloud resource is involved. `--pack`, `--shell` and `--assets` run another world's pack with its shell and art, and `--seed` makes its start repeatable.
+`pnpm dev:world` starts the engine's local world (its fixture world, in a disposable database: a den, a porch, a cedar and three inhabitants) and serves this client against it. It serves the client from its own origin, which the world names (`--client-origin`), and prints the address to open and an owner and a player token to paste into the sign-in field; they are new every run, and the client keeps them in memory only. Ctrl-C stops everything and cleans up after itself. No account, API key or cloud resource is involved. `--pack`, `--shell` and `--assets` run another world's pack with its shell and its Assetgrove hand-off, and `--seed` makes its start repeatable.
 
 ## Status
 
-This is early, pre-1.0 software. There is no release and no npm package yet, and the fixture world's art is placeholder art for testing. The client will adopt [Assetgrove](https://github.com/clockgrove/assetgrove)'s atlases and textures next. Issues are welcome. Pull requests from outside contributors are not accepted before 1.0.
+This is early, pre-1.0 software. There is no release and no npm package yet, and the fixture world's art is placeholder art for testing. Issues are welcome. Pull requests from outside contributors are not accepted before 1.0.
 
 ## Find your way around
 
 | Path | What it is |
 | --- | --- |
 | [`apps/web`](apps/web) | The client: the React shell, scene state, the Three.js renderer behind one adapter, the text path and audio |
-| [`packages/asset-formats`](packages/asset-formats) | The asset formats the client reads (asset, model and audio manifests, style profiles, materials, presentation) and their decoders |
-| [`packages/assets`](packages/assets) | The asset pipeline: validates source art, packs atlases, writes the reviewed output and licence report |
-| [`worlds/fixture`](worlds/fixture) | The fixture world's art and the renderer content fixture |
+| [`packages/asset-formats`](packages/asset-formats) | The formats the client reads (the hand-off's sprite atlas, sprite and audio manifests, presentation) and their decoders |
+| [`worlds/fixture`](worlds/fixture) | The fixture world's Assetgrove hand-off (`handoff`), its presentation and the renderer content fixture |
 | [`tests`](tests) | Browser journeys and the visual capture suite |
 | [`DESIGN.md`](DESIGN.md) | The shell's design tokens |
 | [`docs/adr`](docs/adr) | Why the renderer is Three.js |
@@ -67,7 +66,9 @@ pnpm test                   # unit and contract tests
 CI=true pnpm test:browser   # browser journeys in headless Chromium, against a local world
 ```
 
-Pull requests run `pnpm check` and `pnpm test`. The browser journeys run nightly, and on any pull request labelled `browser`. The client builds against the published `@clockgrove/client` version in `package.json`; its local world runs the engine commit named in [`CLOCKGROVE_COMMIT`](CLOCKGROVE_COMMIT), which only `pnpm dev:world`, `pnpm test:browser` and `pnpm capture:world` need fetched. [CONTRIBUTING.md](CONTRIBUTING.md) says how to move either. [AGENTS.md](AGENTS.md) has the rules for human and agent contributors alike.
+Pull requests run `pnpm check` and `pnpm test`. The browser journeys run nightly, and on any pull request labelled `browser`. The client builds against the published `@clockgrove/client` version in `package.json`; its local world runs the engine commit named in [`CLOCKGROVE_COMMIT`](CLOCKGROVE_COMMIT), which only `pnpm dev:world`, `pnpm test:browser` and `pnpm capture:world` need fetched. [CONTRIBUTING.md](CONTRIBUTING.md) says how to move either.
+
+The fixture world's art comes in only through [`assetgrove`](https://www.npmjs.com/package/@clockgrove/assetgrove) (`@clockgrove/assetgrove` 0.3.5, profile [`.assetgrove/profile.json`](.assetgrove/profile.json)), whose hand-off lands in [`worlds/fixture/handoff`](worlds/fixture/handoff), its binaries in Git LFS. Pull requests also run its `atlas check` and `library check` on it. [AGENTS.md](AGENTS.md) has the rules for human and agent contributors alike.
 
 ## Help, security and licence
 

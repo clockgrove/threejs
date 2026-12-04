@@ -1,11 +1,9 @@
 packages:
   - apps/web
   - packages/asset-formats
-  - packages/assets
 
 allowBuilds:
   esbuild: true
-  sharp: true
   cbor-extract: false
 
 # The org's own packages (the engine owner's SDK, @clockgrove/client, and later Assetgrove) are

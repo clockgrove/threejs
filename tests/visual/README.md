@@ -65,11 +65,10 @@ Fixture approvals are in [`approved-captures.json`](approved-captures.json). Its
 block names the approver: `{"kind": "person", "login"}` for a person listed in the root
 [`approvers.json`](../../approvers.json), or `{"kind": "agent", "agent", "delegation"}` for an
 agent citing the id of an owner's delegation recorded there (Kirk's standing delegation of
-2026-11-16 is `kirk-2026-11-16-fixture-goldens`). `pnpm check` (`clockgrove-assets check`) refuses
+2026-11-16 is `kirk-2026-11-16-fixture-goldens`). `pnpm check` ([`scripts/check-goldens.mjs`](../../scripts/check-goldens.mjs)) refuses
 the file offline with `GOLDEN_APPROVER_REQUIRED`, `GOLDEN_REVIEWER_NOT_HUMAN`,
 `GOLDEN_APPROVER_UNRECOGNISED` or `GOLDEN_DELEGATION_UNRECOGNISED` when it names a bare
-reviewer, a bot, an unlisted person or an agent citing no recorded delegation
-([Golden approval](../../packages/assets/docs/pipeline.md#golden-approval)).
+reviewer, a bot, an unlisted person or an agent citing no recorded delegation.
 
 ## External caller
 
@@ -80,7 +79,7 @@ toolchain. The world needs no npm project. From its repository:
 ```sh
 node ../threejs/scripts/capture-world.mjs \
   --pack worlds/sample --shell worlds/sample/shell.json \
-  --assets assets/reviewed --out tests/visual
+  --assets worlds/sample/handoff --out tests/visual
 ```
 
 All four options are required exactly once. Paths are relative to the caller, or absolute; the
@@ -88,7 +87,7 @@ output directory must lie outside the checkout. Inside the checkout the same too
 `pnpm capture:world` with absolute paths. Use `--actor <id>` and `--object <id>` to choose
 specific projected entities; the default selection uses suitable entities from that world.
 The actor must have recorded Why evidence. Optional `runtime.json` in the pack directory is read by
-the local world (`dev-world.mjs --pack <pack>`) and served as the shell's presentation. Reviewed static assets must already be hydrated. The suite never copies the
+the local world (`dev-world.mjs --pack <pack>`) and served as the shell's presentation. `--assets` names the world's Assetgrove hand-off root, with its Git LFS objects pulled. The suite never copies the
 world into the checkout.
 
 Output contains the named PNG captures and `captures.json` with SHA-256 hashes; forced WebGL2
@@ -111,7 +110,7 @@ repository change. An agent may approve only on the owner's explicit delegation.
 capture command nor CI may approve an image.
 
 An external world's capture approvals use the fixture's `approvals` entries only, with paths
-relative to the visual output directory. They carry no `review` block: `clockgrove-assets check`
+relative to the visual output directory. They carry no `review` block: `scripts/check-goldens.mjs`
 judges an approver only in Clockgrove's own fixture record above, never in a world's capture
 output, so the person's or delegated agent's approval of external captures is recorded in the
 reviewed world repository change itself.
