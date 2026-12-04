@@ -1,0 +1,12 @@
+{
+"@context": ["http://www.w3.org/ns/anno.jsonld",{"ag":"https://github.com/clockgrove/assetgrove/ns/review#"}],
+"id": "asset://fixture/visitor-shelter/review",
+"type": "AnnotationCollection",
+"ag:format": "assetgrove-review/2",
+"ag:versions": [
+{"sha256":"dba43c75f1fc3f2242f7eadd8209ebf2140143af25298362406db256f7e53664","at":"2026-12-04T07:27:51.740Z","candidate":"shelter","confirmation":{"digest":"7d7fa686ad9244ec29a908bd262cb46acbc110fcdfb469379c4065fff13e0e10","method":"terminal"},"contentSha256":"cc456eca6e2d97b3412e43b8674994787fa4f092f089963e7903888ecaad99a5","provenanceSha256":"f779577834270d4aecd2cecb940294d49b823fecdd6d2b8149e94867813f8eec","run":"2026-12-04T07-27-36-840Z-e870b2"}
+],
+"first": { "type": "AnnotationPage", "items": [
+{"id":"#b8feabee067b33b4","ag:action":"pick","created":"2026-12-04T07:27:51.740Z","motivation":"moderating","target":{"ag:version":"dba43c75f1fc3f2242f7eadd8209ebf2140143af25298362406db256f7e53664","source":"shelter.png"},"type":"Annotation"}
+] }
+}

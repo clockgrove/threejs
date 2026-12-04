@@ -1,0 +1,49 @@
+{
+  "assetManifestVersion": 3,
+  "assetId": "companion",
+  "animationFamily": "sniff",
+  "source": {
+    "kind": "authored",
+    "path": "worlds/fixture/handoff/source/companion/sniff.png",
+    "creator": "Clockgrove test fixture",
+    "tool": "flat rectangle fixture"
+  },
+  "license": "MIT",
+  "provenance": {
+    "prompt": "Synthetic geometric placeholder for platform tests; no world artwork.",
+    "references": []
+  },
+  "review": {
+    "status": "pending",
+    "reviewer": null,
+    "reviewedAt": null,
+    "notes": ""
+  },
+  "semantic": {
+    "role": "actor",
+    "entity": "fixture.companion",
+    "archetype": "fixture.resident-kind"
+  },
+  "frames": {
+    "count": 4,
+    "width": 32,
+    "height": 32,
+    "durationMs": 250
+  },
+  "anchor": {
+    "x": 16,
+    "y": 31
+  },
+  "footprint": {
+    "width": 650,
+    "depth": 380
+  },
+  "bounds": {
+    "x": 2,
+    "y": 11,
+    "width": 30,
+    "height": 21
+  },
+  "contentHash": "efd3afb0e9671e4f9419e8ab4557e8f5965011a6b63bcf4f2a98fa0fca3af85d",
+  "accessibilityLabel": "Companion sniffing"
+}

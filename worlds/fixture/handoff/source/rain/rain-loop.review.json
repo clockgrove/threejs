@@ -1,0 +1,12 @@
+{
+"@context": ["http://www.w3.org/ns/anno.jsonld",{"ag":"https://github.com/clockgrove/assetgrove/ns/review#"}],
+"id": "asset://fixture/rain-loop/review",
+"type": "AnnotationCollection",
+"ag:format": "assetgrove-review/2",
+"ag:versions": [
+{"sha256":"4222d5195a97cb011bb71b9c384074f29e28ad9498f06961cccc20dced1a09ab","at":"2026-12-04T07:27:30.732Z","candidate":"loop","confirmation":{"digest":"22bdad510482f7e203c30c79f6a9d8241c565518772fbba97e04fd84cb7188e5","method":"terminal"},"contentSha256":"9d20ccba46801fcf223a3c4f89d5c7f7582f1de1b735b1d4e84f423e972a21ad","provenanceSha256":"f3577b0f9a0aca3597698825b533e339675a34667981a66368da8e05ba87360e","run":"2026-12-04T07-27-27-119Z-9b54b6"}
+],
+"first": { "type": "AnnotationPage", "items": [
+{"id":"#7ea9f1f81fc20f0f","ag:action":"pick","created":"2026-12-04T07:27:30.732Z","motivation":"moderating","target":{"ag:version":"4222d5195a97cb011bb71b9c384074f29e28ad9498f06961cccc20dced1a09ab","source":"loop.png"},"type":"Annotation"}
+] }
+}

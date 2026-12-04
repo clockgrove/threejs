@@ -1,0 +1,49 @@
+{
+  "assetManifestVersion": 3,
+  "assetId": "visitor",
+  "animationFamily": "eat",
+  "source": {
+    "kind": "authored",
+    "path": "worlds/fixture/handoff/source/visitor/eat.png",
+    "creator": "Clockgrove test fixture",
+    "tool": "flat rectangle fixture"
+  },
+  "license": "MIT",
+  "provenance": {
+    "prompt": "Synthetic geometric placeholder for platform tests; no world artwork.",
+    "references": []
+  },
+  "review": {
+    "status": "pending",
+    "reviewer": null,
+    "reviewedAt": null,
+    "notes": ""
+  },
+  "semantic": {
+    "role": "actor",
+    "entity": null,
+    "archetype": "fixture.resident-kind"
+  },
+  "frames": {
+    "count": 4,
+    "width": 32,
+    "height": 32,
+    "durationMs": 250
+  },
+  "anchor": {
+    "x": 16,
+    "y": 31
+  },
+  "footprint": {
+    "width": 650,
+    "depth": 380
+  },
+  "bounds": {
+    "x": 0,
+    "y": 11,
+    "width": 32,
+    "height": 21
+  },
+  "contentHash": "81dfbf96ee4e3e74b2ff60a41be4a2ed76ee2c4f1d2dd413049e54e79dacd8ad",
+  "accessibilityLabel": "Visitor eating"
+}

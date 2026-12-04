@@ -1,0 +1,49 @@
+{
+  "assetManifestVersion": 3,
+  "assetId": "lantern",
+  "animationFamily": "loop",
+  "source": {
+    "kind": "authored",
+    "path": "worlds/fixture/handoff/source/lantern/loop.png",
+    "creator": "Clockgrove test fixture",
+    "tool": "flat rectangle fixture"
+  },
+  "license": "MIT",
+  "provenance": {
+    "prompt": "Synthetic geometric placeholder for platform tests; no world artwork.",
+    "references": []
+  },
+  "review": {
+    "status": "pending",
+    "reviewer": null,
+    "reviewedAt": null,
+    "notes": ""
+  },
+  "semantic": {
+    "role": "effect",
+    "entity": "fixture.porch",
+    "archetype": "fixture.porch-kind"
+  },
+  "frames": {
+    "count": 2,
+    "width": 16,
+    "height": 16,
+    "durationMs": 300
+  },
+  "anchor": {
+    "x": 8,
+    "y": 15
+  },
+  "footprint": {
+    "width": 300,
+    "depth": 300
+  },
+  "bounds": {
+    "x": 1,
+    "y": 1,
+    "width": 15,
+    "height": 15
+  },
+  "contentHash": "ccab6e467c7931890bd06e676deaa135f49d7192a3db340d8f79e7bdb9952f58",
+  "accessibilityLabel": "The porch lantern"
+}

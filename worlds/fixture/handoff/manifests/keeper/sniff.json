@@ -1,0 +1,49 @@
+{
+  "assetManifestVersion": 3,
+  "assetId": "keeper",
+  "animationFamily": "sniff",
+  "source": {
+    "kind": "authored",
+    "path": "worlds/fixture/handoff/source/keeper/sniff.png",
+    "creator": "Clockgrove test fixture",
+    "tool": "flat rectangle fixture"
+  },
+  "license": "MIT",
+  "provenance": {
+    "prompt": "Synthetic geometric placeholder for platform tests; no world artwork.",
+    "references": []
+  },
+  "review": {
+    "status": "pending",
+    "reviewer": null,
+    "reviewedAt": null,
+    "notes": ""
+  },
+  "semantic": {
+    "role": "actor",
+    "entity": "fixture.keeper",
+    "archetype": "fixture.resident-kind"
+  },
+  "frames": {
+    "count": 4,
+    "width": 32,
+    "height": 32,
+    "durationMs": 250
+  },
+  "anchor": {
+    "x": 16,
+    "y": 31
+  },
+  "footprint": {
+    "width": 700,
+    "depth": 400
+  },
+  "bounds": {
+    "x": 1,
+    "y": 11,
+    "width": 31,
+    "height": 21
+  },
+  "contentHash": "78cd7bef09943ad7f773bf890273ec082b6ff7bc7a0c50f138723d8dad0be2ee",
+  "accessibilityLabel": "Keeper sniffing"
+}

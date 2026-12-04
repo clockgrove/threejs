@@ -1,0 +1,49 @@
+{
+  "assetManifestVersion": 3,
+  "assetId": "keeper",
+  "animationFamily": "eat",
+  "source": {
+    "kind": "authored",
+    "path": "worlds/fixture/handoff/source/keeper/eat.png",
+    "creator": "Clockgrove test fixture",
+    "tool": "flat rectangle fixture"
+  },
+  "license": "MIT",
+  "provenance": {
+    "prompt": "Synthetic geometric placeholder for platform tests; no world artwork.",
+    "references": []
+  },
+  "review": {
+    "status": "pending",
+    "reviewer": null,
+    "reviewedAt": null,
+    "notes": ""
+  },
+  "semantic": {
+    "role": "actor",
+    "entity": "fixture.keeper",
+    "archetype": "fixture.resident-kind"
+  },
+  "frames": {
+    "count": 4,
+    "width": 32,
+    "height": 32,
+    "durationMs": 250
+  },
+  "anchor": {
+    "x": 16,
+    "y": 31
+  },
+  "footprint": {
+    "width": 700,
+    "depth": 400
+  },
+  "bounds": {
+    "x": 0,
+    "y": 11,
+    "width": 32,
+    "height": 21
+  },
+  "contentHash": "52971585bbc62c51996320565022aeb9150d6d32368019ad1c58c7770f0dc95b",
+  "accessibilityLabel": "Keeper eating"
+}

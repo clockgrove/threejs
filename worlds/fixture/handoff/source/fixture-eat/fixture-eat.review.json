@@ -1,0 +1,12 @@
+{
+"@context": ["http://www.w3.org/ns/anno.jsonld",{"ag":"https://github.com/clockgrove/assetgrove/ns/review#"}],
+"id": "asset://fixture/fixture-eat/review",
+"type": "AnnotationCollection",
+"ag:format": "assetgrove-review/2",
+"ag:versions": [
+{"sha256":"8b00855004856815cd21e3e4890d4ffa50dc7e5c9b5307f6eb6b83bf65c5fc76","at":"2026-12-04T07:28:42.889Z","candidate":"c1","confirmation":{"digest":"ee5dc48cc84bcb26066568e7635181cf4c07b2b6b17fe2a0328f98f2c3023ef0","method":"terminal"},"contentSha256":"7a81258bfc65e6b736b365e9dfc17c7dbe9a72ff879abffa5a1048827fbf641a","provenanceSha256":"0eb0f94e33569954c3a57436aeec2ce86c897b914932af56660c989e6d7d5edf","run":"r-6b4739da04623070"}
+],
+"first": { "type": "AnnotationPage", "items": [
+{"id":"#7015cf19a1f245e5","ag:action":"pick","created":"2026-12-04T07:28:42.889Z","motivation":"moderating","target":{"ag:version":"8b00855004856815cd21e3e4890d4ffa50dc7e5c9b5307f6eb6b83bf65c5fc76","source":"master.wav"},"type":"Annotation"}
+] }
+}

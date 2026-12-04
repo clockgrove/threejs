@@ -1,0 +1,12 @@
+{
+"@context": ["http://www.w3.org/ns/anno.jsonld",{"ag":"https://github.com/clockgrove/assetgrove/ns/review#"}],
+"id": "asset://fixture/mailbox-static/review",
+"type": "AnnotationCollection",
+"ag:format": "assetgrove-review/2",
+"ag:versions": [
+{"sha256":"349b6eb8b98758edc083c8cd3ebc6fb44a344da667d1cf377255f3f775671a5a","at":"2026-12-04T07:28:40.603Z","candidate":"c1","confirmation":{"digest":"ee5dc48cc84bcb26066568e7635181cf4c07b2b6b17fe2a0328f98f2c3023ef0","method":"terminal"},"contentSha256":"9fb28f1c6851a5d9e87cce2440d779b8d097cc2132ef8504c113a3babcb5a262","provenanceSha256":"49540135f22418ec3912af57324d1c679033ca1f2e483ae43dddb7a28dfd64eb","run":"r-bf9e815808fcc56b"}
+],
+"first": { "type": "AnnotationPage", "items": [
+{"id":"#66553440f032418f","ag:action":"pick","created":"2026-12-04T07:28:40.603Z","motivation":"moderating","target":{"ag:version":"349b6eb8b98758edc083c8cd3ebc6fb44a344da667d1cf377255f3f775671a5a","source":"static.png"},"type":"Annotation"}
+] }
+}

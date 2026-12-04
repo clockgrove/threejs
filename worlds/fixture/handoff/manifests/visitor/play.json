@@ -1,0 +1,49 @@
+{
+  "assetManifestVersion": 3,
+  "assetId": "visitor",
+  "animationFamily": "play",
+  "source": {
+    "kind": "authored",
+    "path": "worlds/fixture/handoff/source/visitor/play.png",
+    "creator": "Clockgrove test fixture",
+    "tool": "flat rectangle fixture"
+  },
+  "license": "MIT",
+  "provenance": {
+    "prompt": "Synthetic geometric placeholder for platform tests; no world artwork.",
+    "references": []
+  },
+  "review": {
+    "status": "pending",
+    "reviewer": null,
+    "reviewedAt": null,
+    "notes": ""
+  },
+  "semantic": {
+    "role": "actor",
+    "entity": null,
+    "archetype": "fixture.resident-kind"
+  },
+  "frames": {
+    "count": 4,
+    "width": 32,
+    "height": 32,
+    "durationMs": 150
+  },
+  "anchor": {
+    "x": 16,
+    "y": 31
+  },
+  "footprint": {
+    "width": 650,
+    "depth": 380
+  },
+  "bounds": {
+    "x": 2,
+    "y": 6,
+    "width": 29,
+    "height": 26
+  },
+  "contentHash": "d36766ae0c6b334e06046454ae62c6bc243a0362f8a9e4f308ed8305c4490318",
+  "accessibilityLabel": "Visitor playing"
+}

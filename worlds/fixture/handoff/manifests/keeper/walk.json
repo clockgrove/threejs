@@ -1,0 +1,49 @@
+{
+  "assetManifestVersion": 3,
+  "assetId": "keeper",
+  "animationFamily": "walk",
+  "source": {
+    "kind": "authored",
+    "path": "worlds/fixture/handoff/source/keeper/walk.png",
+    "creator": "Clockgrove test fixture",
+    "tool": "flat rectangle fixture"
+  },
+  "license": "MIT",
+  "provenance": {
+    "prompt": "Synthetic geometric placeholder for platform tests; no world artwork.",
+    "references": []
+  },
+  "review": {
+    "status": "pending",
+    "reviewer": null,
+    "reviewedAt": null,
+    "notes": ""
+  },
+  "semantic": {
+    "role": "actor",
+    "entity": "fixture.keeper",
+    "archetype": "fixture.resident-kind"
+  },
+  "frames": {
+    "count": 4,
+    "width": 32,
+    "height": 32,
+    "durationMs": 150
+  },
+  "anchor": {
+    "x": 16,
+    "y": 31
+  },
+  "footprint": {
+    "width": 700,
+    "depth": 400
+  },
+  "bounds": {
+    "x": 2,
+    "y": 10,
+    "width": 30,
+    "height": 22
+  },
+  "contentHash": "e31637726d835ca01eabda5b6cb940df0f715d8340ec09c4cea7a8c5a0c6b5d4",
+  "accessibilityLabel": "Keeper walking"
+}

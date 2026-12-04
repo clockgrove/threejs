@@ -1,0 +1,3128 @@
+{
+  "textures": [
+    {
+      "image": "sprites-0.png",
+      "ktx2": "sprites-0.ktx2",
+      "format": "RGBA8888",
+      "size": {
+        "w": 370,
+        "h": 402
+      },
+      "scale": 1,
+      "frames": [
+        {
+          "filename": "companion-eat_000",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "e4e1acf44fd49f2070248bea476d03e04e7ccf21f45cdade37b4a0f8819fd33c"
+        },
+        {
+          "filename": "companion-eat_001",
+          "frame": {
+            "x": 34,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "88dfd44833137b8cd34db71ddbdf5c2a289a19df2b51565042ed78d86eeb9993"
+        },
+        {
+          "filename": "companion-eat_002",
+          "frame": {
+            "x": 0,
+            "y": 34,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "eb0702c550e797cdcc7b7bcad71ff9d73dae91a52dcd4d91bdd42cc51b8da2b7"
+        },
+        {
+          "filename": "companion-eat_003",
+          "frame": {
+            "x": 34,
+            "y": 34,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "b23ee817ae6b735c2524687e79040f92b670d556f37f2f55da037195c0991517"
+        },
+        {
+          "filename": "companion-idle_000",
+          "frame": {
+            "x": 68,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "bd2d74e5e1406f9fdb54d8eee093e7922c25e96ea98e4532586d56dbfa672580"
+        },
+        {
+          "filename": "companion-idle_001",
+          "frame": {
+            "x": 68,
+            "y": 34,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "e590a492a7f8bb8960d1a532ac1ad550120350b4f7b33887334959dbcc7d674d"
+        },
+        {
+          "filename": "companion-idle_002",
+          "frame": {
+            "x": 0,
+            "y": 68,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "674f28948d3ef9602f6415e24b13cecc36e745e7aa94f13f94b69e956fd002dc"
+        },
+        {
+          "filename": "companion-idle_003",
+          "frame": {
+            "x": 34,
+            "y": 68,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "ff5e903b180ae16293a4ffff6304b07d2c3e1baa526b9b74e203ed8e4bcec6eb"
+        },
+        {
+          "filename": "companion-play_000",
+          "frame": {
+            "x": 68,
+            "y": 68,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "d9c0d411eab894b5edda6a24efd191ac3f4f08741d8896fc4b8240e4811cd642"
+        },
+        {
+          "filename": "companion-play_001",
+          "frame": {
+            "x": 102,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "9c29c3a2949481ffc994e546801fb6a936804eab845163e4c51a0f305c11cfa4"
+        },
+        {
+          "filename": "companion-play_002",
+          "frame": {
+            "x": 102,
+            "y": 34,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "c2b996bf810167026da5563503f3a7cc8a23cf6f0c704d15e4feb153bef6f5a3"
+        },
+        {
+          "filename": "companion-play_003",
+          "frame": {
+            "x": 102,
+            "y": 68,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "2fbd08d2e274960b2b38b2abab7911665a586fd9157ad4b572ddaa462f35b6bd"
+        },
+        {
+          "filename": "companion-shelter_000",
+          "frame": {
+            "x": 0,
+            "y": 102,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "f224d01fb2a4b5204097b5a90066f13bb8d71213dff9dad7648d7227371d266d"
+        },
+        {
+          "filename": "companion-shelter_001",
+          "frame": {
+            "x": 34,
+            "y": 102,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "dd0077a4920bf7b6a07f9dc3851951539a63a6ce66bdf010d43e08aa2f41af94"
+        },
+        {
+          "filename": "companion-shelter_002",
+          "frame": {
+            "x": 68,
+            "y": 102,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "c3ca056e42eed0eeda0ba15170be79d776436131b44c067dad07f6b83479bd9d"
+        },
+        {
+          "filename": "companion-shelter_003",
+          "frame": {
+            "x": 102,
+            "y": 102,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "d66350c635d867d65205d926a6dbdb35e25f71071b6f4aeb588464d3a2edf03c"
+        },
+        {
+          "filename": "companion-sniff_000",
+          "frame": {
+            "x": 136,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "7d1addc3ad1600e5a7991fd6513b064f29879ea9ad480ec83ec0aa78ccfcbe4c"
+        },
+        {
+          "filename": "companion-sniff_001",
+          "frame": {
+            "x": 136,
+            "y": 34,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "b979c1dc4ef7de5834596512db987cdbfd771d6f8c9eb86137974ca706ec2a5b"
+        },
+        {
+          "filename": "companion-sniff_002",
+          "frame": {
+            "x": 136,
+            "y": 68,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "18a64375b2061c0319a6c1dce87f616206970af2ab91b9b86a20a8f278efdc95"
+        },
+        {
+          "filename": "companion-sniff_003",
+          "frame": {
+            "x": 136,
+            "y": 102,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "1e2650fa6ae331360827958af8514b2b10d11c723ec03f05f3a0219ef8777ef0"
+        },
+        {
+          "filename": "companion-walk_000",
+          "frame": {
+            "x": 0,
+            "y": 136,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "9ee8430549373f054f0fce4820e03c0b187c289891361f65b812ca5ef4259bac"
+        },
+        {
+          "filename": "companion-walk_001",
+          "frame": {
+            "x": 34,
+            "y": 136,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "d8a407e87617deb569af418208ac83e8f2650404ebf6f55d7ae0b467f8127c60"
+        },
+        {
+          "filename": "companion-walk_002",
+          "frame": {
+            "x": 68,
+            "y": 136,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "c87186012b4e8e71738db6d020008b009e341494117f8299010ad0054571cb5f"
+        },
+        {
+          "filename": "companion-walk_003",
+          "frame": {
+            "x": 102,
+            "y": 136,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "82c96844fb4dc3867db563012a342cddf5994c03cae76f933c50c1a914cae9e3"
+        },
+        {
+          "filename": "den-static",
+          "frame": {
+            "x": 170,
+            "y": 0,
+            "w": 64,
+            "h": 48
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 64,
+            "h": 48
+          },
+          "sourceSize": {
+            "w": 64,
+            "h": 48
+          },
+          "sha256": "065009c90a08a9a2357c7dfcd1f57d41a23df2a52af32f2ff8f8be2e268d882a"
+        },
+        {
+          "filename": "dependent-eat_000",
+          "frame": {
+            "x": 136,
+            "y": 136,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "62c7efd7bc1eaf3ebae19600c30b052f27a44f5b614877d30c7df37a4ffa1bc0"
+        },
+        {
+          "filename": "dependent-eat_001",
+          "frame": {
+            "x": 170,
+            "y": 50,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "d706290d27d298a9a058b756d83b2e0d9f68b151917fd3d4b23f5b061ab3fcd0"
+        },
+        {
+          "filename": "dependent-eat_002",
+          "frame": {
+            "x": 170,
+            "y": 84,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "4106fb1d778b263f819650f6d22670bd79226dc2c205ef4d8bcae767e1789292"
+        },
+        {
+          "filename": "dependent-eat_003",
+          "frame": {
+            "x": 170,
+            "y": 118,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "cdd9d970e4d3270f6ba760a200cb073a103da8b0976b0d9bc7558205a52d71c1"
+        },
+        {
+          "filename": "dependent-idle_000",
+          "frame": {
+            "x": 0,
+            "y": 170,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "67fb84e0ab7996a3ee20af80ccc9c7f137c2645402b22e123aed766ccf9cc8df"
+        },
+        {
+          "filename": "dependent-idle_001",
+          "frame": {
+            "x": 34,
+            "y": 170,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "f777b38db35f1d464ff2cd77e66c2331e1dfa3945e3ee2e8d031ea881a2b42c5"
+        },
+        {
+          "filename": "dependent-idle_002",
+          "frame": {
+            "x": 68,
+            "y": 170,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "731f4a290fe2d68d62832cf99650a1741b268337e0e99e6a95a1e9dea298d573"
+        },
+        {
+          "filename": "dependent-idle_003",
+          "frame": {
+            "x": 102,
+            "y": 170,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "2e7daec73ad0c005806d4a1a04e252e0549d0457caf46c6d66ceddfbfd2a59ca"
+        },
+        {
+          "filename": "dependent-play_000",
+          "frame": {
+            "x": 136,
+            "y": 170,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "56e8277305bb52e89f44b75f83a88db0b4991f2df686b3048267b35189046e82"
+        },
+        {
+          "filename": "dependent-play_001",
+          "frame": {
+            "x": 170,
+            "y": 152,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "b458d88d3337617d1b5658a565c43ebc2515a509bf8086d167c8494dc7dc98a8"
+        },
+        {
+          "filename": "dependent-play_002",
+          "frame": {
+            "x": 0,
+            "y": 204,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "b2e68ad2f5a2658c11cc7ffdffadbd9b3d984a30c1f672ecf68b5a22465adde6"
+        },
+        {
+          "filename": "dependent-play_003",
+          "frame": {
+            "x": 34,
+            "y": 204,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "ae5dac033aaa998dc64c6353120db413e714ed6dfaa1383aa18cea6a37ff50ee"
+        },
+        {
+          "filename": "dependent-shelter_000",
+          "frame": {
+            "x": 68,
+            "y": 204,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "fe1c6ba9931405442b3dfcbb439d859f102d58c8a2ce8377a9ba0393531554e4"
+        },
+        {
+          "filename": "dependent-shelter_001",
+          "frame": {
+            "x": 102,
+            "y": 204,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "e68542a7d5480352f0adf40ef93e71b0941feabafc8a3d9171ef9821fce88c7a"
+        },
+        {
+          "filename": "dependent-shelter_002",
+          "frame": {
+            "x": 136,
+            "y": 204,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "9d03b539acd643e64e1d97f24af494e7c0b3cf18c78f15ec7a005dd258c647f6"
+        },
+        {
+          "filename": "dependent-shelter_003",
+          "frame": {
+            "x": 170,
+            "y": 186,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "6e02f8405b80fa1b8fac28733d0fcbcb61808de034a43548fe3ee02214e3c3ed"
+        },
+        {
+          "filename": "dependent-sniff_000",
+          "frame": {
+            "x": 236,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "82dc6e98cd2e9830ace8055ce874b52f221471bd0079fe51213d1522d91a52ee"
+        },
+        {
+          "filename": "dependent-sniff_001",
+          "frame": {
+            "x": 236,
+            "y": 34,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "35fc4457516cb4dd578de26637e5ae211d191f1a5bd84a3652118383ba945c20"
+        },
+        {
+          "filename": "dependent-sniff_002",
+          "frame": {
+            "x": 204,
+            "y": 68,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "2a965e50d766509c427526d6a3aa18539d5df0319ebefdd495e5bc2f17f28336"
+        },
+        {
+          "filename": "dependent-sniff_003",
+          "frame": {
+            "x": 204,
+            "y": 102,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "2636257bd3c8da9bac207738f679ba28ad1230e000cc677837b718d72e91c766"
+        },
+        {
+          "filename": "dependent-walk_000",
+          "frame": {
+            "x": 204,
+            "y": 136,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "2bb44eea90ef35de1cb2a0f3e70b7170558439c46eed9e31014f41e1e0ee4d15"
+        },
+        {
+          "filename": "dependent-walk_001",
+          "frame": {
+            "x": 204,
+            "y": 170,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "aeb4101505dbbb33565fbab4750def01e62c9b0f65902270bdfc224ced27ceba"
+        },
+        {
+          "filename": "dependent-walk_002",
+          "frame": {
+            "x": 204,
+            "y": 204,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "e4d827c7627cd0e5c769d876bb333f0b357b6de9dd1f51319bf66181fe54221f"
+        },
+        {
+          "filename": "dependent-walk_003",
+          "frame": {
+            "x": 170,
+            "y": 220,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "759a74564fb88ec11e9ed9e591bdc40b09a55e92d4122475b1334e9aba63ca49"
+        },
+        {
+          "filename": "feeder-static",
+          "frame": {
+            "x": 238,
+            "y": 68,
+            "w": 24,
+            "h": 24
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 24,
+            "h": 24
+          },
+          "sourceSize": {
+            "w": 24,
+            "h": 24
+          },
+          "sha256": "810b78d8979060b8fa890c9d3f426b4cce75dd4d6edda12798d3b61b8e026741"
+        },
+        {
+          "filename": "keeper-eat_000",
+          "frame": {
+            "x": 0,
+            "y": 238,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "e4e1acf44fd49f2070248bea476d03e04e7ccf21f45cdade37b4a0f8819fd33c"
+        },
+        {
+          "filename": "keeper-eat_001",
+          "frame": {
+            "x": 204,
+            "y": 238,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "88dfd44833137b8cd34db71ddbdf5c2a289a19df2b51565042ed78d86eeb9993"
+        },
+        {
+          "filename": "keeper-eat_002",
+          "frame": {
+            "x": 34,
+            "y": 238,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "eb0702c550e797cdcc7b7bcad71ff9d73dae91a52dcd4d91bdd42cc51b8da2b7"
+        },
+        {
+          "filename": "keeper-eat_003",
+          "frame": {
+            "x": 68,
+            "y": 238,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "b23ee817ae6b735c2524687e79040f92b670d556f37f2f55da037195c0991517"
+        },
+        {
+          "filename": "keeper-idle_000",
+          "frame": {
+            "x": 102,
+            "y": 238,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "58543965890897b84fdd91940bd754b011f16c051ef53e36d426c0b4b1b3dfc9"
+        },
+        {
+          "filename": "keeper-idle_001",
+          "frame": {
+            "x": 136,
+            "y": 238,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "b74fde1b0a1e87723080e420286a650031bbd38f179fd2b34e368cf802762cb7"
+        },
+        {
+          "filename": "keeper-idle_002",
+          "frame": {
+            "x": 270,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "0a1e50c6f8178fefec60d982bc5c0adfd4a90370091aca7b9ddbcac589cadf07"
+        },
+        {
+          "filename": "keeper-idle_003",
+          "frame": {
+            "x": 270,
+            "y": 34,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "1179ea71ba6859b43a587910a88233cd4a3c06bd1275331aa9b98923136ce90d"
+        },
+        {
+          "filename": "keeper-play_000",
+          "frame": {
+            "x": 264,
+            "y": 68,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "c6bec320b14a30d8a370de1b8970d90457702f67f2a9a407512aac65f6b5489f"
+        },
+        {
+          "filename": "keeper-play_001",
+          "frame": {
+            "x": 238,
+            "y": 102,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "8f3adfbb16c0eb7410b566abcad1a3b655b0535eca3a71a9d4b67b6cd28e82e2"
+        },
+        {
+          "filename": "keeper-play_002",
+          "frame": {
+            "x": 238,
+            "y": 136,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "c5ffd2584fc158fdd37032e06e47bd82d2eaba6e324c4ee571739f96000ca964"
+        },
+        {
+          "filename": "keeper-play_003",
+          "frame": {
+            "x": 238,
+            "y": 170,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "9a0cc0244d16175d155c672997b59eb5aa2165745e844dd5e649bf4d2e8e008a"
+        },
+        {
+          "filename": "keeper-shelter_000",
+          "frame": {
+            "x": 238,
+            "y": 204,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "ede653a96f550b5085665c25a9659b7a934e990f5a0312243222430d83c59785"
+        },
+        {
+          "filename": "keeper-shelter_001",
+          "frame": {
+            "x": 238,
+            "y": 238,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "0d43d1463e6b7c60716984ba3e3f1a061018f04f75aaa215a7fe57897c4108fd"
+        },
+        {
+          "filename": "keeper-shelter_002",
+          "frame": {
+            "x": 170,
+            "y": 254,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "be9235b75a1c99ca0ace44f157340ecc64808fccebd4e943590be4042c87f8ee"
+        },
+        {
+          "filename": "keeper-shelter_003",
+          "frame": {
+            "x": 0,
+            "y": 272,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "15d91681e5e2d3f6a6bd12d9e32af4138b3deba30da3d9a2666a387e8f0cf3da"
+        },
+        {
+          "filename": "keeper-sniff_000",
+          "frame": {
+            "x": 204,
+            "y": 272,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "6cf2f82712cbb1f0405f5ddc5c36b5cf2fa18d62ffaff5564151370e51a56f65"
+        },
+        {
+          "filename": "keeper-sniff_001",
+          "frame": {
+            "x": 34,
+            "y": 272,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "44d94d5e213d78475fe3c8c13e1846cd27be30ceec09a908fb22b17773da605f"
+        },
+        {
+          "filename": "keeper-sniff_002",
+          "frame": {
+            "x": 238,
+            "y": 272,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "0c4a6262eb1cdd1e3a58926e8b2b51eae871a9e5c9e535bfb789963f930dabbb"
+        },
+        {
+          "filename": "keeper-sniff_003",
+          "frame": {
+            "x": 68,
+            "y": 272,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "3e654986369e43aa4e6fc462c000abe286822fa5d7002a4481adbe7d0b03e279"
+        },
+        {
+          "filename": "keeper-walk_000",
+          "frame": {
+            "x": 102,
+            "y": 272,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "d297aa5ccdf8f6807086efcbb718425e6f552df24fe9ac67c997ed4978ee8ac1"
+        },
+        {
+          "filename": "keeper-walk_001",
+          "frame": {
+            "x": 136,
+            "y": 272,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "d04b22153c1bd71a6e034fd450eb5a5bb77cd37a671ff5380570cfaf63352d8e"
+        },
+        {
+          "filename": "keeper-walk_002",
+          "frame": {
+            "x": 304,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "174fb31fa637f269a4e9be876d7abfb0d4ad624c0bf08216fa566574170b58f0"
+        },
+        {
+          "filename": "keeper-walk_003",
+          "frame": {
+            "x": 304,
+            "y": 34,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "400fcb6949a4f869e62fc9b3e38b860758d7d7cef42ada06f710712a0fd90c0c"
+        },
+        {
+          "filename": "lantern-loop_000",
+          "frame": {
+            "x": 204,
+            "y": 50,
+            "w": 16,
+            "h": 16
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 16,
+            "h": 16
+          },
+          "sourceSize": {
+            "w": 16,
+            "h": 16
+          },
+          "duration": 300,
+          "sha256": "6b3b613c102008586de798dc5c1c62d2c0994b05487c18998e22d9ccad2b7f87"
+        },
+        {
+          "filename": "lantern-loop_001",
+          "frame": {
+            "x": 170,
+            "y": 288,
+            "w": 16,
+            "h": 16
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 16,
+            "h": 16
+          },
+          "sourceSize": {
+            "w": 16,
+            "h": 16
+          },
+          "duration": 300,
+          "sha256": "503b9a618578a2abc8ff1eeac3efd2775999c5768a6d1404ca3cdf2221d0c31a"
+        },
+        {
+          "filename": "mailbox-static",
+          "frame": {
+            "x": 298,
+            "y": 68,
+            "w": 16,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 16,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 16,
+            "h": 32
+          },
+          "sha256": "5a716d10a49cde6f270cd47bebb82970f06080dfc1ac72a5863996870b47ec4e"
+        },
+        {
+          "filename": "path-static",
+          "frame": {
+            "x": 316,
+            "y": 68,
+            "w": 16,
+            "h": 16
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 16,
+            "h": 16
+          },
+          "sourceSize": {
+            "w": 16,
+            "h": 16
+          },
+          "sha256": "324eb8a8600e1d600053352b6599b099f60aeb23b40db7152568e6edd52a71f8"
+        },
+        {
+          "filename": "plant-static",
+          "frame": {
+            "x": 272,
+            "y": 102,
+            "w": 24,
+            "h": 24
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 24,
+            "h": 24
+          },
+          "sourceSize": {
+            "w": 24,
+            "h": 24
+          },
+          "sha256": "bcea64c7a97cad8a1759e641f905a64fb969970822a273a88312c7b8ac6aae99"
+        },
+        {
+          "filename": "puddle-loop_000",
+          "frame": {
+            "x": 298,
+            "y": 102,
+            "w": 24,
+            "h": 12
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 24,
+            "h": 12
+          },
+          "sourceSize": {
+            "w": 24,
+            "h": 12
+          },
+          "duration": 400,
+          "sha256": "4934e1b581c00c9551f1ddc99ec204053be62c10abbd5680b17330137a948410"
+        },
+        {
+          "filename": "puddle-loop_001",
+          "frame": {
+            "x": 298,
+            "y": 116,
+            "w": 24,
+            "h": 12
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 24,
+            "h": 12
+          },
+          "sourceSize": {
+            "w": 24,
+            "h": 12
+          },
+          "duration": 400,
+          "sha256": "4d2a246df6343a8a2443e1b19fa857d5dff3d73e5f0608c4dbaea75e7b613957"
+        },
+        {
+          "filename": "rain-loop_000",
+          "frame": {
+            "x": 272,
+            "y": 130,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 100,
+          "sha256": "99a7e689d02ce7ae2e24f4badd840a498d05cf6191299ea6d2da9b806d16a7f8"
+        },
+        {
+          "filename": "rain-loop_001",
+          "frame": {
+            "x": 272,
+            "y": 164,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 100,
+          "sha256": "45f4f675047d6fb57d1d791cf91fa2ca569131d14a1e64a86e4a495830fdf775"
+        },
+        {
+          "filename": "rain-loop_002",
+          "frame": {
+            "x": 272,
+            "y": 198,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 100,
+          "sha256": "5d8204355c97c494a790677ff2ddebec249abafd8a3409fdfdaec64597f4c4b0"
+        },
+        {
+          "filename": "selection-loop_000",
+          "frame": {
+            "x": 272,
+            "y": 232,
+            "w": 32,
+            "h": 12
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 12
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 12
+          },
+          "duration": 400,
+          "sha256": "95c9beb81d0806b0a36aa892013de2833f393457ebbe7658a9e6be8cf90ed15e"
+        },
+        {
+          "filename": "selection-loop_001",
+          "frame": {
+            "x": 272,
+            "y": 246,
+            "w": 32,
+            "h": 12
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 12
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 12
+          },
+          "duration": 400,
+          "sha256": "bff13fc4574159942731c78d5a03090c4babdce47068f43793fcf90f1251e4fb"
+        },
+        {
+          "filename": "trash-can-static",
+          "frame": {
+            "x": 306,
+            "y": 130,
+            "w": 24,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 24,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 24,
+            "h": 32
+          },
+          "sha256": "66f935b29ff2f9df3074e58bad1c68f4996009157ab2fbef660d35cf5e469147"
+        },
+        {
+          "filename": "tree-static",
+          "frame": {
+            "x": 272,
+            "y": 260,
+            "w": 64,
+            "h": 96
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 64,
+            "h": 96
+          },
+          "sourceSize": {
+            "w": 64,
+            "h": 96
+          },
+          "sha256": "f39a521c546f0bed7bbcb45b747d80214cefc786847643d5d7f095fa66aebc4b"
+        },
+        {
+          "filename": "visitor-eat_000",
+          "frame": {
+            "x": 0,
+            "y": 358,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "e4e1acf44fd49f2070248bea476d03e04e7ccf21f45cdade37b4a0f8819fd33c"
+        },
+        {
+          "filename": "visitor-eat_001",
+          "frame": {
+            "x": 34,
+            "y": 358,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "88dfd44833137b8cd34db71ddbdf5c2a289a19df2b51565042ed78d86eeb9993"
+        },
+        {
+          "filename": "visitor-eat_002",
+          "frame": {
+            "x": 68,
+            "y": 358,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "eb0702c550e797cdcc7b7bcad71ff9d73dae91a52dcd4d91bdd42cc51b8da2b7"
+        },
+        {
+          "filename": "visitor-eat_003",
+          "frame": {
+            "x": 102,
+            "y": 358,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "b23ee817ae6b735c2524687e79040f92b670d556f37f2f55da037195c0991517"
+        },
+        {
+          "filename": "visitor-idle_000",
+          "frame": {
+            "x": 136,
+            "y": 358,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "bd2d74e5e1406f9fdb54d8eee093e7922c25e96ea98e4532586d56dbfa672580"
+        },
+        {
+          "filename": "visitor-idle_001",
+          "frame": {
+            "x": 170,
+            "y": 358,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "e590a492a7f8bb8960d1a532ac1ad550120350b4f7b33887334959dbcc7d674d"
+        },
+        {
+          "filename": "visitor-idle_002",
+          "frame": {
+            "x": 204,
+            "y": 358,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "674f28948d3ef9602f6415e24b13cecc36e745e7aa94f13f94b69e956fd002dc"
+        },
+        {
+          "filename": "visitor-idle_003",
+          "frame": {
+            "x": 238,
+            "y": 306,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "ff5e903b180ae16293a4ffff6304b07d2c3e1baa526b9b74e203ed8e4bcec6eb"
+        },
+        {
+          "filename": "visitor-play_000",
+          "frame": {
+            "x": 238,
+            "y": 340,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "d9c0d411eab894b5edda6a24efd191ac3f4f08741d8896fc4b8240e4811cd642"
+        },
+        {
+          "filename": "visitor-play_001",
+          "frame": {
+            "x": 272,
+            "y": 358,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "9c29c3a2949481ffc994e546801fb6a936804eab845163e4c51a0f305c11cfa4"
+        },
+        {
+          "filename": "visitor-play_002",
+          "frame": {
+            "x": 0,
+            "y": 306,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "c2b996bf810167026da5563503f3a7cc8a23cf6f0c704d15e4feb153bef6f5a3"
+        },
+        {
+          "filename": "visitor-play_003",
+          "frame": {
+            "x": 34,
+            "y": 306,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "2fbd08d2e274960b2b38b2abab7911665a586fd9157ad4b572ddaa462f35b6bd"
+        },
+        {
+          "filename": "visitor-shelter_000",
+          "frame": {
+            "x": 68,
+            "y": 306,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "f224d01fb2a4b5204097b5a90066f13bb8d71213dff9dad7648d7227371d266d"
+        },
+        {
+          "filename": "visitor-shelter_001",
+          "frame": {
+            "x": 102,
+            "y": 306,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "dd0077a4920bf7b6a07f9dc3851951539a63a6ce66bdf010d43e08aa2f41af94"
+        },
+        {
+          "filename": "visitor-shelter_002",
+          "frame": {
+            "x": 136,
+            "y": 306,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "c3ca056e42eed0eeda0ba15170be79d776436131b44c067dad07f6b83479bd9d"
+        },
+        {
+          "filename": "visitor-shelter_003",
+          "frame": {
+            "x": 170,
+            "y": 306,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "d66350c635d867d65205d926a6dbdb35e25f71071b6f4aeb588464d3a2edf03c"
+        },
+        {
+          "filename": "visitor-sniff_000",
+          "frame": {
+            "x": 204,
+            "y": 306,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "7d1addc3ad1600e5a7991fd6513b064f29879ea9ad480ec83ec0aa78ccfcbe4c"
+        },
+        {
+          "filename": "visitor-sniff_001",
+          "frame": {
+            "x": 338,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "b979c1dc4ef7de5834596512db987cdbfd771d6f8c9eb86137974ca706ec2a5b"
+        },
+        {
+          "filename": "visitor-sniff_002",
+          "frame": {
+            "x": 338,
+            "y": 34,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "18a64375b2061c0319a6c1dce87f616206970af2ab91b9b86a20a8f278efdc95"
+        },
+        {
+          "filename": "visitor-sniff_003",
+          "frame": {
+            "x": 338,
+            "y": 68,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 250,
+          "sha256": "1e2650fa6ae331360827958af8514b2b10d11c723ec03f05f3a0219ef8777ef0"
+        },
+        {
+          "filename": "visitor-walk_000",
+          "frame": {
+            "x": 338,
+            "y": 102,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "9ee8430549373f054f0fce4820e03c0b187c289891361f65b812ca5ef4259bac"
+        },
+        {
+          "filename": "visitor-walk_001",
+          "frame": {
+            "x": 338,
+            "y": 136,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "d8a407e87617deb569af418208ac83e8f2650404ebf6f55d7ae0b467f8127c60"
+        },
+        {
+          "filename": "visitor-walk_002",
+          "frame": {
+            "x": 338,
+            "y": 170,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "c87186012b4e8e71738db6d020008b009e341494117f8299010ad0054571cb5f"
+        },
+        {
+          "filename": "visitor-walk_003",
+          "frame": {
+            "x": 338,
+            "y": 204,
+            "w": 32,
+            "h": 32
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 32,
+            "h": 32
+          },
+          "sourceSize": {
+            "w": 32,
+            "h": 32
+          },
+          "duration": 150,
+          "sha256": "82c96844fb4dc3867db563012a342cddf5994c03cae76f933c50c1a914cae9e3"
+        },
+        {
+          "filename": "window-static",
+          "frame": {
+            "x": 0,
+            "y": 340,
+            "w": 16,
+            "h": 16
+          },
+          "rotated": false,
+          "trimmed": false,
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 16,
+            "h": 16
+          },
+          "sourceSize": {
+            "w": 16,
+            "h": 16
+          },
+          "sha256": "78d80aafcd86a5b5002fa699ad42120aa97e4711e1d3056ac45f870935115cf2"
+        }
+      ],
+      "checksums": {
+        "sprites-0.png": "5be0205beeb61c11dce425f24fbe4d0929123e8d3ac191d0f949035c10aac6f7",
+        "sprites-0.ktx2": "4689477481c761f4b9628ff6402b90842a2a4b05339e302637500871733a1483"
+      }
+    }
+  ],
+  "animations": {
+    "companion-eat": [
+      "companion-eat_000",
+      "companion-eat_001",
+      "companion-eat_002",
+      "companion-eat_003"
+    ],
+    "companion-idle": [
+      "companion-idle_000",
+      "companion-idle_001",
+      "companion-idle_002",
+      "companion-idle_003"
+    ],
+    "companion-play": [
+      "companion-play_000",
+      "companion-play_001",
+      "companion-play_002",
+      "companion-play_003"
+    ],
+    "companion-shelter": [
+      "companion-shelter_000",
+      "companion-shelter_001",
+      "companion-shelter_002",
+      "companion-shelter_003"
+    ],
+    "companion-sniff": [
+      "companion-sniff_000",
+      "companion-sniff_001",
+      "companion-sniff_002",
+      "companion-sniff_003"
+    ],
+    "companion-walk": [
+      "companion-walk_000",
+      "companion-walk_001",
+      "companion-walk_002",
+      "companion-walk_003"
+    ],
+    "dependent-eat": [
+      "dependent-eat_000",
+      "dependent-eat_001",
+      "dependent-eat_002",
+      "dependent-eat_003"
+    ],
+    "dependent-idle": [
+      "dependent-idle_000",
+      "dependent-idle_001",
+      "dependent-idle_002",
+      "dependent-idle_003"
+    ],
+    "dependent-play": [
+      "dependent-play_000",
+      "dependent-play_001",
+      "dependent-play_002",
+      "dependent-play_003"
+    ],
+    "dependent-shelter": [
+      "dependent-shelter_000",
+      "dependent-shelter_001",
+      "dependent-shelter_002",
+      "dependent-shelter_003"
+    ],
+    "dependent-sniff": [
+      "dependent-sniff_000",
+      "dependent-sniff_001",
+      "dependent-sniff_002",
+      "dependent-sniff_003"
+    ],
+    "dependent-walk": [
+      "dependent-walk_000",
+      "dependent-walk_001",
+      "dependent-walk_002",
+      "dependent-walk_003"
+    ],
+    "keeper-eat": [
+      "keeper-eat_000",
+      "keeper-eat_001",
+      "keeper-eat_002",
+      "keeper-eat_003"
+    ],
+    "keeper-idle": [
+      "keeper-idle_000",
+      "keeper-idle_001",
+      "keeper-idle_002",
+      "keeper-idle_003"
+    ],
+    "keeper-play": [
+      "keeper-play_000",
+      "keeper-play_001",
+      "keeper-play_002",
+      "keeper-play_003"
+    ],
+    "keeper-shelter": [
+      "keeper-shelter_000",
+      "keeper-shelter_001",
+      "keeper-shelter_002",
+      "keeper-shelter_003"
+    ],
+    "keeper-sniff": [
+      "keeper-sniff_000",
+      "keeper-sniff_001",
+      "keeper-sniff_002",
+      "keeper-sniff_003"
+    ],
+    "keeper-walk": [
+      "keeper-walk_000",
+      "keeper-walk_001",
+      "keeper-walk_002",
+      "keeper-walk_003"
+    ],
+    "lantern-loop": [
+      "lantern-loop_000",
+      "lantern-loop_001"
+    ],
+    "puddle-loop": [
+      "puddle-loop_000",
+      "puddle-loop_001"
+    ],
+    "rain-loop": [
+      "rain-loop_000",
+      "rain-loop_001",
+      "rain-loop_002"
+    ],
+    "selection-loop": [
+      "selection-loop_000",
+      "selection-loop_001"
+    ],
+    "visitor-eat": [
+      "visitor-eat_000",
+      "visitor-eat_001",
+      "visitor-eat_002",
+      "visitor-eat_003"
+    ],
+    "visitor-idle": [
+      "visitor-idle_000",
+      "visitor-idle_001",
+      "visitor-idle_002",
+      "visitor-idle_003"
+    ],
+    "visitor-play": [
+      "visitor-play_000",
+      "visitor-play_001",
+      "visitor-play_002",
+      "visitor-play_003"
+    ],
+    "visitor-shelter": [
+      "visitor-shelter_000",
+      "visitor-shelter_001",
+      "visitor-shelter_002",
+      "visitor-shelter_003"
+    ],
+    "visitor-sniff": [
+      "visitor-sniff_000",
+      "visitor-sniff_001",
+      "visitor-sniff_002",
+      "visitor-sniff_003"
+    ],
+    "visitor-walk": [
+      "visitor-walk_000",
+      "visitor-walk_001",
+      "visitor-walk_002",
+      "visitor-walk_003"
+    ]
+  },
+  "meta": {
+    "app": "assetgrove",
+    "version": "1.0",
+    "maxSize": 2048,
+    "padding": 2,
+    "sources": {
+      "companion-eat": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": [
+          "fixture-script"
+        ]
+      },
+      "companion-idle": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": [
+          "fixture-script"
+        ]
+      },
+      "companion-play": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": [
+          "fixture-script"
+        ]
+      },
+      "companion-shelter": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": [
+          "fixture-script"
+        ]
+      },
+      "companion-sniff": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": [
+          "fixture-script"
+        ]
+      },
+      "companion-walk": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": [
+          "fixture-script"
+        ]
+      },
+      "den-static": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": []
+      },
+      "dependent-eat": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": [
+          "fixture-script"
+        ]
+      },
+      "dependent-idle": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": [
+          "fixture-script"
+        ]
+      },
+      "dependent-play": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": [
+          "fixture-script"
+        ]
+      },
+      "dependent-shelter": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": [
+          "fixture-script"
+        ]
+      },
+      "dependent-sniff": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": [
+          "fixture-script"
+        ]
+      },
+      "dependent-walk": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": [
+          "fixture-script"
+        ]
+      },
+      "feeder-static": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": []
+      },
+      "keeper-eat": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": [
+          "fixture-script"
+        ]
+      },
+      "keeper-idle": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": [
+          "fixture-script"
+        ]
+      },
+      "keeper-play": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": [
+          "fixture-script"
+        ]
+      },
+      "keeper-shelter": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": [
+          "fixture-script"
+        ]
+      },
+      "keeper-sniff": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": [
+          "fixture-script"
+        ]
+      },
+      "keeper-walk": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": [
+          "fixture-script"
+        ]
+      },
+      "lantern-loop": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": [
+          "fixture-script"
+        ]
+      },
+      "mailbox-static": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": []
+      },
+      "path-static": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": []
+      },
+      "plant-static": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": []
+      },
+      "puddle-loop": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": [
+          "fixture-script"
+        ]
+      },
+      "rain-loop": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": [
+          "fixture-script"
+        ]
+      },
+      "selection-loop": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": [
+          "fixture-script"
+        ]
+      },
+      "trash-can-static": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": []
+      },
+      "tree-static": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": []
+      },
+      "visitor-eat": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": [
+          "fixture-script"
+        ]
+      },
+      "visitor-idle": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": [
+          "fixture-script"
+        ]
+      },
+      "visitor-play": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": [
+          "fixture-script"
+        ]
+      },
+      "visitor-shelter": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": [
+          "fixture-script"
+        ]
+      },
+      "visitor-sniff": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": [
+          "fixture-script"
+        ]
+      },
+      "visitor-walk": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": [
+          "fixture-script"
+        ]
+      },
+      "window-static": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+        "models": []
+      }
+    },
+    "sprites": {
+      "companion-eat": {
+        "assetId": "companion",
+        "animationFamily": "eat"
+      },
+      "companion-idle": {
+        "assetId": "companion",
+        "animationFamily": "idle"
+      },
+      "companion-play": {
+        "assetId": "companion",
+        "animationFamily": "play"
+      },
+      "companion-shelter": {
+        "assetId": "companion",
+        "animationFamily": "shelter"
+      },
+      "companion-sniff": {
+        "assetId": "companion",
+        "animationFamily": "sniff"
+      },
+      "companion-walk": {
+        "assetId": "companion",
+        "animationFamily": "walk"
+      },
+      "den-static": {
+        "assetId": "den",
+        "animationFamily": "static"
+      },
+      "dependent-eat": {
+        "assetId": "dependent",
+        "animationFamily": "eat"
+      },
+      "dependent-idle": {
+        "assetId": "dependent",
+        "animationFamily": "idle"
+      },
+      "dependent-play": {
+        "assetId": "dependent",
+        "animationFamily": "play"
+      },
+      "dependent-shelter": {
+        "assetId": "dependent",
+        "animationFamily": "shelter"
+      },
+      "dependent-sniff": {
+        "assetId": "dependent",
+        "animationFamily": "sniff"
+      },
+      "dependent-walk": {
+        "assetId": "dependent",
+        "animationFamily": "walk"
+      },
+      "feeder-static": {
+        "assetId": "feeder",
+        "animationFamily": "static"
+      },
+      "keeper-eat": {
+        "assetId": "keeper",
+        "animationFamily": "eat"
+      },
+      "keeper-idle": {
+        "assetId": "keeper",
+        "animationFamily": "idle"
+      },
+      "keeper-play": {
+        "assetId": "keeper",
+        "animationFamily": "play"
+      },
+      "keeper-shelter": {
+        "assetId": "keeper",
+        "animationFamily": "shelter"
+      },
+      "keeper-sniff": {
+        "assetId": "keeper",
+        "animationFamily": "sniff"
+      },
+      "keeper-walk": {
+        "assetId": "keeper",
+        "animationFamily": "walk"
+      },
+      "lantern-loop": {
+        "assetId": "lantern",
+        "animationFamily": "loop"
+      },
+      "mailbox-static": {
+        "assetId": "mailbox",
+        "animationFamily": "static"
+      },
+      "path-static": {
+        "assetId": "path",
+        "animationFamily": "static"
+      },
+      "plant-static": {
+        "assetId": "plant",
+        "animationFamily": "static"
+      },
+      "puddle-loop": {
+        "assetId": "puddle",
+        "animationFamily": "loop"
+      },
+      "rain-loop": {
+        "assetId": "rain",
+        "animationFamily": "loop"
+      },
+      "selection-loop": {
+        "assetId": "selection",
+        "animationFamily": "loop"
+      },
+      "trash-can-static": {
+        "assetId": "trash-can",
+        "animationFamily": "static"
+      },
+      "tree-static": {
+        "assetId": "tree",
+        "animationFamily": "static"
+      },
+      "visitor-eat": {
+        "assetId": "visitor",
+        "animationFamily": "eat"
+      },
+      "visitor-idle": {
+        "assetId": "visitor",
+        "animationFamily": "idle"
+      },
+      "visitor-play": {
+        "assetId": "visitor",
+        "animationFamily": "play"
+      },
+      "visitor-shelter": {
+        "assetId": "visitor",
+        "animationFamily": "shelter"
+      },
+      "visitor-sniff": {
+        "assetId": "visitor",
+        "animationFamily": "sniff"
+      },
+      "visitor-walk": {
+        "assetId": "visitor",
+        "animationFamily": "walk"
+      },
+      "window-static": {
+        "assetId": "window",
+        "animationFamily": "static"
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+"@context": ["http://www.w3.org/ns/anno.jsonld",{"ag":"https://github.com/clockgrove/assetgrove/ns/review#"}],
+"id": "asset://fixture/den-static/review",
+"type": "AnnotationCollection",
+"ag:format": "assetgrove-review/2",
+"ag:versions": [
+{"sha256":"b0beb4503231dbb03e37ca391f2b618a3b1d0478f34cd2e305b50ec15ce48b33","at":"2026-12-04T07:28:39.724Z","candidate":"c1","confirmation":{"digest":"ee5dc48cc84bcb26066568e7635181cf4c07b2b6b17fe2a0328f98f2c3023ef0","method":"terminal"},"contentSha256":"940e69ca5996c60fef30e0325ec8a023dadcbfc9b2c2810615ca4287daf25111","provenanceSha256":"15c2d64c3a13f221450a5af6649b13931111de1a50dd2c0a53c94cf5c5f77b5c","run":"r-334be3609ed5d235"}
+],
+"first": { "type": "AnnotationPage", "items": [
+{"id":"#43aeca4550eaa2a7","ag:action":"pick","created":"2026-12-04T07:28:39.724Z","motivation":"moderating","target":{"ag:version":"b0beb4503231dbb03e37ca391f2b618a3b1d0478f34cd2e305b50ec15ce48b33","source":"static.png"},"type":"Annotation"}
+] }
+}

@@ -1,0 +1,49 @@
+{
+  "assetManifestVersion": 3,
+  "assetId": "selection",
+  "animationFamily": "loop",
+  "source": {
+    "kind": "authored",
+    "path": "worlds/fixture/handoff/source/selection/loop.png",
+    "creator": "Clockgrove test fixture",
+    "tool": "flat rectangle fixture"
+  },
+  "license": "MIT",
+  "provenance": {
+    "prompt": "Synthetic geometric placeholder for platform tests; no world artwork.",
+    "references": []
+  },
+  "review": {
+    "status": "pending",
+    "reviewer": null,
+    "reviewedAt": null,
+    "notes": ""
+  },
+  "semantic": {
+    "role": "effect",
+    "entity": null,
+    "archetype": null
+  },
+  "frames": {
+    "count": 2,
+    "width": 32,
+    "height": 12,
+    "durationMs": 400
+  },
+  "anchor": {
+    "x": 16,
+    "y": 11
+  },
+  "footprint": {
+    "width": 900,
+    "depth": 400
+  },
+  "bounds": {
+    "x": 1,
+    "y": 1,
+    "width": 31,
+    "height": 11
+  },
+  "contentHash": "307718826bc5dd36f8c9ef9a4f75bf35f7194c9b072d0b64a55df933f3ac2695",
+  "accessibilityLabel": "Selection ring"
+}
