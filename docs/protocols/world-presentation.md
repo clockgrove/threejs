@@ -296,15 +296,6 @@ detected against whichever backend the renderer selected; the GLTF loader is wir
 the same pinned Meshopt decoder. No external decoder CDN or second rendering library is needed. The composition root owns
 publication and access to these static assets.
 
-A reviewed model whose look-dev images (groom maps, textures, eyes) sit beside its `.glb` is loaded
-with `context.loadModel(gltf, url, models[assetId], context.qualityTier)`, where `models[assetId]` is
-that model's `models.json` entry. The tier name is matched by equality against the entry's `tiers`
-keys, so those keys must be the names the world passes: `low`, `medium` and `high` when it passes
-`context.qualityTier`. A tier without an entry, including a free-form profile name such as `phone`
-that the world never passes, draws the top-level `groom`, `textures` and `eyes`. Images the tier does
-not draw are never requested, so a phone that never draws fur never downloads fur maps. Models with
-embedded images load unchanged.
-
 A browser automation tool can wait for both the page's ready marker and `data-content="ready"`,
 wait for a rendered canvas, and
 capture `page.locator("canvas").screenshot({ path: "frame.png" })`. Choose environment before
@@ -386,7 +377,7 @@ its scene label, for example "The cedar's bark is scratched; most recently by Ke
 When that actor is not projected the sentence names no one; who left the mark is the journal's
 answer under its own authority. Every value is a function of state and these records, so replay and
 catch-up draw the same picture. The reference fixture binds its cedar bark, fence path, porch boards
-and garden bed in `presentation.json` and `runtime.json`.
+and garden bed in `presentations.json` and `runtime.json`.
 
 ## World audio (#474)
 

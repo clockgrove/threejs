@@ -79,7 +79,8 @@ export interface AssetManifestHeader {
   readonly semantic?: AssetSemantic;
   /** SHA-256 of the exact source bytes. */
   readonly contentHash: string;
-  readonly accessibilityLabel: string;
+  /** Absent when the asset's spec names none (the profile's template writes it as optional). */
+  readonly accessibilityLabel?: string;
 }
 
 export interface SpriteManifest extends AssetManifestHeader {
@@ -113,8 +114,10 @@ export const ASSET_MANIFEST_HEADER_KEYS = [
   "provenance",
   "review",
   "contentHash",
-  "accessibilityLabel",
 ] as const;
+
+/** The header fields the profile's manifest template writes only when the spec gives them. */
+export const ASSET_MANIFEST_OPTIONAL_HEADER_KEYS = ["semantic", "accessibilityLabel"] as const;
 
 /** Decodes the header fields of an already key-checked manifest record. */
 export function decodeAssetManifestHeader(
@@ -141,6 +144,7 @@ export function decodeAssetManifestHeader(
       `${path}.review`,
       "a reviewed asset names its reviewer and time; a pending one names neither",
     );
+  const accessibilityLabel = optional(v, "accessibilityLabel", string, path);
   const semantic = optional(
     v,
     "semantic",
@@ -177,7 +181,7 @@ export function decodeAssetManifestHeader(
     }),
     ...(semantic === undefined ? {} : { semantic }),
     contentHash: sha256(v.contentHash, `${path}.contentHash`),
-    accessibilityLabel: string(v.accessibilityLabel, `${path}.accessibilityLabel`),
+    ...(accessibilityLabel === undefined ? {} : { accessibilityLabel }),
   };
 }
 
@@ -186,7 +190,7 @@ export function decodeSpriteManifest(value: unknown, path = "manifest"): SpriteM
   exactKeys(
     v,
     [...ASSET_MANIFEST_HEADER_KEYS, "animationFamily", "frames", "anchor", "footprint", "bounds"],
-    ["semantic", "palette"],
+    [...ASSET_MANIFEST_OPTIONAL_HEADER_KEYS, "palette"],
     path,
   );
   const header = decodeAssetManifestHeader(v, path);

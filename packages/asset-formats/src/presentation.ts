@@ -20,7 +20,7 @@ import {
 } from "./asset-manifest.js";
 
 /**
- * A world pack's presentation file (`presentation.json`) and its reader: how a client draws the
+ * A world pack's presentation record (one entry of `presentations.json`) and its reader: how a client draws the
  * pack's objects, effects, graded surfaces and sounds, by the asset ids of the world's Assetgrove
  * hand-off. World data, not the engine's (issue 648): the web client validates it on load.
  * Browser-safe; it imports only the engine's public contracts and this package.

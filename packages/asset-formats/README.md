@@ -30,7 +30,7 @@ repository-relative `path` of its source media, `creator`, optional `tool`), the
 `provenance` (optional `prompt`, `references`), `review` (`status` `pending`, `approved` or
 `rejected`; `reviewer` and `reviewedAt` both null exactly when pending; `notes`), an optional
 `semantic` (`role` `actor`, `object`, `terrain` or `effect`; nullable `entity` and `archetype`),
-the source's SHA-256 `contentHash` and an `accessibilityLabel`.
+the source's SHA-256 `contentHash` and an optional `accessibilityLabel` (the profile's template writes it only when the spec gives one).
 
 `SpriteManifest` (`decodeSpriteManifest`, `src/asset-manifest.ts`) is
 `manifests/<assetId>/<animationFamily>.json`, with no `kind`. Its `animationFamily` is one of

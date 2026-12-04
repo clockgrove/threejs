@@ -39,6 +39,8 @@ it("serves and builds an external world's theme and static assets, refusing inva
     const manifestName = "manifests/companion/idle.json";
     const manifestBytes = await readFile(path.join(assets, manifestName));
     await writeFile(shellFile, JSON.stringify(shell));
+    // A world's own file beside its hand-off is served and built as it is.
+    await writeFile(path.join(assets, "external-art.txt"), "external placeholder art\n");
     process.env.CLOCKGROVE_WORLD_SHELL = shellFile;
     process.env.CLOCKGROVE_WORLD_ASSETS = assets;
     const config = { root, configFile: path.join(root, "vite.config.ts"), logLevel: "silent" };
@@ -51,6 +53,7 @@ it("serves and builds an external world's theme and static assets, refusing inva
       Buffer.from(await (await fetch(`${origin}${route}`)).arrayBuffer());
     expect(await bytes(`/${atlasName}`)).toEqual(atlasBytes);
     expect(await bytes(`/${manifestName}`)).toEqual(manifestBytes);
+    expect(await text("/external-art.txt")).toBe("external placeholder art\n");
     const compiled = await text("/@vite/env");
     expect(compiled).toContain("External Harbor & Light");
     expect(compiled).toContain("#123abc");
@@ -62,6 +65,9 @@ it("serves and builds an external world's theme and static assets, refusing inva
     );
     expect(await readFile(path.join(outDir, atlasName))).toEqual(atlasBytes);
     expect(await readFile(path.join(outDir, manifestName))).toEqual(manifestBytes);
+    expect(await readFile(path.join(outDir, "external-art.txt"), "utf8")).toBe(
+      "external placeholder art\n",
+    );
     const chunks = await Promise.all(
       (await readdir(path.join(outDir, "assets")))
         .filter((file) => file.endsWith(".js"))

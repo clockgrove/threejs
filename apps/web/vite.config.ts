@@ -36,22 +36,36 @@ const handoff =
 if (assets !== undefined && (!assets.trim() || !statSync(handoff).isDirectory()))
   throw new Error(`CLOCKGROVE_WORLD_ASSETS must name a directory: ${assets}`);
 
-// The hand-off files the client fetches, at their paths relative to the hand-off root: the atlas
-// index and PNG pages, the manifests and the audio renditions. Sources, masters, KTX2 pages, credits
-// and provenance stay out of the app.
-const SERVED = [
-  /^atlas\/(?:[^/]+\/)*[^/]+\.(?:json|png)$/u,
-  /^manifests\/(?:[^/]+\/)*[^/]+\.json$/u,
-  /^source\/(?:[^/]+\/)*[^/]+\.(?:opus|m4a)$/u,
+// Every file in the world's assets directory is served and built at its path, as before the hand-off,
+// so a world can publish its own content (models, textures, decoder files) beside it. Of the
+// hand-off's own files only those the client fetches are: the atlas index and PNG pages, the
+// manifests and the audio renditions. Its sources, masters, KTX2 pages, credits, provenance and notes
+// stay out of the app, as do dotfiles.
+const HANDOFF: readonly (readonly [RegExp, RegExp])[] = [
+  [/^atlas\//u, /\.(?:json|png)$/u],
+  [/^manifests\//u, /\.json$/u],
+  [/^source\//u, /\.(?:opus|m4a)$/u],
+  [/^(?:credits\.report\.(?:json|md)|index\.md)$/u, /^$/u],
 ];
-const served = (path: string): boolean =>
-  !path.split("/").some((segment) => segment === "" || segment === "." || segment === "..") &&
-  SERVED.some((pattern) => pattern.test(path));
+const served = (path: string): boolean => {
+  const segments = path.split("/");
+  if (segments.some((segment) => segment === "" || segment === "." || segment === ".."))
+    return false;
+  if (segments.some((segment) => segment.startsWith("."))) return false;
+  const owned = HANDOFF.find(([within]) => within.test(path));
+  return owned === undefined || owned[1].test(path);
+};
 const CONTENT_TYPES: Readonly<Record<string, string>> = {
   json: "application/json",
   png: "image/png",
   opus: "audio/ogg",
   m4a: "audio/mp4",
+  txt: "text/plain; charset=utf-8",
+  glb: "model/gltf-binary",
+  gltf: "model/gltf+json",
+  ktx2: "image/ktx2",
+  wasm: "application/wasm",
+  js: "text/javascript",
 };
 function handoffAssets(): Plugin {
   return {
@@ -64,11 +78,15 @@ function handoffAssets(): Plugin {
         if (!served(path)) return next();
         let bytes: Buffer;
         try {
+          if (!statSync(join(handoff, path)).isFile()) return next();
           bytes = readFileSync(join(handoff, path));
         } catch {
           return next();
         }
-        response.setHeader("Content-Type", CONTENT_TYPES[path.split(".").at(-1) ?? ""] ?? "");
+        response.setHeader(
+          "Content-Type",
+          CONTENT_TYPES[path.split(".").at(-1) ?? ""] ?? "application/octet-stream",
+        );
         response.setHeader("Cache-Control", "no-cache");
         response.end(bytes);
       });

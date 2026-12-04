@@ -74,3 +74,18 @@ test("a manifest with a key Assetgrove does not write is refused", () => {
     new ContractDecodeError("sprite.material", "unknown field"),
   );
 });
+
+test("a manifest the template wrote without an accessibility label decodes", () => {
+  for (const file of [
+    manifestFiles.find((name) => !name.endsWith("audio.json"))!,
+    manifestFiles.find((name) => name.endsWith("audio.json"))!,
+  ]) {
+    const { accessibilityLabel, ...value } = json(join(handoff, "manifests", file)) as Record<
+      string,
+      unknown
+    >;
+    expect(accessibilityLabel, file).toEqual(expect.any(String));
+    const decode = file.endsWith("audio.json") ? decodeAudioManifest : decodeSpriteManifest;
+    expect(decode(value, file), file).not.toHaveProperty("accessibilityLabel");
+  }
+});

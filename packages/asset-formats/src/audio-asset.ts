@@ -1,5 +1,6 @@
 import {
   ASSET_MANIFEST_HEADER_KEYS,
+  ASSET_MANIFEST_OPTIONAL_HEADER_KEYS,
   type AssetManifestHeader,
   decodeAssetManifestHeader,
 } from "./asset-manifest.js";
@@ -106,7 +107,7 @@ export function decodeAudioManifest(value: unknown, path = "manifest"): AudioMan
       "loudness",
       "renditions",
     ],
-    ["semantic", "loop"],
+    [...ASSET_MANIFEST_OPTIONAL_HEADER_KEYS, "loop"],
     path,
   );
   literal(v.kind, ["audio"], `${path}.kind`);

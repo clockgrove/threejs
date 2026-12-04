@@ -228,8 +228,8 @@ measured device-class performance promises.
 | medium | output size, Standard PBR | 64 | half-size targets, strength 0.08 | on | off |
 | high | output size, Standard PBR | 192 | full-size targets, strength 0.12 | on | stencil-masked mirrored sprite geometry |
 
-Wind sways only an atlas sprite whose presentation binding declares `sway: true` (the pack's
-`presentation.json`); an asset's name or kind never decides it. The fixture world declares it on
+Wind sways only an atlas sprite whose presentation binding declares `sway: true` (the world's
+presentation record; the fixture's are in `worlds/fixture/reference/presentations.json`); an asset's name or kind never decides it. The fixture world declares it on
 its growing herb (`plant`) and its cedar (`tree`); its lantern does not sway.
 
 All tiers retain projection-driven lights, emissive, lit geometry and fog. Low uses Lambert node
@@ -325,7 +325,6 @@ The context supplies these values:
 | `backend` | The selected `webgpu` or `webgl2` backend, after initialization. |
 | `signal` | Aborted on content failure or adapter destruction; use it to retire asynchronous work. |
 | `qualityTier` | The renderer's quality tier when `create` is called. |
-| `loadModel(gltf, url, entry, tier)` | Fetch a reviewed `.glb` and parse it with the entry from `models.json`, rewriting side-image uris to their reviewed files and requesting only the images the tier draws. Returns the parsed GLTF. |
 | `place(object, { x, y, elevation? })` | Set a content anchor in the projection frame's metres; elevation defaults to zero. |
 | `loaders({ basis, draco })` | Asynchronously construct a GLTF loader with Meshopt and Draco decoding and the renderer's shared KTX2 loader, detected against the initialized renderer/backend. `draco` is an explicit URL for matching pinned decoder files; KTX2 uses the transcoder built into the app, so `basis` is not read. |
 
@@ -672,7 +671,7 @@ journey checks the gesture start, the decoded Opus loop points and mute survivin
 | Budget | Limit | Checked by |
 | --- | --- | --- |
 | Initial JS (gzip, every built chunk: entry plus scene chunk) | 512 000 B | `tools/scene-budget.mjs` in `pnpm check` |
-| Reviewed asset bytes | 256 KiB | `tools/scene-budget.mjs` in `pnpm check` |
+| Served hand-off bytes (the atlas index and pages, the manifests and the audio renditions the build serves from the world's Assetgrove hand-off) | 512 KiB | `tools/scene-budget.mjs` in `pnpm check` |
 | Texture memory, apart from atlas pages | 16/64/192 MiB low/medium/high | Renderer content journey, golden states |
 | Atlas page texture memory | 32 MiB | Not measured in a browser |
 | First scene render | 2 500 ms | Renderer content journey |

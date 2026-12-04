@@ -42,7 +42,6 @@ import {
   contentLoaders,
   disposeContent,
   floorDepth,
-  loadModel,
   materialTextures,
   type RendererContent,
   type RendererContentInstance,
@@ -94,7 +93,7 @@ interface AtlasEntry {
   /** Opaque bounds of the union of all frames, in frame pixels. */
   readonly bounds: SpriteManifest["bounds"];
   readonly semantic?: AssetSemantic;
-  readonly accessibilityLabel: string;
+  readonly accessibilityLabel?: string;
   readonly frames: readonly AtlasFrame[];
   readonly durationMs: number;
 }
@@ -814,12 +813,6 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
           backend: this.backend as "webgpu" | "webgl2",
           signal: this.contentAbort.signal,
           qualityTier: this.tier,
-          loadModel: (
-            gltf: Parameters<typeof loadModel>[0],
-            url: string,
-            entry: Parameters<typeof loadModel>[2],
-            tier: string,
-          ) => loadModel(gltf, url, entry, tier, this.contentAbort.signal),
           place: (object: THREE.Object3D, at: { x: number; y: number; elevation?: number }) => {
             const elevation = at.elevation ?? 0;
             object.position.set(
@@ -1137,7 +1130,9 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
           footprint: manifest.footprint,
           bounds: manifest.bounds,
           ...(manifest.semantic === undefined ? {} : { semantic: manifest.semantic }),
-          accessibilityLabel: manifest.accessibilityLabel,
+          ...(manifest.accessibilityLabel === undefined
+            ? {}
+            : { accessibilityLabel: manifest.accessibilityLabel }),
           frames: frames.map(({ page, frame }) => ({
             x: frame.frame.x,
             y: frame.frame.y,
