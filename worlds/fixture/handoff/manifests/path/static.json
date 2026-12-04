@@ -1,0 +1,49 @@
+{
+  "assetManifestVersion": 3,
+  "assetId": "path",
+  "animationFamily": "static",
+  "source": {
+    "kind": "authored",
+    "path": "worlds/fixture/handoff/source/path/static.png",
+    "creator": "Clockgrove test fixture",
+    "tool": "flat rectangle fixture"
+  },
+  "license": "MIT",
+  "provenance": {
+    "prompt": "Synthetic geometric placeholder for platform tests; no world artwork.",
+    "references": []
+  },
+  "review": {
+    "status": "pending",
+    "reviewer": null,
+    "reviewedAt": null,
+    "notes": ""
+  },
+  "semantic": {
+    "role": "terrain",
+    "entity": null,
+    "archetype": null
+  },
+  "frames": {
+    "count": 1,
+    "width": 16,
+    "height": 16,
+    "durationMs": 250
+  },
+  "anchor": {
+    "x": 8,
+    "y": 8
+  },
+  "footprint": {
+    "width": 800,
+    "depth": 800
+  },
+  "bounds": {
+    "x": 0,
+    "y": 0,
+    "width": 16,
+    "height": 16
+  },
+  "contentHash": "0308b545b34de462af9024eee5f67923ca765ebf21ec60267ead861b1a7704d9",
+  "accessibilityLabel": "A dirt path"
+}

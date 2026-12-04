@@ -1,0 +1,12 @@
+{
+"@context": ["http://www.w3.org/ns/anno.jsonld",{"ag":"https://github.com/clockgrove/assetgrove/ns/review#"}],
+"id": "asset://fixture/keeper-idle/review",
+"type": "AnnotationCollection",
+"ag:format": "assetgrove-review/2",
+"ag:versions": [
+{"sha256":"e40a806b1d8130bfafe651f9e890875ed9dfe465d894b66adb4dd16e44db2038","at":"2026-12-04T07:27:01.278Z","candidate":"idle","confirmation":{"digest":"1231758d69a93d724b859b0c5a5c74b6b834653ad8ca504f81f076cc4f558d36","method":"terminal"},"contentSha256":"3d31c859d2d5225691a918ee1347ff9f4e7639e391a289126508e5841fd4d48f","provenanceSha256":"ad847307effe6d7de82e35935cd3e1bd4977589f88bf3ef37fb628d4307efe23","run":"2026-12-04T07-26-53-844Z-e4a17b"}
+],
+"first": { "type": "AnnotationPage", "items": [
+{"id":"#1a8ffd18d8d0f070","ag:action":"pick","created":"2026-12-04T07:27:01.278Z","motivation":"moderating","target":{"ag:version":"e40a806b1d8130bfafe651f9e890875ed9dfe465d894b66adb4dd16e44db2038","source":"idle.png"},"type":"Annotation"}
+] }
+}

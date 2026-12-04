@@ -1,0 +1,49 @@
+{
+  "assetManifestVersion": 3,
+  "assetId": "dependent",
+  "animationFamily": "play",
+  "source": {
+    "kind": "authored",
+    "path": "worlds/fixture/handoff/source/dependent/play.png",
+    "creator": "Clockgrove test fixture",
+    "tool": "flat rectangle fixture"
+  },
+  "license": "MIT",
+  "provenance": {
+    "prompt": "Synthetic geometric placeholder for platform tests; no world artwork.",
+    "references": []
+  },
+  "review": {
+    "status": "pending",
+    "reviewer": null,
+    "reviewedAt": null,
+    "notes": ""
+  },
+  "semantic": {
+    "role": "actor",
+    "entity": "fixture.dependent",
+    "archetype": "fixture.dependent-kind"
+  },
+  "frames": {
+    "count": 4,
+    "width": 32,
+    "height": 32,
+    "durationMs": 150
+  },
+  "anchor": {
+    "x": 16,
+    "y": 31
+  },
+  "footprint": {
+    "width": 400,
+    "depth": 250
+  },
+  "bounds": {
+    "x": 5,
+    "y": 12,
+    "width": 24,
+    "height": 20
+  },
+  "contentHash": "86ac6165c774976a62d8fd5a5851ec2284ded8311f9c749336a37fe36db701d2",
+  "accessibilityLabel": "The kit playing"
+}

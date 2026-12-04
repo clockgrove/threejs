@@ -6,6 +6,7 @@ packages:
 allowBuilds:
   esbuild: true
   sharp: true
+  cbor-extract: false
 
 # The org's own packages (the engine owner's SDK, @clockgrove/client, and later Assetgrove) are
 # published with provenance from Clockgrove's CI, and this client adopts each new SDK version the

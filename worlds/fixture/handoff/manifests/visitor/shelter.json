@@ -1,0 +1,49 @@
+{
+  "assetManifestVersion": 3,
+  "assetId": "visitor",
+  "animationFamily": "shelter",
+  "source": {
+    "kind": "authored",
+    "path": "worlds/fixture/handoff/source/visitor/shelter.png",
+    "creator": "Clockgrove test fixture",
+    "tool": "flat rectangle fixture"
+  },
+  "license": "MIT",
+  "provenance": {
+    "prompt": "Synthetic geometric placeholder for platform tests; no world artwork.",
+    "references": []
+  },
+  "review": {
+    "status": "pending",
+    "reviewer": null,
+    "reviewedAt": null,
+    "notes": ""
+  },
+  "semantic": {
+    "role": "actor",
+    "entity": null,
+    "archetype": "fixture.resident-kind"
+  },
+  "frames": {
+    "count": 4,
+    "width": 32,
+    "height": 32,
+    "durationMs": 250
+  },
+  "anchor": {
+    "x": 16,
+    "y": 31
+  },
+  "footprint": {
+    "width": 650,
+    "depth": 380
+  },
+  "bounds": {
+    "x": 3,
+    "y": 14,
+    "width": 27,
+    "height": 18
+  },
+  "contentHash": "dba43c75f1fc3f2242f7eadd8209ebf2140143af25298362406db256f7e53664",
+  "accessibilityLabel": "Visitor sheltering"
+}

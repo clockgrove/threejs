@@ -1,0 +1,49 @@
+{
+  "assetManifestVersion": 3,
+  "assetId": "rain",
+  "animationFamily": "loop",
+  "source": {
+    "kind": "authored",
+    "path": "worlds/fixture/handoff/source/rain/loop.png",
+    "creator": "Clockgrove test fixture",
+    "tool": "flat rectangle fixture"
+  },
+  "license": "MIT",
+  "provenance": {
+    "prompt": "Synthetic geometric placeholder for platform tests; no world artwork.",
+    "references": []
+  },
+  "review": {
+    "status": "pending",
+    "reviewer": null,
+    "reviewedAt": null,
+    "notes": ""
+  },
+  "semantic": {
+    "role": "effect",
+    "entity": null,
+    "archetype": null
+  },
+  "frames": {
+    "count": 3,
+    "width": 32,
+    "height": 32,
+    "durationMs": 100
+  },
+  "anchor": {
+    "x": 16,
+    "y": 31
+  },
+  "footprint": {
+    "width": 2000,
+    "depth": 2000
+  },
+  "bounds": {
+    "x": 3,
+    "y": 0,
+    "width": 28,
+    "height": 32
+  },
+  "contentHash": "4222d5195a97cb011bb71b9c384074f29e28ad9498f06961cccc20dced1a09ab",
+  "accessibilityLabel": "Falling rain"
+}

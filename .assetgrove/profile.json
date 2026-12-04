@@ -1,0 +1,135 @@
+{
+  "format": "assetgrove-target-profile/2",
+  "name": "fixture",
+  "license": "MIT",
+  "style": {
+    "alpha": {
+      "mode": "binary",
+      "threshold": 128
+    },
+    "color": {
+      "rule": "full"
+    },
+    "edges": "crisp"
+  },
+  "values": {
+    "creator": "Clockgrove test fixture"
+  },
+  "frames": {
+    "width": 32,
+    "height": 32,
+    "maxEdge": 256,
+    "durationMs": 250
+  },
+  "layout": {
+    "media": "worlds/fixture/handoff/source/{{spec.assetId}}/{{spec.animationFamily}}.{{output.extension}}",
+    "manifest": "worlds/fixture/handoff/manifests/{{spec.assetId}}/{{spec.animationFamily}}.json"
+  },
+  "kinds": {
+    "sfx": {
+      "layout": {
+        "media": "worlds/fixture/handoff/source/{{spec.assetId}}/master.{{output.extension}}",
+        "manifest": "worlds/fixture/handoff/manifests/{{spec.assetId}}/audio.json"
+      }
+    },
+    "music": {
+      "layout": {
+        "media": "worlds/fixture/handoff/source/{{spec.assetId}}/master.{{output.extension}}",
+        "manifest": "worlds/fixture/handoff/manifests/{{spec.assetId}}/audio.json"
+      }
+    }
+  },
+  "library": {
+    "root": "worlds/fixture/handoff",
+    "game": "fixture"
+  },
+  "manifest": {
+    "kind": "{{spec.fields.manifestKind?}}",
+    "assetManifestVersion": 3,
+    "assetId": "{{spec.assetId}}",
+    "animationFamily": "{{spec.animationFamily?}}",
+    "source": {
+      "kind": "authored",
+      "path": "{{output.path}}",
+      "creator": "{{profile.creator}}",
+      "tool": "{{spec.fields.tool?}}"
+    },
+    "license": "{{profile.license}}",
+    "provenance": {
+      "prompt": "{{spec.fields.prompt?}}",
+      "references": []
+    },
+    "review": {
+      "status": "pending",
+      "reviewer": null,
+      "reviewedAt": null,
+      "notes": ""
+    },
+    "semantic": "{{spec.fields.semantic?}}",
+    "frames": "{{output.frames?}}",
+    "anchor": "{{output.anchor?}}",
+    "footprint": "{{spec.fields.footprint?}}",
+    "bounds": "{{output.bounds?}}",
+    "palette": "{{output.palette?}}",
+    "contentHash": "{{output.sha256}}",
+    "accessibilityLabel": "{{spec.fields.accessibilityLabel?}}",
+    "sampleRate": "{{output.sampleRate?}}",
+    "channels": "{{output.channels?}}",
+    "durationS": "{{output.durationS?}}",
+    "loudness": "{{output.loudness?}}",
+    "loop": "{{output.loop?}}",
+    "renditions": "{{output.renditions?}}"
+  },
+  "review": {
+    "path": "review.status",
+    "pending": "pending"
+  },
+  "handoff": [
+    {
+      "preset": "manifest"
+    },
+    {
+      "preset": "atlas-pack",
+      "options": {
+        "index": "worlds/fixture/handoff/atlas/sprites.json",
+        "maxSize": 2048,
+        "padding": 2,
+        "formats": [
+          "png",
+          "ktx2"
+        ]
+      }
+    }
+  ],
+  "textures": {
+    "formats": [
+      "png"
+    ],
+    "ktx2": {
+      "mode": "uastc",
+      "mipmaps": false,
+      "colorSpace": "srgb"
+    }
+  },
+  "audio": {
+    "sampleRate": 48000,
+    "channels": {
+      "sfx": "mono",
+      "ambience": "stereo",
+      "music": "mono"
+    },
+    "loudness": {
+      "target": -23,
+      "tolerance": 1,
+      "truePeakCeiling": -1,
+      "encoderHeadroom": 1
+    },
+    "delivery": {
+      "formats": [
+        "opus",
+        "aac"
+      ],
+      "masterInSourceOnly": false
+    }
+  }
+}

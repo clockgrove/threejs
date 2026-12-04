@@ -1,0 +1,12 @@
+{
+"@context": ["http://www.w3.org/ns/anno.jsonld",{"ag":"https://github.com/clockgrove/assetgrove/ns/review#"}],
+"id": "asset://fixture/fixture-footstep-1/review",
+"type": "AnnotationCollection",
+"ag:format": "assetgrove-review/2",
+"ag:versions": [
+{"sha256":"4eebf638aaa4ffed2e2b0591d59564a1578b876f144ca21c85a2c9c85aa3eac8","at":"2026-12-04T07:28:43.088Z","candidate":"c1","confirmation":{"digest":"ee5dc48cc84bcb26066568e7635181cf4c07b2b6b17fe2a0328f98f2c3023ef0","method":"terminal"},"contentSha256":"26fc5072faa98b8fb1be7ad172740c2e77fd2daaf6ee04d00e5c58aed19343dd","provenanceSha256":"020c56bab5ae6ae8e2fe5b1920d74edef31c318f5c1b0359550db08c71d75fe7","run":"r-1af67aa9fc86cec8"}
+],
+"first": { "type": "AnnotationPage", "items": [
+{"id":"#42ce826c23409ee9","ag:action":"pick","created":"2026-12-04T07:28:43.088Z","motivation":"moderating","target":{"ag:version":"4eebf638aaa4ffed2e2b0591d59564a1578b876f144ca21c85a2c9c85aa3eac8","source":"master.wav"},"type":"Annotation"}
+] }
+}

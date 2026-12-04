@@ -1,0 +1,12 @@
+{
+"@context": ["http://www.w3.org/ns/anno.jsonld",{"ag":"https://github.com/clockgrove/assetgrove/ns/review#"}],
+"id": "asset://fixture/dependent-walk/review",
+"type": "AnnotationCollection",
+"ag:format": "assetgrove-review/2",
+"ag:versions": [
+{"sha256":"d055fba4ffa937dbadd2c5ac0d5de53319d02f43eb2acc8737963d849c3cb7d5","at":"2026-12-04T07:26:52.330Z","candidate":"walk","confirmation":{"digest":"305aa1b0aa910ed9ec826bf7bb5373c13ce4fc5669856a16f962bfabfeba4ffb","method":"terminal"},"contentSha256":"731387a3ed934933b1836f0296fcbf3c8fa07787129cdb7b924d0bba46cbd5e8","provenanceSha256":"0e84cadbc91c08e16ab18987e7123f423083db512c7e83dc06360bf316ecbb8c","run":"2026-12-04T07-26-27-236Z-199de2"}
+],
+"first": { "type": "AnnotationPage", "items": [
+{"id":"#ab90f15b50118e7f","ag:action":"pick","created":"2026-12-04T07:26:52.330Z","motivation":"moderating","target":{"ag:version":"d055fba4ffa937dbadd2c5ac0d5de53319d02f43eb2acc8737963d849c3cb7d5","source":"walk.png"},"type":"Annotation"}
+] }
+}

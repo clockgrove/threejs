@@ -1,0 +1,49 @@
+{
+  "assetManifestVersion": 3,
+  "assetId": "mailbox",
+  "animationFamily": "static",
+  "source": {
+    "kind": "authored",
+    "path": "worlds/fixture/handoff/source/mailbox/static.png",
+    "creator": "Clockgrove test fixture",
+    "tool": "flat rectangle fixture"
+  },
+  "license": "MIT",
+  "provenance": {
+    "prompt": "Synthetic geometric placeholder for platform tests; no world artwork.",
+    "references": []
+  },
+  "review": {
+    "status": "pending",
+    "reviewer": null,
+    "reviewedAt": null,
+    "notes": ""
+  },
+  "semantic": {
+    "role": "object",
+    "entity": null,
+    "archetype": null
+  },
+  "frames": {
+    "count": 1,
+    "width": 16,
+    "height": 32,
+    "durationMs": 250
+  },
+  "anchor": {
+    "x": 8,
+    "y": 30
+  },
+  "footprint": {
+    "width": 300,
+    "depth": 300
+  },
+  "bounds": {
+    "x": 1,
+    "y": 0,
+    "width": 15,
+    "height": 32
+  },
+  "contentHash": "349b6eb8b98758edc083c8cd3ebc6fb44a344da667d1cf377255f3f775671a5a",
+  "accessibilityLabel": "A mailbox"
+}

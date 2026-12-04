@@ -1,0 +1,49 @@
+{
+  "assetManifestVersion": 3,
+  "assetId": "companion",
+  "animationFamily": "walk",
+  "source": {
+    "kind": "authored",
+    "path": "worlds/fixture/handoff/source/companion/walk.png",
+    "creator": "Clockgrove test fixture",
+    "tool": "flat rectangle fixture"
+  },
+  "license": "MIT",
+  "provenance": {
+    "prompt": "Synthetic geometric placeholder for platform tests; no world artwork.",
+    "references": []
+  },
+  "review": {
+    "status": "pending",
+    "reviewer": null,
+    "reviewedAt": null,
+    "notes": ""
+  },
+  "semantic": {
+    "role": "actor",
+    "entity": "fixture.companion",
+    "archetype": "fixture.resident-kind"
+  },
+  "frames": {
+    "count": 4,
+    "width": 32,
+    "height": 32,
+    "durationMs": 150
+  },
+  "anchor": {
+    "x": 16,
+    "y": 31
+  },
+  "footprint": {
+    "width": 650,
+    "depth": 380
+  },
+  "bounds": {
+    "x": 2,
+    "y": 10,
+    "width": 29,
+    "height": 22
+  },
+  "contentHash": "8e9283628a42b3cf9bb4f838bd1e366b023dbae64a3076d9c80aa205e1c65cde",
+  "accessibilityLabel": "Companion walking"
+}

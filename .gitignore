@@ -5,3 +5,8 @@ dist/
 *.tsbuildinfo
 .env
 .env.*
+
+# Assetgrove output
+.assetgrove/runs/
+.assetgrove/imports/
+.assetgrove/animation/

@@ -1,0 +1,12 @@
+{
+"@context": ["http://www.w3.org/ns/anno.jsonld",{"ag":"https://github.com/clockgrove/assetgrove/ns/review#"}],
+"id": "asset://fixture/puddle-loop/review",
+"type": "AnnotationCollection",
+"ag:format": "assetgrove-review/2",
+"ag:versions": [
+{"sha256":"4be4091023d15676fe2737885f271846bd8f4ea83a8bd1e15ada2f03605b0dbc","at":"2026-12-04T07:27:25.884Z","candidate":"loop","confirmation":{"digest":"ce52669ac9b123a4f734749eef66c2a5b53895a3ccc80d3bed1428731e42fc86","method":"terminal"},"contentSha256":"ea3030fdb0682e95301d104449105b36969ce7fd9989383db1498a5089bfba1a","provenanceSha256":"42b3506df264d8314382d6f03492058a6832c1786e70301ed78ed3143e415f8f","run":"2026-12-04T07-27-22-417Z-00faf3"}
+],
+"first": { "type": "AnnotationPage", "items": [
+{"id":"#a5c3633d8b4278bd","ag:action":"pick","created":"2026-12-04T07:27:25.884Z","motivation":"moderating","target":{"ag:version":"4be4091023d15676fe2737885f271846bd8f4ea83a8bd1e15ada2f03605b0dbc","source":"loop.png"},"type":"Annotation"}
+] }
+}
