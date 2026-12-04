@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
 import {
   decodeEntitySelection,
   decodeLivingScene,
   decodeOpaqueId,
+  decodeSceneProjection,
   encodeObserverSceneMessage,
 } from "@clockgrove/contracts";
 import { afterEach, expect, it, vi } from "vitest";
@@ -443,4 +445,16 @@ it("observes socket revisions, recovers gaps and supplies renderer-neutral 3D se
   adapter.pick(decodeOpaqueId("object-resident", "ObjectId"));
   expect(useSceneView.getState().selected).toBeUndefined();
   session.replace(undefined);
+});
+
+it("keeps the renderer fixture page's committed snapshot decodable by the pinned engine", () => {
+  // The browser journeys draw this snapshot (worlds/fixture/renderer/main.ts); one the engine's
+  // decoder refuses leaves the fixture page without a first render.
+  const committed = JSON.parse(
+    readFileSync(
+      new URL("../../../worlds/fixture/renderer/snapshot.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  expect(String(decodeSceneProjection(committed).revision)).toBe(committed.revision);
 });
