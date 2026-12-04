@@ -368,8 +368,8 @@ function sceneAudio(
 /**
  * The look of `projection` under the record of its installed pack: each projected object's binding
  * in its activity's family (when the pack draws it), the sound cues, a puddle at the floored
- * midpoint of every route, a lantern or window at its projected object's pose and the surfaces' look
- * when it presents surfaces. No record, no look.
+ * midpoint of every route, a lantern or window at its projected object's pose, the lighting and the
+ * surfaces' look when it presents surfaces. No record, no look.
  */
 export function lookScene(
   projection: SceneProjection,
@@ -454,5 +454,6 @@ export function lookScene(
     ...(audio === undefined ? {} : { audio }),
     ...(looked === undefined ? {} : { surfaces: looked }),
     ...(effects.length === 0 ? {} : { effects }),
+    lighting: defaultSceneLighting(projection.simulationTime, projection.weather, effects),
   };
 }

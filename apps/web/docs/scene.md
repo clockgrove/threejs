@@ -64,11 +64,11 @@ presentation records, which Vite compiles in from `CLOCKGROVE_WORLD_PRESENTATION
 `@clockgrove/asset-formats`, which refuses a malformed record naming the field), it derives
 each projected object's binding (an actor's activity family when its asset draws it: `moving` while
 its movement is active, `shelter` for `seek-shelter`, `arrived` at its action's target, `seeking`
-short of it; otherwise the pack's default), the bound family's `material`, the sound `audio` cues
+short of it; otherwise the pack's default), the sound `audio` cues
 (below), the placed `effects` and the `lighting`: sun/moon directions and colours,
 placed light properties, weather intensity and a grading key. `ThreeWorldSceneAdapter` applies
-patches to the facts and draws their look. A world whose record has no materials is unlit and
-keeps the existing environment policy.
+patches to the facts and draws their look. Every world with a presentation record is lit; the
+lighting never depends on the art, which carries no material maps.
 
 ## Isometric rules (§9.2)
 
@@ -161,13 +161,11 @@ post-processing uses TSL (`three/tsl`) so both backends compile the same shader 
 `ShaderMaterial` and `onBeforeCompile` patches are excluded. Projected atlas entries remain quads. Optional world content can supply skinned meshes and mapped
 geometry through the separate renderer contract below, sharing the same materials, lights and post pass.
 
-Atlas material channels belong to the presentation contract. Until issue 66 supplies normal, height,
-emissive, roughness/wetness and wind maps, the current atlas binding is flat albedo.
-Missing channels use neutral defaults, rather than extracting a normal, height, emissive mask or
+Atlas sprites from the Assetgrove hand-off are flat albedo: there are no generated normal or depth
+maps. Lighting uses neutral defaults for the missing channels, rather than extracting a normal, height, emissive mask or
 light source from the art's brightness. Light activation and poses come from the derived effects;
 clock/weather patches change the light rig without changing world state or rereading art. World-supplied
-content brings its own maps through the renderer extension; it does not extend atlas bindings or decide
-issue 66's material model.
+content brings its own maps through the renderer extension; it does not extend atlas bindings.
 
 The live canvas follows its host CSS viewport and requests its device pixel ratio. A ResizeObserver
 updates backing storage after layout changes, and the frame loop detects DPR changes. Each tier

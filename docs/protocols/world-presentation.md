@@ -424,7 +424,7 @@ name no sound plays nothing and shows no mute control. The text path is unchange
 
 A world's presentation records are a JSON array, the `presentations` of its `runtime.json`. Each
 record contains `presentation` (the versioned `PackPresentation` document), `drawable` (available
-`assetId/animationFamily` pairs), optional `materials`, and `activity` (the families whose strips
+`assetId/animationFamily` pairs) and `activity` (the families whose strips
 follow actor activity and the `moving`, `shelter`, `arrived`, `seeking` replacement families). The
 runtime never reads them. The web client loads them (`CLOCKGROVE_WORLD_PRESENTATION`, above),
 validates each `presentation` with `decodePackPresentation` from
@@ -439,11 +439,9 @@ The client derives the look in `apps/web/src/scene-look.ts` from the record whos
   `moving` while its movement is active, `shelter` on a `seek-shelter` activity, `arrived` on any
   other activity once at its target, `seeking` before; none on `stay` or without an activity. A
   family the record's `drawable` lacks keeps the binding's own family.
-- Materials: each binding takes `materials["<assetId>/<animationFamily>"]`, else the pack binding's
-  `material` when the family is the binding's own.
 - Effects and lighting: a puddle at the floored midpoint of every route, a lantern or window at its
-  projected object's pose; the scene is lit only when the record has `materials` or a binding
-  `material`.
+  projected object's pose; every scene with a record is lit (`defaultSceneLighting`, below), so
+  content lights, shadows, lamps and day and night do not depend on the art.
 - Sound cues: a `move` event cues every projected actor with a movement, from its start until it
   ends; an `arrive` event cues an actor whose movement completed at its activity's target. An
   event's `actions` limit it to those activities. Cues follow event order, then the feed's entity
@@ -487,7 +485,7 @@ scene pixels before the low-tier label composite; the optional environment also 
 report lamps through dawn/dusk consistently with their fading visible effects.
 
 `defaultSceneLighting(simulationTime, weather, effects)` in `apps/web/src/scene-look.ts` is the
-web client's pure presentation default for material worlds and offline compositions. It uses a canonical 86,400,000 ms period (the existing
+web client's pure presentation default for every looked scene and offline compositions. It uses a canonical 86,400,000 ms period (the existing
 scene clock convention), normalized for negative times, smooth daylight transitions centred on
 06:00 and 18:00, warm horizon colours, and inverse-daylight lamp intensity. It never reads wall time.
 The two-hour transition and colour palette are visual policy decisions for #184, not simulation

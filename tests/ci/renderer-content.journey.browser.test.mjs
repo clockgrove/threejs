@@ -389,8 +389,6 @@ it.each(["webgpu", "webgl2"])(
         ready: f.diagnostics.ready,
         frame: f.diagnostics.lastFrame,
         skinned: f.diagnostics.model.isSkinnedMesh,
-        normal: !!f.diagnostics.sprite.material.normalMap,
-        depth: !!f.diagnostics.sprite.material.depthNode,
         reports: f.reports,
       };
     });
@@ -414,12 +412,7 @@ it.each(["webgpu", "webgl2"])(
     expect(await page.evaluate(() => globalThis.fixtureRenderer.intents)).toEqual([
       { type: "select", objectId: "object-fixture" },
     ]);
-    expect([initial.ready, initial.skinned, initial.normal, initial.depth]).toEqual([
-      true,
-      true,
-      true,
-      true,
-    ]);
+    expect([initial.ready, initial.skinned]).toEqual([true, true]);
     const angle = () => page.evaluate(() => globalThis.fixtureRenderer.diagnostics.boneAngle);
     const moving = await angle();
     await expect.poll(angle).not.toBe(moving);
