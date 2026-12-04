@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import type { ProjectionSocket } from "@clockgrove/client";
-import * as contracts from "@clockgrove/contracts";
+import * as client from "@clockgrove/client";
 import { vi } from "vitest";
 import { tokenSignIn } from "../src/credentials.js";
 import { SceneSession } from "../src/scene-api.js";
@@ -8,11 +8,12 @@ import { SceneSession } from "../src/scene-api.js";
 // The scene protocol's wire examples this client's tests start from. fixtures/scene-snapshot.json
 // and fixtures/scene-patch.json are copies of the engine's protocol examples at the pinned commit
 // (packages/contracts/test/fixtures/realtime-projection/{snapshot,patch}.golden.json); they are
-// decoded with the pinned engine's decoder, so a protocol change at a pin bump fails here first.
+// decoded with the published @clockgrove/client's decoder, so a protocol change in an SDK release
+// fails here first.
 const wire = (name: string): unknown =>
   JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), "utf8"));
-const decodedSnapshot = contracts.decodeObserverSceneMessage(wire("scene-snapshot"));
-const decodedPatch = contracts.decodeObserverSceneMessage(wire("scene-patch"));
+const decodedSnapshot = client.decodeObserverSceneMessage(wire("scene-snapshot"));
+const decodedPatch = client.decodeObserverSceneMessage(wire("scene-patch"));
 if (decodedSnapshot.type !== "snapshot" || decodedPatch.type !== "patch")
   throw new Error("wrong wire fixtures");
 export const snapshot = decodedSnapshot;
@@ -53,11 +54,11 @@ export function sceneSocket() {
     deliver,
     deny: () =>
       deliver(JSON.stringify({ protocolVersion: 1, type: "disconnect", reason: "unauthorized" })),
-    receive: (scene: contracts.LivingScene) => {
+    receive: (scene: client.LivingScene) => {
       const { version: _version, ...fields } = scene;
       return deliver(
-        contracts.encodeObserverSceneMessage({
-          protocolVersion: contracts.SCENE_PROTOCOL_VERSION,
+        client.encodeObserverSceneMessage({
+          protocolVersion: client.SCENE_PROTOCOL_VERSION,
           messageId: `snapshot-${scene.revision}`,
           sentAt: "2026-10-31T00:00:00.000Z",
           tenantId: scene.tenantId,
@@ -72,8 +73,8 @@ export function sceneSocket() {
             revision: BigInt(scene.revision),
             simulationTime: BigInt(scene.simulationTime),
             compatibility: {
-              projectionVersion: contracts.SCENE_PROJECTION_VERSION,
-              clientVersion: contracts.SCENE_CLIENT_VERSION,
+              projectionVersion: client.SCENE_PROJECTION_VERSION,
+              clientVersion: client.SCENE_CLIENT_VERSION,
             },
             hierarchy: [{ spaceId: scene.spaceId, label: scene.spaceId }],
             interactions: [],
@@ -100,7 +101,7 @@ export function sceneSession(onClear = () => {}) {
     session,
     signIn,
     sockets,
-    async deliver(scene: contracts.LivingScene) {
+    async deliver(scene: client.LivingScene) {
       await vi.advanceTimersByTimeAsync(0);
       const current = sockets.at(-1);
       if (!current) throw new Error("scene socket not opened");
@@ -112,6 +113,6 @@ export function sceneSession(onClear = () => {}) {
   };
 }
 
-export function selectionOf(value?: contracts.EntitySelection) {
+export function selectionOf(value?: client.EntitySelection) {
   return { objectId: value?.objectId, status: value ? "ready" : "none", value };
 }
