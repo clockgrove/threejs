@@ -20,7 +20,7 @@ const reviewed = "../../../worlds/fixture/assets/reviewed/";
 const rawIndex = JSON.parse(read(`${reviewed}audio.json`));
 const golden = JSON.parse(read("./fixtures/scene-snapshot.json")).payload;
 const presentations = decodeWorldPresentations(
-  JSON.parse(read("../../../.clockgrove/worlds/fixture/reference/runtime.json")),
+  JSON.parse(read("../../../worlds/fixture/reference/presentations.json")),
 );
 /** The client's look of a committed projection: its cues come from its facts and the record. */
 const look = (projection: SceneProjection): LookedScene => lookScene(projection, presentations);

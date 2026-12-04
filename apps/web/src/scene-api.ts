@@ -2,6 +2,7 @@ import {
   ApiRefusal,
   type ClientTelemetry,
   ConversationTurns,
+  type CredentialProvider,
   emptyScene,
   type PendingTurnStore,
   type Refused,
@@ -45,11 +46,7 @@ import {
   type WorldStatus,
 } from "@clockgrove/contracts";
 import { QueryClient, QueryObserver, skipToken } from "@tanstack/react-query";
-import {
-  type BrowserAuthenticationPort,
-  type BrowserSession,
-  localSessionAuthentication,
-} from "./api.js";
+import type { GameSignIn } from "./credentials.js";
 import { clientMeasurements, measure } from "./measurements.js";
 import {
   type DirectoryQueryKey,
@@ -99,11 +96,12 @@ export class SceneSession {
   private navigationIntent = 0;
   // A followed entity to select again once the handed-over scene projects it.
   private following: { readonly intent: number; readonly objectId: ObjectId } | undefined;
-  // The signed-in session, held only in memory after the runtime accepted its directory read.
-  private account: BrowserSession | undefined;
+  // Whether the runtime accepted the game's credential, through its directory read.
+  private signedIn = false;
   private directoryKey: DirectoryQueryKey = ["living-scene", "directory", 0];
   private directoryObserver: QueryObserver<WorldDirectory> | undefined;
-  private credential: string | undefined;
+  // The game's credential provider while observing a scope, else undefined.
+  private credential: CredentialProvider | undefined;
   private selected: ObjectId | undefined;
   private entry: RecordedWhyEntry | undefined;
   private viewIntent = 0;
@@ -156,12 +154,16 @@ export class SceneSession {
     undefined,
   ];
   private zoneMarksObserver: QueryObserver<FlashbackMarks> | undefined;
+  /**
+   * Every token comes from `game`'s one credential provider, which this session hands to
+   * `@clockgrove/client`'s `sceneSocket` and `WorldClient` and never keeps.
+   */
   constructor(
     origin: string,
+    private readonly game: GameSignIn,
     private readonly resetView: () => void,
-    private readonly openScene: SceneSocketFactory = (scope, credential) =>
-      sceneSocket(scope, credential, origin),
-    private readonly authentication: BrowserAuthenticationPort = localSessionAuthentication,
+    private readonly openScene: SceneSocketFactory = (scope, credential, signal) =>
+      sceneSocket(scope, credential, origin, signal === undefined ? {} : { signal }),
     private readonly reselectView: (objectId: ObjectId) => void = () => undefined,
     private readonly resetViewed: () => void = () => undefined,
   ) {
@@ -230,14 +232,13 @@ export class SceneSession {
    * not ready with 409 `world_not_ready` and its provisioning state; any other refusal is kept.
    */
   async readWorldReadiness(scope: BrowserScope, signal: AbortSignal): Promise<WorldReadiness> {
-    const credential = this.account?.credential;
-    if (!credential) throw new ApiRefusal(401);
-    return this.world.readWorldReadiness(credential, scope, signal);
+    if (!this.signedIn) throw new ApiRefusal(401);
+    return this.world.readWorldReadiness(this.game.credential, scope, signal);
   }
   /** Reads the directory again with the signed-in session, once a routed world became ready. */
   refreshDirectory(): void {
-    const credential = this.account?.credential;
-    if (!credential) return;
+    if (!this.signedIn) return;
+    const { credential } = this.game;
     void this.queries
       .fetchQuery({
         queryKey: this.directoryKey,
@@ -441,9 +442,12 @@ export class SceneSession {
     }
     this.notify();
   }
-  /** Verifies the credential only through the runtime's directory read, once per sign-in. */
-  async signIn(credential: string): Promise<void> {
-    this.signOut();
+  /**
+   * Checks the game's credential only through the runtime's directory read, once per sign-in. A
+   * refused credential is dropped, so the shell asks for a token again.
+   */
+  async signIn(): Promise<void> {
+    this.reset();
     const intent = this.signInIntent;
     const queryKey = this.directoryKey;
     this.directoryObserver = new QueryObserver<WorldDirectory>(this.queries, {
@@ -456,10 +460,9 @@ export class SceneSession {
         queryKey,
         staleTime: Number.POSITIVE_INFINITY,
         queryFn: async ({ signal }) => {
-          const session = await this.authentication.signIn(credential);
-          const directory = await this.world.readDirectory(session.credential, signal);
-          // Published with the directory, so an authorized entry always has its session.
-          if (intent === this.signInIntent) this.account = session;
+          const directory = await this.world.readDirectory(this.game.credential, signal);
+          // Published with the directory, so an authorized entry is always signed in.
+          if (intent === this.signInIntent) this.signedIn = true;
           return directory;
         },
       });
@@ -467,11 +470,12 @@ export class SceneSession {
       if (intent !== this.signInIntent) return;
       // A refusal is the directory query's displayed outcome; anything else propagates.
       if (!(error instanceof ApiRefusal)) throw error;
+      if (error.status === 401 || error.status === 403) this.game.signOut();
     }
   }
   private forget(): void {
     const intent = ++this.signInIntent;
-    this.account = undefined;
+    this.signedIn = false;
     this.directoryObserver?.destroy();
     this.directoryObserver = undefined;
     void this.queries.cancelQueries({ queryKey: this.directoryKey, exact: true });
@@ -479,23 +483,27 @@ export class SceneSession {
     this.directoryKey = ["living-scene", "directory", intent];
     this.notify();
   }
-  /** Discards the session and its directory, retiring observation, selection and Why. */
-  signOut(): void {
+  /** Discards the directory, retiring observation, selection and Why; the credential stays. */
+  private reset(): void {
     this.forget();
-    if (this.getSnapshot().status !== "signed out") this.replace(undefined, undefined);
+    if (this.getSnapshot().status !== "signed out") this.replace(undefined);
   }
-  /** Observes a directory entry with the signed-in session, or retires observation. */
+  /** Signs the player out: the game drops its credential, and the directory and scene go with it. */
+  signOut(): void {
+    this.game.signOut();
+    this.reset();
+  }
+  /** Observes a directory entry with the game's credential, or retires observation. */
   open(entry: WorldDirectoryEntry | undefined): void {
-    const credential = this.account?.credential;
-    if (entry && credential) {
+    if (entry && this.signedIn) {
       const { tenantId, worldId, timelineId, spaceId } = entry;
-      this.replace(credential, { tenantId, worldId, timelineId, spaceId });
-    } else if (this.getSnapshot().scope) this.replace(undefined, undefined);
+      this.replace({ tenantId, worldId, timelineId, spaceId });
+    } else if (this.getSnapshot().scope) this.replace(undefined);
   }
   private async readWhy(
     whyIntent: number,
     intent: number,
-    credential: string,
+    credential: CredentialProvider,
     request: RecordedWhyRequest,
   ): Promise<void> {
     try {
@@ -520,7 +528,7 @@ export class SceneSession {
   ): Promise<FollowDisposition | "changed" | "failed" | undefined> {
     const access = this.access();
     if (!access) return undefined;
-    const { scope, credential } = access;
+    const { scope } = access;
     const intent = this.intent;
     const navigation = ++this.navigationIntent;
     const stale = () => intent !== this.intent || navigation !== this.navigationIntent;
@@ -536,7 +544,7 @@ export class SceneSession {
       disposition.disposition === "stayed_within_space"
     ) {
       if (disposition.disposition === "followed" && !sameSceneScope(disposition.scope, scope)) {
-        this.replace(credential, disposition.scope);
+        this.replace(disposition.scope);
         this.following = { intent: this.intent, objectId: disposition.selectedEntityId };
       }
       return disposition;
@@ -680,9 +688,14 @@ export class SceneSession {
     if (error instanceof ApiRefusal && (error.status === 401 || error.status === 403))
       this.revoke();
   }
+  /**
+   * The runtime refused the credential (a 401 or 403, or the scene's `authorization_lost`): the
+   * player is signed out, so the shell asks for a token again and keeps no stale scene.
+   */
   private revoke(): void {
+    this.game.signOut();
     this.forget();
-    this.replace(undefined, undefined, true);
+    this.replace(undefined, true);
   }
   select(objectId: ObjectId | undefined): void {
     this.startSelection(objectId);
@@ -860,7 +873,7 @@ export class SceneSession {
   private async readMarks(
     selectionIntent: number,
     intent: number,
-    credential: string,
+    credential: CredentialProvider,
     request: FlashbackMarksRequest & { readonly objectId: ObjectId },
   ): Promise<void> {
     try {
@@ -877,7 +890,7 @@ export class SceneSession {
   private async readSelection(
     selectionIntent: number,
     intent: number,
-    credential: string,
+    credential: CredentialProvider,
     request: EntitySelectionRequest,
   ): Promise<void> {
     try {
@@ -920,9 +933,11 @@ export class SceneSession {
     }
   }
   private statusTimer: ReturnType<typeof setInterval> | undefined;
-  replace(credential: string | undefined, scope: BrowserScope | undefined, denied = false): void {
+  /** Observes `scope` with the game's credential provider, or retires observation. */
+  replace(scope: BrowserScope | undefined, denied = false): void {
     const intent = ++this.intent;
     this.following = undefined;
+    const credential = scope && this.game.credential;
     this.credential = credential;
     this.traceView(false);
     this.flashback(undefined);
@@ -942,14 +957,18 @@ export class SceneSession {
         : undefined;
     if (credential && scope) void this.observe(intent, credential, scope);
   }
-  private async observe(intent: number, credential: string, scope: BrowserScope): Promise<void> {
+  private async observe(
+    intent: number,
+    credential: CredentialProvider,
+    scope: BrowserScope,
+  ): Promise<void> {
     try {
       await this.retirement;
       if (intent !== this.intent) return;
       clientMeasurements.setWorld({ worldId: scope.worldId });
       const observation = new SceneProjectionClient(
         scope,
-        () => this.openScene(scope, credential),
+        (signal) => this.openScene(scope, credential, signal),
         (status, scene, projection) => {
           if (intent !== this.intent) return;
           if (status === "authorization_lost") this.revoke();

@@ -9,8 +9,6 @@ const deployment = "Refresh to load the current deployment.";
 // Only a refreshed client can match a newer server; an older one is waited out, never a final screen.
 const recoveries: Readonly<Record<SceneCompatibilityCode, string>> = {
   unsupported_client_version: `This client version is not supported by the world, so no scene is shown. ${deployment}`,
-  unsupported_asset_manifest_version: `The world's asset-manifest version is not supported by this client, so no scene is shown. ${deployment}`,
-  unsupported_material_version: `The world's material delivery version is not supported by this client, so no scene is shown. ${deployment}`,
   unsupported_protocol_version: `The world's scene protocol version is newer than this client supports, so no scene is shown. ${deployment}`,
   unsupported_projection_version: `The world's projection version is newer than this client supports, so no scene is shown. ${deployment}`,
 };
