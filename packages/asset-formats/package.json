@@ -15,7 +15,7 @@
     "test": "vitest run --config vitest.config.ts"
   },
   "dependencies": {
-    "@clockgrove/contracts": "link:../../.clockgrove/packages/contracts"
+    "@clockgrove/client": "0.1.0"
   },
   "devDependencies": {
     "vitest": "5.1.2"

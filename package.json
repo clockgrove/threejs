@@ -18,8 +18,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
-    "@clockgrove/client": "link:.clockgrove/packages/client",
-    "@clockgrove/contracts": "link:.clockgrove/packages/contracts",
+    "@clockgrove/client": "0.1.0",
     "@google/design.md": "0.4.0",
     "@types/node": "26.6.11",
     "@typescript/native": "npm:typescript@7.0.2",

@@ -170,11 +170,8 @@ importers:
         specifier: 2.6.9
         version: 2.6.9
       '@clockgrove/client':
-        specifier: link:.clockgrove/packages/client
-        version: link:.clockgrove/packages/client
-      '@clockgrove/contracts':
-        specifier: link:.clockgrove/packages/contracts
-        version: link:.clockgrove/packages/contracts
+        specifier: 0.1.0
+        version: 0.1.0
       '@google/design.md':
         specifier: 0.4.0
         version: 0.4.0
@@ -206,11 +203,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/asset-formats
       '@clockgrove/client':
-        specifier: link:../../.clockgrove/packages/client
-        version: link:../../.clockgrove/packages/client
-      '@clockgrove/contracts':
-        specifier: link:../../.clockgrove/packages/contracts
-        version: link:../../.clockgrove/packages/contracts
+        specifier: 0.1.0
+        version: 0.1.0
       '@tanstack/react-query':
         specifier: 5.108.4
         version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
@@ -245,9 +239,9 @@ importers:
 
   packages/asset-formats:
     dependencies:
-      '@clockgrove/contracts':
-        specifier: link:../../.clockgrove/packages/contracts
-        version: link:../../.clockgrove/packages/contracts
+      '@clockgrove/client':
+        specifier: 0.1.0
+        version: 0.1.0
     devDependencies:
       vitest:
         specifier: 5.1.2
@@ -258,9 +252,6 @@ importers:
       '@clockgrove/asset-formats':
         specifier: workspace:*
         version: link:../asset-formats
-      '@clockgrove/contracts':
-        specifier: link:../../.clockgrove/packages/contracts
-        version: link:../../.clockgrove/packages/contracts
       '@gltf-transform/core':
         specifier: 4.5.1
         version: 4.5.1
@@ -360,6 +351,10 @@ packages:
 
   '@borewit/text-codec@0.2.3':
     resolution: {integrity: sha512-49CycTz1aAZmvFcwkeFyhud1HUmRIB5Tabf7ALV+VA4Iu85MTfz2cUwzPagMFAdVBvrWdkCxG67I30tUwwpKsw==}
+
+  '@clockgrove/client@0.1.0':
+    resolution: {integrity: sha512-uMfsblWPIlh2bZm7qtvrEoTe5yz0Pwa0Nxp6t/e6zIG1V02Iv8Dyy6zzddQoU7sOupNVzvOsV4v0hoCCYl+Z5w==}
+    engines: {node: '>=22'}
 
   '@dimforge/rapier3d-compat@0.12.0':
     resolution: {integrity: sha512-uekIGetywIgopfD97oDL5PfeezkFpNhwlzlaEYNOA0N6ghdsOvh/HYjSMek5Q2O1PYvRSDFcqFVJl4r4ZBwOow==}
@@ -1558,6 +1553,8 @@ snapshots:
     optional: true
 
   '@borewit/text-codec@0.2.3': {}
+
+  '@clockgrove/client@0.1.0': {}
 
   '@dimforge/rapier3d-compat@0.12.0': {}
 
