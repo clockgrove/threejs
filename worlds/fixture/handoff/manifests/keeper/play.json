@@ -1,0 +1,49 @@
+{
+  "assetManifestVersion": 3,
+  "assetId": "keeper",
+  "animationFamily": "play",
+  "source": {
+    "kind": "authored",
+    "path": "worlds/fixture/handoff/source/keeper/play.png",
+    "creator": "Clockgrove test fixture",
+    "tool": "flat rectangle fixture"
+  },
+  "license": "MIT",
+  "provenance": {
+    "prompt": "Synthetic geometric placeholder for platform tests; no world artwork.",
+    "references": []
+  },
+  "review": {
+    "status": "pending",
+    "reviewer": null,
+    "reviewedAt": null,
+    "notes": ""
+  },
+  "semantic": {
+    "role": "actor",
+    "entity": "fixture.keeper",
+    "archetype": "fixture.resident-kind"
+  },
+  "frames": {
+    "count": 4,
+    "width": 32,
+    "height": 32,
+    "durationMs": 150
+  },
+  "anchor": {
+    "x": 16,
+    "y": 31
+  },
+  "footprint": {
+    "width": 700,
+    "depth": 400
+  },
+  "bounds": {
+    "x": 2,
+    "y": 6,
+    "width": 30,
+    "height": 26
+  },
+  "contentHash": "a5b10709709e51f2ac025ef1ed07eddc523bfb7f57fc489d4c2c412b588888af",
+  "accessibilityLabel": "Keeper playing"
+}

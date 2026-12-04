@@ -1,0 +1,49 @@
+{
+  "assetManifestVersion": 3,
+  "assetId": "dependent",
+  "animationFamily": "idle",
+  "source": {
+    "kind": "authored",
+    "path": "worlds/fixture/handoff/source/dependent/idle.png",
+    "creator": "Clockgrove test fixture",
+    "tool": "flat rectangle fixture"
+  },
+  "license": "MIT",
+  "provenance": {
+    "prompt": "Synthetic geometric placeholder for platform tests; no world artwork.",
+    "references": []
+  },
+  "review": {
+    "status": "pending",
+    "reviewer": null,
+    "reviewedAt": null,
+    "notes": ""
+  },
+  "semantic": {
+    "role": "actor",
+    "entity": "fixture.dependent",
+    "archetype": "fixture.dependent-kind"
+  },
+  "frames": {
+    "count": 4,
+    "width": 32,
+    "height": 32,
+    "durationMs": 250
+  },
+  "anchor": {
+    "x": 16,
+    "y": 31
+  },
+  "footprint": {
+    "width": 400,
+    "depth": 250
+  },
+  "bounds": {
+    "x": 5,
+    "y": 18,
+    "width": 24,
+    "height": 14
+  },
+  "contentHash": "a269cd1abc8bf79dbbb1d6b245ee635271c451b64bc7f5894e97eff546e4d639",
+  "accessibilityLabel": "The kit standing"
+}

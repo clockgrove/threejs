@@ -1,0 +1,103 @@
+{
+  "kind": "audio",
+  "assetManifestVersion": 3,
+  "assetId": "fixture-footstep-1",
+  "source": {
+    "kind": "authored",
+    "path": "worlds/fixture/handoff/source/fixture-footstep-1/master.wav",
+    "creator": "Clockgrove test fixture",
+    "tool": "ffmpeg test-tone generator (worlds/fixture/tools/generate-audio.mjs)"
+  },
+  "license": "MIT",
+  "provenance": {
+    "prompt": "Synthetic test tone: 0.12 s lowpassed (600 Hz) noise burst; no world audio.",
+    "references": []
+  },
+  "review": {
+    "status": "pending",
+    "reviewer": null,
+    "reviewedAt": null,
+    "notes": ""
+  },
+  "semantic": {
+    "role": "effect",
+    "entity": null,
+    "archetype": null
+  },
+  "frames": 2915,
+  "contentHash": "4eebf638aaa4ffed2e2b0591d59564a1578b876f144ca21c85a2c9c85aa3eac8",
+  "accessibilityLabel": "A footstep",
+  "sampleRate": 48000,
+  "channels": 1,
+  "durationS": 0.06072916666666667,
+  "loudness": {
+    "measure": "momentary-max",
+    "lufs": null,
+    "truePeak": -24.507046711227364
+  },
+  "renditions": [
+    {
+      "format": "opus",
+      "mediaType": "audio/ogg",
+      "codec": "opus",
+      "sampleRate": 48000,
+      "channels": 1,
+      "paddingStartFrames": 312,
+      "paddingEndFrames": 613,
+      "recipe": [
+        {
+          "op": "encode-opus",
+          "params": {
+            "bitrate": 96,
+            "complexity": 10,
+            "application": "audio"
+          }
+        }
+      ],
+      "encoder": {
+        "name": "@audio/encode-opus",
+        "version": "1.3.2",
+        "vendor": "audio-encode",
+        "license": "MIT AND BSD-3-Clause"
+      },
+      "path": "worlds/fixture/handoff/source/fixture-footstep-1/fixture-footstep-1.opus",
+      "sha256": "783065a86e9449ff31d8e9066d920aba10024ef113141b805b782b2d0e497264",
+      "masterSha256": "4eebf638aaa4ffed2e2b0591d59564a1578b876f144ca21c85a2c9c85aa3eac8",
+      "contentCredentials": "worlds/fixture/handoff/source/fixture-footstep-1/fixture-footstep-1.opus.c2pa"
+    },
+    {
+      "format": "aac",
+      "mediaType": "audio/mp4",
+      "codec": "aac",
+      "sampleRate": 48000,
+      "channels": 1,
+      "paddingStartFrames": 1024,
+      "paddingEndFrames": 157,
+      "recipe": [
+        {
+          "op": "encode-aac",
+          "params": {
+            "bitrate": 128,
+            "profile": "LC"
+          }
+        }
+      ],
+      "encoder": {
+        "name": "ffmpeg aac",
+        "version": "8.0.1-3ubuntu2",
+        "vendor": "FFmpeg",
+        "license": "GPL-2.0-or-later",
+        "sha256": "bdf6aabffdba7411edff8d36c389d695257fcdf823d196020176e117612862f6"
+      },
+      "tool": {
+        "kind": "tool",
+        "tool": "audio:ffmpeg",
+        "hash": "4963a5560df1cd704a2635868001f6c0906ee7fc57ad59bf452fb020479abb03",
+        "method": "terminal"
+      },
+      "path": "worlds/fixture/handoff/source/fixture-footstep-1/fixture-footstep-1.m4a",
+      "sha256": "20214ebbc3ce6dcfc74a8f02d5ecde7eb0ffaca822a6fe8b8417e7a73045f2d0",
+      "masterSha256": "4eebf638aaa4ffed2e2b0591d59564a1578b876f144ca21c85a2c9c85aa3eac8"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+"@context": ["http://www.w3.org/ns/anno.jsonld",{"ag":"https://github.com/clockgrove/assetgrove/ns/review#"}],
+"id": "asset://fixture/trash-can-static/review",
+"type": "AnnotationCollection",
+"ag:format": "assetgrove-review/2",
+"ag:versions": [
+{"sha256":"fe0fcf35383291d081bec3d7ebfffcc42ae11330fefb34f3a171eab0df6758f6","at":"2026-12-04T07:28:41.848Z","candidate":"c1","confirmation":{"digest":"ee5dc48cc84bcb26066568e7635181cf4c07b2b6b17fe2a0328f98f2c3023ef0","method":"terminal"},"contentSha256":"ff86da6222ad7b231374836961cbe2adb74e6eae0dfaa24750813261a44256ca","provenanceSha256":"ce78d4f9537a77bcf361d57c9efce398389ba5fc7256b41304c1ef4482e98c63","run":"r-0299e2b0bc6f5537"}
+],
+"first": { "type": "AnnotationPage", "items": [
+{"id":"#afbf0186830adc79","ag:action":"pick","created":"2026-12-04T07:28:41.848Z","motivation":"moderating","target":{"ag:version":"fe0fcf35383291d081bec3d7ebfffcc42ae11330fefb34f3a171eab0df6758f6","source":"static.png"},"type":"Annotation"}
+] }
+}

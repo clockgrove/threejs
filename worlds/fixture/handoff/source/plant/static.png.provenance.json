@@ -1,0 +1,93 @@
+{
+  "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+  "sourceDeclaration": {
+    "value": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+    "declaredBy": "human:unknown"
+  },
+  "generator": "file",
+  "route": "source:file",
+  "models": [],
+  "prompt": "Taken from still.png as drawn; no model call.",
+  "parameters": {
+    "frame": {
+      "width": 24,
+      "height": 24
+    },
+    "frameCount": 1,
+    "anchor": {
+      "x": 12,
+      "y": 22
+    }
+  },
+  "requestIds": [],
+  "referenceHashes": [],
+  "bibleVersion": "none",
+  "license": "MIT",
+  "providerTerms": [],
+  "startedAt": "2026-12-04T07:28:13.451Z",
+  "finishedAt": "2026-12-04T07:28:13.451Z",
+  "costUsd": 0,
+  "calls": [],
+  "sourceFile": {
+    "name": "still.png",
+    "sha256": "8ce0d2e323c80de31af7e92594a63af9d4555aac2ebbd71019d0a3d89675b7ff",
+    "mediaType": "image/png"
+  },
+  "steps": [
+    {
+      "op": "embed-digital-source-type",
+      "params": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia"
+      },
+      "engine": {
+        "name": "assetgrove-xmp",
+        "version": "1"
+      },
+      "inputs": [
+        "bcea64c7a97cad8a1759e641f905a64fb969970822a273a88312c7b8ac6aae99"
+      ],
+      "outputs": [
+        "bcea64c7a97cad8a1759e641f905a64fb969970822a273a88312c7b8ac6aae99"
+      ]
+    }
+  ],
+  "confirmation": {
+    "kind": "pick",
+    "digest": "ee5dc48cc84bcb26066568e7635181cf4c07b2b6b17fe2a0328f98f2c3023ef0",
+    "method": "terminal",
+    "at": "2026-12-04T07:28:27.956Z",
+    "forecastUsd": 0,
+    "capUsd": 0,
+    "inputs": {},
+    "choices": [
+      "c1",
+      "c1",
+      "c1",
+      "c1",
+      "c1",
+      "c1",
+      "c1",
+      "c1",
+      "c1",
+      "c1",
+      "c1",
+      "c1",
+      "c1"
+    ],
+    "toolMarkedRequiresUser": false,
+    "selfReported": true,
+    "choice": "c1"
+  },
+  "contentCredentials": {
+    "development": true,
+    "certificateSha256": "a74a6ab46bd96e630caeaf31bab90e9885c22186c4621f2e736cecc9ce61dd11",
+    "subject": "CN=Assetgrove development signer (not trusted)",
+    "issuer": "CN=Assetgrove development CA (not trusted)",
+    "serialNumber": "02",
+    "alg": "es256"
+  },
+  "binding": {
+    "mediaSha256": "9cfe82fc80f6c811ec1a81e33b85c67c1c02506aa10d107886af19fb4a586e3f",
+    "recordSha256": "93ae438c36a058ea6e209273bc17aa97b44c8c91a3f16e9fe22c7832d27f1d60"
+  }
+}

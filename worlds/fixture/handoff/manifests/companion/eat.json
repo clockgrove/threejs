@@ -1,0 +1,49 @@
+{
+  "assetManifestVersion": 3,
+  "assetId": "companion",
+  "animationFamily": "eat",
+  "source": {
+    "kind": "authored",
+    "path": "worlds/fixture/handoff/source/companion/eat.png",
+    "creator": "Clockgrove test fixture",
+    "tool": "flat rectangle fixture"
+  },
+  "license": "MIT",
+  "provenance": {
+    "prompt": "Synthetic geometric placeholder for platform tests; no world artwork.",
+    "references": []
+  },
+  "review": {
+    "status": "pending",
+    "reviewer": null,
+    "reviewedAt": null,
+    "notes": ""
+  },
+  "semantic": {
+    "role": "actor",
+    "entity": "fixture.companion",
+    "archetype": "fixture.resident-kind"
+  },
+  "frames": {
+    "count": 4,
+    "width": 32,
+    "height": 32,
+    "durationMs": 250
+  },
+  "anchor": {
+    "x": 16,
+    "y": 31
+  },
+  "footprint": {
+    "width": 650,
+    "depth": 380
+  },
+  "bounds": {
+    "x": 0,
+    "y": 11,
+    "width": 32,
+    "height": 21
+  },
+  "contentHash": "94cad0549291dba7b804d807086706fe9b140c298f5fc9590f219802289095af",
+  "accessibilityLabel": "Companion eating"
+}

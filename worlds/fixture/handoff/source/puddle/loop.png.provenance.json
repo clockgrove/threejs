@@ -1,0 +1,435 @@
+{
+  "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+  "sourceDeclaration": {
+    "value": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+    "declaredBy": "human:unknown"
+  },
+  "generator": "sheet-import",
+  "route": "import:fixture-script",
+  "models": [
+    "fixture-script"
+  ],
+  "prompt": "Imported from a contact sheet made with fixture-script; that tool's own prompt is not recorded.",
+  "parameters": {
+    "frame": {
+      "width": 24,
+      "height": 12
+    },
+    "frameCount": 2,
+    "anchor": {
+      "x": 12,
+      "y": 11
+    },
+    "style": {
+      "alpha": {
+        "mode": "binary",
+        "threshold": 128
+      },
+      "color": {
+        "rule": "full",
+        "palette": []
+      },
+      "edges": "crisp"
+    },
+    "frames": [
+      1,
+      2
+    ],
+    "familyReason": "the fixture's 2-frame loop strip, in order",
+    "commonScale": 1,
+    "jitterPx": 0,
+    "jitterBoundPx": 1,
+    "importId": "2026-12-04T07-27-22-417Z-00faf3"
+  },
+  "requestIds": [],
+  "referenceHashes": [],
+  "bibleVersion": "none",
+  "license": "MIT",
+  "providerTerms": [],
+  "startedAt": "2026-12-04T07:27:22.436Z",
+  "finishedAt": "2026-12-04T07:27:22.436Z",
+  "costUsd": 0,
+  "calls": [],
+  "sheet": {
+    "path": ".assetgrove/sheets/puddle.png",
+    "sha256": "b8a46b584bb3794982ef67a8e44984f3d46b12f3ad216d84b185962abcfdb747",
+    "mediaType": "image/png",
+    "tool": "fixture-script"
+  },
+  "frames": [
+    {
+      "index": 0,
+      "frame": 1,
+      "cell": {
+        "row": 0,
+        "column": 0,
+        "box": {
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 20
+        }
+      },
+      "tool": "fixture-script",
+      "sheetSha256": "b8a46b584bb3794982ef67a8e44984f3d46b12f3ad216d84b185962abcfdb747",
+      "transforms": [
+        {
+          "op": "crop",
+          "box": {
+            "x": 1,
+            "y": 5,
+            "width": 31,
+            "height": 15
+          },
+          "cell": {
+            "x": 0,
+            "y": 0,
+            "width": 32,
+            "height": 20
+          }
+        },
+        {
+          "op": "strip-labels",
+          "removed": 0
+        },
+        {
+          "op": "matte",
+          "mode": "source-alpha",
+          "background": "#000000",
+          "band": 2
+        },
+        {
+          "op": "binarize",
+          "threshold": 128
+        },
+        {
+          "op": "scale",
+          "factor": 1,
+          "filter": "crisp"
+        },
+        {
+          "op": "place",
+          "offset": {
+            "x": -3,
+            "y": -3
+          },
+          "frame": {
+            "width": 24,
+            "height": 12
+          },
+          "anchor": {
+            "x": 12,
+            "y": 11
+          }
+        },
+        {
+          "op": "binarize",
+          "threshold": 128
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "frame": 2,
+      "cell": {
+        "row": 0,
+        "column": 1,
+        "box": {
+          "x": 32,
+          "y": 0,
+          "width": 32,
+          "height": 20
+        }
+      },
+      "tool": "fixture-script",
+      "sheetSha256": "b8a46b584bb3794982ef67a8e44984f3d46b12f3ad216d84b185962abcfdb747",
+      "transforms": [
+        {
+          "op": "crop",
+          "box": {
+            "x": 33,
+            "y": 5,
+            "width": 31,
+            "height": 15
+          },
+          "cell": {
+            "x": 32,
+            "y": 0,
+            "width": 32,
+            "height": 20
+          }
+        },
+        {
+          "op": "strip-labels",
+          "removed": 0
+        },
+        {
+          "op": "matte",
+          "mode": "source-alpha",
+          "background": "#000000",
+          "band": 2
+        },
+        {
+          "op": "binarize",
+          "threshold": 128
+        },
+        {
+          "op": "scale",
+          "factor": 1,
+          "filter": "crisp"
+        },
+        {
+          "op": "place",
+          "offset": {
+            "x": -3,
+            "y": -3
+          },
+          "frame": {
+            "width": 24,
+            "height": 12
+          },
+          "anchor": {
+            "x": 12,
+            "y": 11
+          }
+        },
+        {
+          "op": "binarize",
+          "threshold": 128
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "op": "slice",
+      "params": {
+        "grid": {
+          "columns": 2
+        },
+        "count": 2,
+        "components": false,
+        "tolerance": 40,
+        "labelFraction": 0.04,
+        "padding": 4
+      },
+      "engine": {
+        "name": "assetgrove-raster",
+        "version": "1.1.0"
+      },
+      "inputs": [
+        "37f909b595b6f121ff660351ff45c6b7d7d026abda72a6c02103285a3a89e6f6"
+      ],
+      "outputs": [
+        "baacfcf2291716f609ffe92752ec3c4ca6e3819f1ba3ed9b583b2ec222f1877a",
+        "29307da4bf7e3e21161c1046b095c7fc4ceabe13299070b7f5da72e008db5c6b"
+      ],
+      "report": {
+        "mode": "grid",
+        "grid": {
+          "columns": 2,
+          "rows": 1,
+          "cell": {
+            "width": 32,
+            "height": 20
+          },
+          "origin": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "background": "#000000",
+        "figures": 2
+      }
+    },
+    {
+      "op": "matte",
+      "params": {
+        "band": 2,
+        "tolerance": 24,
+        "maxHaloFraction": 0.005,
+        "sliceTolerance": 40
+      },
+      "engine": {
+        "name": "assetgrove-raster",
+        "version": "1.1.0"
+      },
+      "inputs": [
+        "baacfcf2291716f609ffe92752ec3c4ca6e3819f1ba3ed9b583b2ec222f1877a",
+        "29307da4bf7e3e21161c1046b095c7fc4ceabe13299070b7f5da72e008db5c6b"
+      ],
+      "outputs": [
+        "baacfcf2291716f609ffe92752ec3c4ca6e3819f1ba3ed9b583b2ec222f1877a",
+        "29307da4bf7e3e21161c1046b095c7fc4ceabe13299070b7f5da72e008db5c6b"
+      ],
+      "report": {
+        "perInput": [
+          {
+            "figure": {
+              "source": "slice",
+              "background": "#000000",
+              "sha256": "125f6f018ad7eb5f7e8a0304d1399da3e1c3418ebee63c602c2fe837ec1d9b39"
+            }
+          },
+          {
+            "figure": {
+              "source": "slice",
+              "background": "#000000",
+              "sha256": "125f6f018ad7eb5f7e8a0304d1399da3e1c3418ebee63c602c2fe837ec1d9b39"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "op": "embed-digital-source-type",
+      "params": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia"
+      },
+      "engine": {
+        "name": "assetgrove-xmp",
+        "version": "1"
+      },
+      "inputs": [
+        "baacfcf2291716f609ffe92752ec3c4ca6e3819f1ba3ed9b583b2ec222f1877a"
+      ],
+      "outputs": [
+        "baacfcf2291716f609ffe92752ec3c4ca6e3819f1ba3ed9b583b2ec222f1877a"
+      ]
+    },
+    {
+      "op": "embed-digital-source-type",
+      "params": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia"
+      },
+      "engine": {
+        "name": "assetgrove-xmp",
+        "version": "1"
+      },
+      "inputs": [
+        "29307da4bf7e3e21161c1046b095c7fc4ceabe13299070b7f5da72e008db5c6b"
+      ],
+      "outputs": [
+        "29307da4bf7e3e21161c1046b095c7fc4ceabe13299070b7f5da72e008db5c6b"
+      ]
+    },
+    {
+      "op": "embed-digital-source-type",
+      "params": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia"
+      },
+      "engine": {
+        "name": "assetgrove-xmp",
+        "version": "1"
+      },
+      "inputs": [
+        "afc2cdda598e5ec1e4f1f111f28022a1b096a070da83906151f37fa516153778"
+      ],
+      "outputs": [
+        "afc2cdda598e5ec1e4f1f111f28022a1b096a070da83906151f37fa516153778"
+      ]
+    },
+    {
+      "op": "register",
+      "params": {
+        "frame": {
+          "width": 24,
+          "height": 12
+        },
+        "anchor": {
+          "x": 12,
+          "y": 11
+        },
+        "pins": [
+          "footprint",
+          "footprint"
+        ],
+        "measureThreshold": 128,
+        "margin": 1,
+        "clamp": [
+          0.8,
+          1.25
+        ],
+        "scale": 1,
+        "filter": "crisp"
+      },
+      "engine": {
+        "name": "assetgrove-raster",
+        "version": "1.1.0"
+      },
+      "inputs": [
+        "baacfcf2291716f609ffe92752ec3c4ca6e3819f1ba3ed9b583b2ec222f1877a",
+        "29307da4bf7e3e21161c1046b095c7fc4ceabe13299070b7f5da72e008db5c6b"
+      ],
+      "outputs": [
+        "4934e1b581c00c9551f1ddc99ec204053be62c10abbd5680b17330137a948410",
+        "4d2a246df6343a8a2443e1b19fa857d5dff3d73e5f0608c4dbaea75e7b613957"
+      ],
+      "report": {
+        "scale": 1,
+        "jitterPx": 0
+      }
+    },
+    {
+      "op": "apply-style",
+      "params": {},
+      "engine": {
+        "name": "assetgrove-raster",
+        "version": "1.1.0"
+      },
+      "inputs": [
+        "4934e1b581c00c9551f1ddc99ec204053be62c10abbd5680b17330137a948410",
+        "4d2a246df6343a8a2443e1b19fa857d5dff3d73e5f0608c4dbaea75e7b613957"
+      ],
+      "outputs": [
+        "4934e1b581c00c9551f1ddc99ec204053be62c10abbd5680b17330137a948410",
+        "4d2a246df6343a8a2443e1b19fa857d5dff3d73e5f0608c4dbaea75e7b613957"
+      ]
+    },
+    {
+      "op": "join",
+      "params": {
+        "name": "loop"
+      },
+      "engine": {
+        "name": "assetgrove-raster",
+        "version": "1.1.0"
+      },
+      "inputs": [
+        "4934e1b581c00c9551f1ddc99ec204053be62c10abbd5680b17330137a948410",
+        "4d2a246df6343a8a2443e1b19fa857d5dff3d73e5f0608c4dbaea75e7b613957"
+      ],
+      "outputs": [
+        "ee400dd57aac0f080fca7d776acbb3664d6c9a8673e879c5950f6cd742f7fdd8"
+      ]
+    },
+    {
+      "op": "embed-digital-source-type",
+      "params": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia"
+      },
+      "engine": {
+        "name": "assetgrove-xmp",
+        "version": "1"
+      },
+      "inputs": [
+        "ee400dd57aac0f080fca7d776acbb3664d6c9a8673e879c5950f6cd742f7fdd8"
+      ],
+      "outputs": [
+        "ee400dd57aac0f080fca7d776acbb3664d6c9a8673e879c5950f6cd742f7fdd8"
+      ]
+    }
+  ],
+  "contentCredentials": {
+    "development": true,
+    "certificateSha256": "a74a6ab46bd96e630caeaf31bab90e9885c22186c4621f2e736cecc9ce61dd11",
+    "subject": "CN=Assetgrove development signer (not trusted)",
+    "issuer": "CN=Assetgrove development CA (not trusted)",
+    "serialNumber": "02",
+    "alg": "es256"
+  },
+  "binding": {
+    "mediaSha256": "4be4091023d15676fe2737885f271846bd8f4ea83a8bd1e15ada2f03605b0dbc",
+    "recordSha256": "c66947ef8f5beef1c539c89ede5f86909283ca11f4d2cb7bb473061382bd050a"
+  }
+}

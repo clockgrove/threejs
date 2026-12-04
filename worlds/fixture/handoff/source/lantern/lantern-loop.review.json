@@ -1,0 +1,12 @@
+{
+"@context": ["http://www.w3.org/ns/anno.jsonld",{"ag":"https://github.com/clockgrove/assetgrove/ns/review#"}],
+"id": "asset://fixture/lantern-loop/review",
+"type": "AnnotationCollection",
+"ag:format": "assetgrove-review/2",
+"ag:versions": [
+{"sha256":"ccab6e467c7931890bd06e676deaa135f49d7192a3db340d8f79e7bdb9952f58","at":"2026-12-04T07:27:21.159Z","candidate":"loop","confirmation":{"digest":"4acb711fb4bf309d6ada480333cb4271c34f536191d8dd50aca765422c3468d7","method":"terminal"},"contentSha256":"a9b75e23bd4c4c3acd86b26ff260da737695e664f087f1495e97623b3de7e135","provenanceSha256":"18f9931020bee25902a7e2fad63611cac87156b03ba8748e6281a2d4fbc63898","run":"2026-12-04T07-27-17-665Z-6c96d0"}
+],
+"first": { "type": "AnnotationPage", "items": [
+{"id":"#cb8497feb5bc50fe","ag:action":"pick","created":"2026-12-04T07:27:21.159Z","motivation":"moderating","target":{"ag:version":"ccab6e467c7931890bd06e676deaa135f49d7192a3db340d8f79e7bdb9952f58","source":"loop.png"},"type":"Annotation"}
+] }
+}

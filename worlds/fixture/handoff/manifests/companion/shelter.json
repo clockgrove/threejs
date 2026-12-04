@@ -1,0 +1,49 @@
+{
+  "assetManifestVersion": 3,
+  "assetId": "companion",
+  "animationFamily": "shelter",
+  "source": {
+    "kind": "authored",
+    "path": "worlds/fixture/handoff/source/companion/shelter.png",
+    "creator": "Clockgrove test fixture",
+    "tool": "flat rectangle fixture"
+  },
+  "license": "MIT",
+  "provenance": {
+    "prompt": "Synthetic geometric placeholder for platform tests; no world artwork.",
+    "references": []
+  },
+  "review": {
+    "status": "pending",
+    "reviewer": null,
+    "reviewedAt": null,
+    "notes": ""
+  },
+  "semantic": {
+    "role": "actor",
+    "entity": "fixture.companion",
+    "archetype": "fixture.resident-kind"
+  },
+  "frames": {
+    "count": 4,
+    "width": 32,
+    "height": 32,
+    "durationMs": 250
+  },
+  "anchor": {
+    "x": 16,
+    "y": 31
+  },
+  "footprint": {
+    "width": 650,
+    "depth": 380
+  },
+  "bounds": {
+    "x": 3,
+    "y": 14,
+    "width": 27,
+    "height": 18
+  },
+  "contentHash": "a2aae928ce56ab863a371c1fd8831e5787516cf5c99954aee0d151649bd80ba8",
+  "accessibilityLabel": "Companion sheltering"
+}

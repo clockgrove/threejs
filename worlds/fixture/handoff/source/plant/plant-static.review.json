@@ -1,0 +1,12 @@
+{
+"@context": ["http://www.w3.org/ns/anno.jsonld",{"ag":"https://github.com/clockgrove/assetgrove/ns/review#"}],
+"id": "asset://fixture/plant-static/review",
+"type": "AnnotationCollection",
+"ag:format": "assetgrove-review/2",
+"ag:versions": [
+{"sha256":"9cfe82fc80f6c811ec1a81e33b85c67c1c02506aa10d107886af19fb4a586e3f","at":"2026-12-04T07:28:41.424Z","candidate":"c1","confirmation":{"digest":"ee5dc48cc84bcb26066568e7635181cf4c07b2b6b17fe2a0328f98f2c3023ef0","method":"terminal"},"contentSha256":"c83c1fa9a258a9f22d4d206dc6e358b43b9c219cb095b0cb42860b6a365b0c1a","provenanceSha256":"ed6a7c530f0660ba00880101c5d7ae937feaee9b1f9fb4fdee97735e896d4852","run":"r-4a2463a7b0f85395"}
+],
+"first": { "type": "AnnotationPage", "items": [
+{"id":"#06fa76baf621683d","ag:action":"pick","created":"2026-12-04T07:28:41.424Z","motivation":"moderating","target":{"ag:version":"9cfe82fc80f6c811ec1a81e33b85c67c1c02506aa10d107886af19fb4a586e3f","source":"static.png"},"type":"Annotation"}
+] }
+}

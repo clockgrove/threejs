@@ -1,0 +1,49 @@
+{
+  "assetManifestVersion": 3,
+  "assetId": "den",
+  "animationFamily": "static",
+  "source": {
+    "kind": "authored",
+    "path": "worlds/fixture/handoff/source/den/static.png",
+    "creator": "Clockgrove test fixture",
+    "tool": "flat rectangle fixture"
+  },
+  "license": "MIT",
+  "provenance": {
+    "prompt": "Synthetic geometric placeholder for platform tests; no world artwork.",
+    "references": []
+  },
+  "review": {
+    "status": "pending",
+    "reviewer": null,
+    "reviewedAt": null,
+    "notes": ""
+  },
+  "semantic": {
+    "role": "object",
+    "entity": "fixture.den",
+    "archetype": "fixture.den-kind"
+  },
+  "frames": {
+    "count": 1,
+    "width": 64,
+    "height": 48,
+    "durationMs": 250
+  },
+  "anchor": {
+    "x": 32,
+    "y": 46
+  },
+  "footprint": {
+    "width": 3000,
+    "depth": 2200
+  },
+  "bounds": {
+    "x": 1,
+    "y": 9,
+    "width": 63,
+    "height": 39
+  },
+  "contentHash": "b0beb4503231dbb03e37ca391f2b618a3b1d0478f34cd2e305b50ec15ce48b33",
+  "accessibilityLabel": "The den"
+}

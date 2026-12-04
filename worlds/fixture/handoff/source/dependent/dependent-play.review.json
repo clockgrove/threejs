@@ -1,0 +1,12 @@
+{
+"@context": ["http://www.w3.org/ns/anno.jsonld",{"ag":"https://github.com/clockgrove/assetgrove/ns/review#"}],
+"id": "asset://fixture/dependent-play/review",
+"type": "AnnotationCollection",
+"ag:format": "assetgrove-review/2",
+"ag:versions": [
+{"sha256":"86ac6165c774976a62d8fd5a5851ec2284ded8311f9c749336a37fe36db701d2","at":"2026-12-04T07:26:40.523Z","candidate":"play","confirmation":{"digest":"1d747c2b2263654436d471b0f2fb5ea6e8e2867a5fade286db4adf7af0c79835","method":"terminal"},"contentSha256":"feef57b9dc8e652dd597a812180ba2ae94934697cfbf4ebc65bcca2d50dd43d2","provenanceSha256":"f302c7f8eff1fc3589da1fb9cdb7b237d1b3620aebb95825a4a3f75958c746bf","run":"2026-12-04T07-26-27-236Z-199de2"}
+],
+"first": { "type": "AnnotationPage", "items": [
+{"id":"#4060116f6b2eeaa7","ag:action":"pick","created":"2026-12-04T07:26:40.523Z","motivation":"moderating","target":{"ag:version":"86ac6165c774976a62d8fd5a5851ec2284ded8311f9c749336a37fe36db701d2","source":"play.png"},"type":"Annotation"}
+] }
+}

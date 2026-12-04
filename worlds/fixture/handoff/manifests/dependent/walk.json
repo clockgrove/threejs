@@ -1,0 +1,49 @@
+{
+  "assetManifestVersion": 3,
+  "assetId": "dependent",
+  "animationFamily": "walk",
+  "source": {
+    "kind": "authored",
+    "path": "worlds/fixture/handoff/source/dependent/walk.png",
+    "creator": "Clockgrove test fixture",
+    "tool": "flat rectangle fixture"
+  },
+  "license": "MIT",
+  "provenance": {
+    "prompt": "Synthetic geometric placeholder for platform tests; no world artwork.",
+    "references": []
+  },
+  "review": {
+    "status": "pending",
+    "reviewer": null,
+    "reviewedAt": null,
+    "notes": ""
+  },
+  "semantic": {
+    "role": "actor",
+    "entity": "fixture.dependent",
+    "archetype": "fixture.dependent-kind"
+  },
+  "frames": {
+    "count": 4,
+    "width": 32,
+    "height": 32,
+    "durationMs": 150
+  },
+  "anchor": {
+    "x": 16,
+    "y": 31
+  },
+  "footprint": {
+    "width": 400,
+    "depth": 250
+  },
+  "bounds": {
+    "x": 5,
+    "y": 17,
+    "width": 24,
+    "height": 15
+  },
+  "contentHash": "d055fba4ffa937dbadd2c5ac0d5de53319d02f43eb2acc8737963d849c3cb7d5",
+  "accessibilityLabel": "The kit walking"
+}

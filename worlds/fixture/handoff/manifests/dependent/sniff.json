@@ -1,0 +1,49 @@
+{
+  "assetManifestVersion": 3,
+  "assetId": "dependent",
+  "animationFamily": "sniff",
+  "source": {
+    "kind": "authored",
+    "path": "worlds/fixture/handoff/source/dependent/sniff.png",
+    "creator": "Clockgrove test fixture",
+    "tool": "flat rectangle fixture"
+  },
+  "license": "MIT",
+  "provenance": {
+    "prompt": "Synthetic geometric placeholder for platform tests; no world artwork.",
+    "references": []
+  },
+  "review": {
+    "status": "pending",
+    "reviewer": null,
+    "reviewedAt": null,
+    "notes": ""
+  },
+  "semantic": {
+    "role": "actor",
+    "entity": "fixture.dependent",
+    "archetype": "fixture.dependent-kind"
+  },
+  "frames": {
+    "count": 4,
+    "width": 32,
+    "height": 32,
+    "durationMs": 250
+  },
+  "anchor": {
+    "x": 16,
+    "y": 31
+  },
+  "footprint": {
+    "width": 400,
+    "depth": 250
+  },
+  "bounds": {
+    "x": 4,
+    "y": 18,
+    "width": 25,
+    "height": 14
+  },
+  "contentHash": "3de457576dd8c8b6b1080b241a39a9f4a8a536fc585769d3a9e06e605b6cc6aa",
+  "accessibilityLabel": "The kit sniffing"
+}

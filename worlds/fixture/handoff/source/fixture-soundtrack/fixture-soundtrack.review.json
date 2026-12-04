@@ -1,0 +1,12 @@
+{
+"@context": ["http://www.w3.org/ns/anno.jsonld",{"ag":"https://github.com/clockgrove/assetgrove/ns/review#"}],
+"id": "asset://fixture/fixture-soundtrack/review",
+"type": "AnnotationCollection",
+"ag:format": "assetgrove-review/2",
+"ag:versions": [
+{"sha256":"5855e752db5fb3597bb4fd72b7c5cc3a6dc28262434ace8de6f670b974aca2ae","at":"2026-12-04T07:28:43.802Z","candidate":"c1","confirmation":{"digest":"ee5dc48cc84bcb26066568e7635181cf4c07b2b6b17fe2a0328f98f2c3023ef0","method":"terminal"},"contentSha256":"54463b9d3a7a64523cfdb5f2e5a78aae9b22237902e8ca9c86f7ff101bf70343","provenanceSha256":"1d335c12ee4520c5982f87535b77c99fc676fa105ff44a144e0c2d08d2366d78","run":"r-6b832fc470a411e5"}
+],
+"first": { "type": "AnnotationPage", "items": [
+{"id":"#08b6fdb822851381","ag:action":"pick","created":"2026-12-04T07:28:43.802Z","motivation":"moderating","target":{"ag:version":"5855e752db5fb3597bb4fd72b7c5cc3a6dc28262434ace8de6f670b974aca2ae","source":"master.wav"},"type":"Annotation"}
+] }
+}

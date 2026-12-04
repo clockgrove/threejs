@@ -1,0 +1,150 @@
+{
+  "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+  "sourceDeclaration": {
+    "value": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia",
+    "declaredBy": "human:unknown"
+  },
+  "generator": "file",
+  "route": "source:file",
+  "models": [],
+  "prompt": "Taken from master.wav as recorded; no model call.",
+  "parameters": {
+    "recipe": [
+      "trim-silence",
+      "fade"
+    ],
+    "loudnessTarget": -23
+  },
+  "requestIds": [],
+  "referenceHashes": [],
+  "bibleVersion": "none",
+  "license": "MIT",
+  "providerTerms": [],
+  "startedAt": "2026-12-04T07:28:17.165Z",
+  "finishedAt": "2026-12-04T07:28:17.165Z",
+  "costUsd": 0,
+  "calls": [],
+  "sourceFile": {
+    "name": "master.wav",
+    "sha256": "d74fd27559dcd1bfaaef28f108e39a794a59906e67df3e206efc33eeed4ae4fd",
+    "mediaType": "audio/wav"
+  },
+  "steps": [
+    {
+      "op": "embed-digital-source-type",
+      "params": {
+        "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia"
+      },
+      "engine": {
+        "name": "assetgrove-xmp",
+        "version": "1"
+      },
+      "inputs": [],
+      "outputs": []
+    }
+  ],
+  "confirmation": {
+    "kind": "pick",
+    "digest": "ee5dc48cc84bcb26066568e7635181cf4c07b2b6b17fe2a0328f98f2c3023ef0",
+    "method": "terminal",
+    "at": "2026-12-04T07:28:27.956Z",
+    "forecastUsd": 0,
+    "capUsd": 0,
+    "inputs": {},
+    "choices": [
+      "c1",
+      "c1",
+      "c1",
+      "c1",
+      "c1",
+      "c1",
+      "c1",
+      "c1",
+      "c1",
+      "c1",
+      "c1",
+      "c1",
+      "c1"
+    ],
+    "toolMarkedRequiresUser": false,
+    "selfReported": true,
+    "choice": "c1"
+  },
+  "contentCredentials": {
+    "development": true,
+    "certificateSha256": "a74a6ab46bd96e630caeaf31bab90e9885c22186c4621f2e736cecc9ce61dd11",
+    "subject": "CN=Assetgrove development signer (not trusted)",
+    "issuer": "CN=Assetgrove development CA (not trusted)",
+    "serialNumber": "02",
+    "alg": "es256"
+  },
+  "renditions": [
+    {
+      "format": "opus",
+      "mediaType": "audio/ogg",
+      "codec": "opus",
+      "sampleRate": 48000,
+      "channels": 1,
+      "paddingStartFrames": 312,
+      "paddingEndFrames": 613,
+      "recipe": [
+        {
+          "op": "encode-opus",
+          "params": {
+            "bitrate": 96,
+            "complexity": 10,
+            "application": "audio"
+          }
+        }
+      ],
+      "encoder": {
+        "name": "@audio/encode-opus",
+        "version": "1.3.2",
+        "vendor": "audio-encode",
+        "license": "MIT AND BSD-3-Clause"
+      },
+      "path": "worlds/fixture/handoff/source/fixture-footstep-1/fixture-footstep-1.opus",
+      "sha256": "783065a86e9449ff31d8e9066d920aba10024ef113141b805b782b2d0e497264",
+      "masterSha256": "4eebf638aaa4ffed2e2b0591d59564a1578b876f144ca21c85a2c9c85aa3eac8",
+      "contentCredentials": "worlds/fixture/handoff/source/fixture-footstep-1/fixture-footstep-1.opus.c2pa"
+    },
+    {
+      "format": "aac",
+      "mediaType": "audio/mp4",
+      "codec": "aac",
+      "sampleRate": 48000,
+      "channels": 1,
+      "paddingStartFrames": 1024,
+      "paddingEndFrames": 157,
+      "recipe": [
+        {
+          "op": "encode-aac",
+          "params": {
+            "bitrate": 128,
+            "profile": "LC"
+          }
+        }
+      ],
+      "encoder": {
+        "name": "ffmpeg aac",
+        "version": "8.0.1-3ubuntu2",
+        "vendor": "FFmpeg",
+        "license": "GPL-2.0-or-later",
+        "sha256": "bdf6aabffdba7411edff8d36c389d695257fcdf823d196020176e117612862f6"
+      },
+      "tool": {
+        "kind": "tool",
+        "tool": "audio:ffmpeg",
+        "hash": "4963a5560df1cd704a2635868001f6c0906ee7fc57ad59bf452fb020479abb03",
+        "method": "terminal"
+      },
+      "path": "worlds/fixture/handoff/source/fixture-footstep-1/fixture-footstep-1.m4a",
+      "sha256": "20214ebbc3ce6dcfc74a8f02d5ecde7eb0ffaca822a6fe8b8417e7a73045f2d0",
+      "masterSha256": "4eebf638aaa4ffed2e2b0591d59564a1578b876f144ca21c85a2c9c85aa3eac8"
+    }
+  ],
+  "binding": {
+    "mediaSha256": "4eebf638aaa4ffed2e2b0591d59564a1578b876f144ca21c85a2c9c85aa3eac8",
+    "recordSha256": "1bf4f53dd495708ad5467ef13b72f76c32d55c9ac2728ee5538ce8a8fc7592f0"
+  }
+}
