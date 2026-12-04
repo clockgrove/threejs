@@ -135,15 +135,16 @@ it("shows queued research waiting for its tool, signed in with a token from the 
 
         const toWorld = sent.filter((request) => new URL(request.url()).origin === world.origin);
         expect(toWorld.length).toBeGreaterThan(0);
-        const bearers = [];
-        for (const request of sent) {
-          expect(request.url()).not.toContain(world.owner.credential);
-          const headers = await request.allHeaders();
-          expect(headers.cookie).toBeUndefined();
-          if (headers.authorization === `Bearer ${world.owner.credential}`)
-            bearers.push(new URL(request.url()).pathname);
-        }
-        expect(bearers).toContain("/v1/runtime/world-directory");
+        for (const request of sent) expect(request.url()).not.toContain(world.owner.credential);
+        expect(
+          toWorld
+            .filter(
+              (request) => request.headers().authorization === `Bearer ${world.owner.credential}`,
+            )
+            .map((request) => new URL(request.url()).pathname),
+        ).toContain("/v1/runtime/world-directory");
+        // No cookie was ever set, for the shell's origin or the world's, so none can be sent.
+        expect(await page.context().cookies([shell.url, world.origin])).toEqual([]);
       } finally {
         await browser?.close();
         await shell?.close();
