@@ -19,7 +19,7 @@ import { parseArgs } from "node:util";
 import { readCaptureApprovals } from "./capture-world-report.mjs";
 
 const usage =
-  "Usage: node scripts/capture-world.mjs --pack <pack-directory> --shell <shell-json> --assets <static-directory> --out <world-capture-directory> [--actor <object-id>] [--object <object-id>]";
+  "Usage: node scripts/capture-world.mjs --pack <pack-directory> --shell <shell-json> --assets <handoff-directory> --out <world-capture-directory> [--actor <object-id>] [--object <object-id>]";
 // Two existing 240 s backend bounds plus teardown.
 const RUN_DEADLINE_MS = 540_000;
 // The suite's own teardown margin: the local world's SIGTERM stop, which removes its database.

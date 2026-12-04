@@ -181,8 +181,8 @@ export async function runtimeRequest(world, route, body, credential) {
  * port the world names (`world.shellPort`), with the world's origin compiled in as the one
  * `sceneSocket` and `WorldClient` take. Nothing is proxied: the browser reaches the world directly,
  * which answers it because the world names the shell's origin. The shell, presentation and art come
- * from CLOCKGROVE_WORLD_SHELL, CLOCKGROVE_WORLD_PRESENTATION and CLOCKGROVE_WORLD_ASSETS as the
- * config reads them. Resolves with the listening server and its URL, the shell's origin.
+ * from CLOCKGROVE_WORLD_SHELL, CLOCKGROVE_WORLD_PRESENTATION and CLOCKGROVE_WORLD_ASSETS (an
+ * Assetgrove hand-off root) as the config reads them. Resolves with the listening server and its URL, the shell's origin.
  */
 export async function serveShell(world, { plugins = [] } = {}) {
   if (world.shellPort === undefined)
