@@ -24,7 +24,8 @@ const ACTOR = "fixture.keeper";
 // world's MCP lookup tool as a read, and the world holds its external effects, so the call stays
 // queued and the turn waits for it (`tool_waiting`). The owner signs in with the ready line's token,
 // sees the waiting turn in the keeper's conversation, and sees it again after a reload, which drops
-// the token kept in memory only, so the shell asks for it again.
+// the token kept in memory only, so the shell asks for it again; signing out, and the world refusing
+// the token, sign the owner out.
 it("shows queued research waiting for its tool, signed in with a token from the ready line", async () => {
   const exitCode = await withLocalWorld(
     { seed: "research", scenario: "research" },
@@ -72,6 +73,15 @@ it("shows queued research waiting for its tool, signed in with a token from the 
       try {
         browser = await chromium.launch({ headless: true, args: ARGS });
         const page = await browser.newPage();
+        await page.addInitScript(() => {
+          globalThis.WebSocket = class extends WebSocket {
+            constructor(...args) {
+              super(...args);
+              if (new URL(this.url).pathname === "/v1/projection")
+                globalThis.hallSceneSocket = this;
+            }
+          };
+        });
         // The shell is served from its own origin and reaches the world directly, with a token as a
         // bearer: no cookie, and no token in any URL.
         const sent = [];
@@ -109,6 +119,19 @@ it("shows queued research waiting for its tool, signed in with a token from the 
         await page.getByRole("button", { name: "Sign out", exact: true }).click();
         await tokenField.waitFor();
         expect(await page.getByRole("button", { name: ACTOR, exact: true }).count()).toBe(0);
+
+        // 4. The world refusing the token signs the player out too: here it refuses the connection
+        // ticket of the scene's next connection, which the SDK reports as authorization_lost, and
+        // the shell asks for a token again with no stale scene.
+        await openResearch();
+        await page.route("**/v1/connection-tickets", (route) =>
+          route.fulfill({ status: 403, json: { error: "authorization_refused" } }),
+        );
+        await page.evaluate(() => globalThis.hallSceneSocket.close());
+        await tokenField.waitFor();
+        expect(await page.getByRole("button", { name: ACTOR, exact: true }).count()).toBe(0);
+        expect(await page.getByRole("button", { name: "Sign out", exact: true }).count()).toBe(0);
+        await page.unroute("**/v1/connection-tickets");
 
         const toWorld = sent.filter((request) => new URL(request.url()).origin === world.origin);
         expect(toWorld.length).toBeGreaterThan(0);

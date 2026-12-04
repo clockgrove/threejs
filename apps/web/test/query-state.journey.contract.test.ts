@@ -12,6 +12,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, expect, it, vi } from "vitest";
 import { WorldClockHud } from "../src/hud.js";
+import { refusalText } from "../src/refusals.js";
 import type { SceneSession } from "../src/scene-api.js";
 import { sceneStatusText } from "../src/scene-projection.js";
 import { useSceneStateProjection, WORLD_STATUS_REFRESH_MS } from "../src/scene-queries.js";
@@ -415,4 +416,34 @@ it("signs the player out when the scene reports authorization_lost, keeping no s
   ]);
   // Nothing more is asked of the world without a new token.
   expect(fixture.sockets).toHaveLength(1);
+});
+
+it("words refusals from the SDK's result codes and shows the server's own codes as sent", async () => {
+  const fixture = await observing();
+  const { session, signIn } = fixture;
+  const actor = first.objectId;
+  // The game's provider gives no token: nothing is sent, and the SDK answers not_signed_in.
+  signIn.signOut();
+  const unsigned = await session.say(actor, "hello");
+  expect(unsigned).toEqual({ refused: "not_signed_in" });
+  signIn.enter("observer");
+  // No answer at all, then an answer that is not one: the SDK's other two codes.
+  vi.mocked(fetch).mockRejectedValueOnce(new TypeError("network down"));
+  const unanswered = await session.say(actor, "hello");
+  vi.mocked(fetch).mockResolvedValueOnce(new Response("not json", { status: 502 }));
+  const unreadable = await session.say(actor, "hello");
+  vi.mocked(fetch).mockResolvedValueOnce(
+    Response.json({ error: "world_mode_refused" }, { status: 409 }),
+  );
+  const server = await session.say(actor, "hello");
+  expect(
+    [unsigned, unanswered, unreadable, server].map((answer) =>
+      "refused" in answer ? refusalText(answer.refused) : "accepted",
+    ),
+  ).toEqual([
+    "sign in to do this",
+    "the world did not answer; try again",
+    "the world's answer could not be read",
+    "world_mode_refused",
+  ]);
 });
