@@ -490,13 +490,11 @@ export async function contentLoaders(
   };
 }
 
-/** The compressed formats a device samples that UASTC transcodes to with alpha, best first. */
-export type AtlasTextureFormat = "astc" | "bc7" | "etc2" | "bc3";
 type KTX2Loader = import("three/addons/loaders/KTX2Loader.js").KTX2Loader;
 
 /**
- * One KTX2 loader per renderer, shared by the platform's atlas pages and world content, so a world
- * with both loads the Basis transcoder and its workers once. The transcoder comes from this pinned
+ * One KTX2 loader per renderer, shared by every world content load on it, so the Basis transcoder
+ * and its workers load once. The transcoder comes from this pinned
  * Three installation as built assets of the app, fetched from the app's own origin when the first
  * KTX2 texture parses, never from a CDN. Each acquire returns its own release; the loader is
  * disposed when the last holder releases it.
@@ -557,32 +555,6 @@ async function acquireKtx2(
     release();
     throw error;
   }
-}
-
-/**
- * The shared KTX2 loader for the platform's own atlas pages, or undefined when the device samples
- * none of the formats UASTC transcodes to with alpha (the caller then loads PNG pages). Three's
- * KTX2Loader makes the per-device choice: ASTC 4×4, then BC7, then ETC2 RGBA8, then BC3.
- */
-export async function atlasTextureLoader(
-  renderer: THREE.WebGPURenderer,
-): Promise<{ ktx2: KTX2Loader; format: AtlasTextureFormat; release: () => void } | undefined> {
-  const { ktx2, release } = await acquireKtx2(renderer);
-  const config = ktx2.workerConfig;
-  const format: AtlasTextureFormat | undefined = config.astcSupported
-    ? "astc"
-    : config.bptcSupported
-      ? "bc7"
-      : config.etc2Supported
-        ? "etc2"
-        : config.dxtSupported
-          ? "bc3"
-          : undefined;
-  if (!format) {
-    release();
-    return undefined;
-  }
-  return { ktx2, format, release };
 }
 
 /** #266: at most 64 contact shapes, bounded like light descriptors; a footprint side is at most 1 km. */

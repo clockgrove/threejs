@@ -1,4 +1,5 @@
-import type { LookedScene, SceneSoundCue } from "./scene-look.js";
+import { type AudioManifest, decodeAudioManifest } from "@clockgrove/asset-formats";
+import type { LookedScene, SceneSoundCue, WorldPresentation } from "./scene-look.js";
 
 /** What the audio reads of a looked scene: its cues, its time and where its entities stand. */
 export type AudibleScene = Pick<LookedScene, "audio" | "simulationTime" | "frames" | "entities">;
@@ -24,17 +25,16 @@ export interface AudioAsset {
   readonly channels: number;
   readonly durationS: number;
   readonly loop?: { readonly startFrame: number; readonly endFrame: number };
-  readonly variantSet?: string;
   readonly renditions: readonly AudioRendition[];
 }
-/** The reviewed `audio.json`, reduced to what playback reads. */
+/** The world's sounds from its hand-off manifests, reduced to what playback reads. */
 export interface AudioIndex {
   readonly tiers: Record<AudioTier, { readonly voices: number; readonly decodedBytes: number }>;
   readonly assets: Readonly<Record<string, AudioAsset>>;
   readonly variantSets: Readonly<Record<string, readonly string[]>>;
   /**
-   * Each asset's highest declared priority across the index's `presentations`: an event's
-   * priority for its clip or variant-set members, +Infinity for a soundtrack. Orders decoding.
+   * Each asset's highest declared priority across the world's presentations: an event's priority
+   * for its clip or variant-set members, +Infinity for a soundtrack. Orders decoding.
    */
   readonly priorities: Readonly<Record<string, number>>;
 }
@@ -47,120 +47,99 @@ export interface FiredSound {
   readonly priority: number;
 }
 
-const TIERS: readonly AudioTier[] = ["low", "medium", "high"];
+/** Each live tier's voice count and decoded-memory budget in bytes. */
+const AUDIO_TIERS: AudioIndex["tiers"] = {
+  low: { voices: 4, decodedBytes: 4_194_304 },
+  medium: { voices: 8, decodedBytes: 8_388_608 },
+  high: { voices: 16, decodedBytes: 16_777_216 },
+};
+const MEDIA_TYPES: Readonly<Record<AudioManifest["renditions"][number]["format"], string>> = {
+  opus: OPUS,
+  aac: AAC,
+};
 
-function obj(value: unknown, path: string): Record<string, unknown> {
-  if (typeof value !== "object" || value === null || Array.isArray(value))
-    throw new Error(`audio index: ${path} must be an object`);
-  return value as Record<string, unknown>;
-}
-function num(value: unknown, path: string, min = 0): number {
-  if (typeof value !== "number" || !Number.isFinite(value) || value < min)
-    throw new Error(`audio index: ${path} must be a number >= ${min}`);
-  return value;
-}
-function str(value: unknown, path: string): string {
-  if (typeof value !== "string" || value === "")
-    throw new Error(`audio index: ${path} must be a non-empty string`);
-  return value;
+/**
+ * Where the hand-off root serves a rendition: `source/<assetId>/<file>`. A manifest's path is
+ * relative to the Assetgrove target, so it must end in that; undefined for any other path.
+ */
+function servedPath(assetId: string, path: string): string | undefined {
+  const served = `source/${assetId}/${path.slice(path.lastIndexOf("/") + 1)}`;
+  return path === served || path.endsWith(`/${served}`) ? served : undefined;
 }
 
-/** Decodes the parsed `audio.json`; throws on a malformed index. */
-export function decodeAudioIndex(value: unknown): AudioIndex {
-  const root = obj(value, "index");
-  if (root.version !== 1) throw new Error("audio index: unsupported version");
-  const tierValues = obj(root.tiers, "tiers");
-  const tiers = {} as Record<AudioTier, { voices: number; decodedBytes: number }>;
-  for (const tier of TIERS) {
-    const t = obj(tierValues[tier], `tiers.${tier}`);
-    tiers[tier] = {
-      voices: num(t.voices, `tiers.${tier}.voices`, 1),
-      decodedBytes: num(t.decodedBytes, `tiers.${tier}.decodedBytes`),
-    };
-  }
-  const assets: Record<string, AudioAsset> = {};
-  for (const [id, raw] of Object.entries(obj(root.assets, "assets"))) {
-    const a = obj(raw, `assets.${id}`);
-    const sampleRate = num(a.sampleRate, `assets.${id}.sampleRate`, 1);
-    let loop: AudioAsset["loop"];
-    if (a.loop !== undefined) {
-      const l = obj(a.loop, `assets.${id}.loop`);
-      const startFrame = num(l.startFrame, `assets.${id}.loop.startFrame`);
-      const endFrame = num(l.endFrame, `assets.${id}.loop.endFrame`);
-      if (endFrame <= startFrame) throw new Error(`audio index: assets.${id}.loop is empty`);
-      loop = { startFrame, endFrame };
-    }
-    if (!Array.isArray(a.renditions)) throw new Error(`audio index: assets.${id}.renditions`);
-    const renditions = a.renditions.map((r, i): AudioRendition => {
-      const p = `assets.${id}.renditions[${i}]`;
-      const v = obj(r, p);
-      return {
-        path: str(v.path, `${p}.path`),
-        mediaType: str(v.mediaType, `${p}.mediaType`),
-        sha256: str(v.sha256, `${p}.sha256`),
-        sampleRate: num(v.sampleRate, `${p}.sampleRate`, 1),
-        channels: num(v.channels, `${p}.channels`, 1),
-        paddingStartFrames: num(v.paddingStartFrames, `${p}.paddingStartFrames`),
-      };
-    });
-    assets[id] = {
-      sampleRate,
-      channels: num(a.channels, `assets.${id}.channels`, 1),
-      durationS: num(a.durationS, `assets.${id}.durationS`),
-      ...(loop ? { loop } : {}),
-      ...(a.variantSet === undefined
-        ? {}
-        : { variantSet: str(a.variantSet, `assets.${id}.variantSet`) }),
-      renditions,
-    };
-  }
-  const variantSets: Record<string, string[]> = {};
-  for (const [subject, raw] of Object.entries(obj(root.variantSets, "variantSets"))) {
-    if (!Array.isArray(raw) || raw.length === 0)
-      throw new Error(`audio index: variantSets.${subject} must be a non-empty list`);
-    variantSets[subject] = raw.map((m, i) => {
-      const id = str(m, `variantSets.${subject}[${i}]`);
-      if (!(id in assets))
-        throw new Error(`audio index: variantSets.${subject} names unknown ${id}`);
-      return id;
+function audioAsset(manifest: AudioManifest): AudioAsset {
+  const renditions: AudioRendition[] = [];
+  for (const r of manifest.renditions) {
+    const path = servedPath(manifest.assetId, r.path);
+    if (path === undefined) continue;
+    renditions.push({
+      path,
+      mediaType: MEDIA_TYPES[r.format],
+      sha256: r.sha256,
+      sampleRate: r.sampleRate,
+      channels: r.channels,
+      paddingStartFrames: r.paddingStartFrames,
     });
   }
-  const priorities: Record<string, number> = {};
-  const raise = (id: string, priority: number) => {
-    if (id in assets) priorities[id] = Math.max(priorities[id] ?? -Infinity, priority);
+  return {
+    sampleRate: manifest.sampleRate,
+    channels: manifest.channels,
+    durationS: manifest.durationS,
+    ...(manifest.loop
+      ? { loop: { startFrame: manifest.loop.startFrame, endFrame: manifest.loop.endFrame } }
+      : {}),
+    renditions,
   };
-  const presentations = root.presentations ?? [];
-  if (!Array.isArray(presentations)) throw new Error("audio index: presentations must be a list");
-  presentations.forEach((raw, i) => {
-    const p = obj(raw, `presentations[${i}]`);
-    if (p.soundtrack !== undefined)
-      raise(
-        str(obj(p.soundtrack, `presentations[${i}].soundtrack`).assetId, "soundtrack"),
-        Infinity,
-      );
-    const events = p.events ?? [];
-    if (!Array.isArray(events)) throw new Error(`audio index: presentations[${i}].events`);
-    events.forEach((rawEvent, j) => {
-      const path = `presentations[${i}].events[${j}]`;
-      const e = obj(rawEvent, path);
-      const priority = num(e.priority, `${path}.priority`, -Infinity);
-      if (e.assetId !== undefined) raise(str(e.assetId, `${path}.assetId`), priority);
-      if (e.variantSet !== undefined)
-        for (const id of variantSets[str(e.variantSet, `${path}.variantSet`)] ?? [])
-          raise(id, priority);
-    });
-  });
-  return { tiers, assets, variantSets, priorities };
 }
 
-/** Fetches `/audio.json`; undefined (no audio) when it is missing, not OK, or not an audio index. */
+/**
+ * The world's audio: every sound its presentations name (soundtracks, event clips, variant-set
+ * members), each read from its hand-off manifest at `/manifests/<assetId>/audio.json`. Undefined
+ * (no audio) when the presentations name no sound or any manifest is missing or malformed.
+ */
 export async function loadAudioIndex(
+  presentations: readonly Pick<WorldPresentation, "presentation">[],
   fetcher: typeof fetch = fetch,
 ): Promise<AudioIndex | undefined> {
+  const audios = presentations.flatMap(({ presentation }) =>
+    presentation.audio ? [presentation.audio] : [],
+  );
+  const variantSets: Record<string, readonly string[]> = {};
+  const priorities: Record<string, number> = {};
+  const raise = (id: string, priority: number) => {
+    priorities[id] = Math.max(priorities[id] ?? -Infinity, priority);
+  };
+  const ids = new Set<string>();
+  for (const audio of audios) {
+    for (const [subject, members] of Object.entries(audio.variantSets ?? {})) {
+      variantSets[subject] = members;
+      for (const id of members) ids.add(id);
+    }
+    if (audio.soundtrack) {
+      ids.add(audio.soundtrack.assetId);
+      raise(audio.soundtrack.assetId, Infinity);
+    }
+    for (const event of audio.events) {
+      if (event.assetId !== undefined) {
+        ids.add(event.assetId);
+        raise(event.assetId, event.priority);
+      }
+      for (const id of audio.variantSets?.[event.variantSet ?? ""] ?? []) raise(id, event.priority);
+    }
+  }
+  if (ids.size === 0) return undefined;
   try {
-    const response = await fetcher("/audio.json");
-    if (!response.ok) return undefined;
-    return decodeAudioIndex(await response.json());
+    const manifests = await Promise.all(
+      [...ids].map(async (id) => {
+        const response = await fetcher(`/manifests/${id}/audio.json`);
+        if (!response.ok) throw new Error(`audio: no manifest for ${id}`);
+        const manifest = decodeAudioManifest(await response.json(), `manifests/${id}/audio.json`);
+        if (manifest.assetId !== id) throw new Error(`audio: manifest for ${id} names another`);
+        return manifest;
+      }),
+    );
+    const assets = Object.fromEntries(manifests.map((m) => [m.assetId, audioAsset(m)]));
+    return { tiers: AUDIO_TIERS, assets, variantSets, priorities };
   } catch {
     return undefined;
   }

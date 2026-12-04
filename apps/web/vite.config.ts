@@ -1,7 +1,7 @@
-import { readFileSync, statSync } from "node:fs";
-import { resolve } from "node:path";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { defineConfig, runnerImport } from "vite";
+import { defineConfig, type Plugin, runnerImport } from "vite";
 import { neutralShell, readWorldShell } from "./src/shell-input.js";
 
 // The composition root supplies a world-owned file; the platform never imports a world.
@@ -10,7 +10,7 @@ const shell = process.env.CLOCKGROVE_WORLD_SHELL
   : neutralShell;
 // The world's presentation records, from which the client derives effects, lighting and materials;
 // unset, this repository's records for the pinned engine's fixture world, as the assets below
-// default to this repository's reviewed art for that world. The engine's feed names no assets.
+// default to this repository's hand-off for that world. The engine's feed names no assets.
 const { presentationVersion, presentations } = JSON.parse(
   readFileSync(
     process.env.CLOCKGROVE_WORLD_PRESENTATION ??
@@ -27,13 +27,65 @@ const { module: look } = await runnerImport<typeof import("./src/scene-look.js")
   { configFile: false, root: fileURLToPath(new URL(".", import.meta.url)) },
 );
 look.decodeWorldPresentations(presentation);
+// The root of the world's Assetgrove hand-off; unset, this repository's fixture world's.
 const assets = process.env.CLOCKGROVE_WORLD_ASSETS;
-const publicDir =
+const handoff =
   assets === undefined
-    ? fileURLToPath(new URL("../../worlds/fixture/assets/reviewed", import.meta.url))
+    ? fileURLToPath(new URL("../../worlds/fixture/handoff", import.meta.url))
     : resolve(assets);
-if (assets !== undefined && (!assets.trim() || !statSync(publicDir).isDirectory()))
+if (assets !== undefined && (!assets.trim() || !statSync(handoff).isDirectory()))
   throw new Error(`CLOCKGROVE_WORLD_ASSETS must name a directory: ${assets}`);
+
+// The hand-off files the client fetches, at their paths relative to the hand-off root: the atlas
+// index and PNG pages, the manifests and the audio renditions. Sources, masters, KTX2 pages, credits
+// and provenance stay out of the app.
+const SERVED = [
+  /^atlas\/(?:[^/]+\/)*[^/]+\.(?:json|png)$/u,
+  /^manifests\/(?:[^/]+\/)*[^/]+\.json$/u,
+  /^source\/(?:[^/]+\/)*[^/]+\.(?:opus|m4a)$/u,
+];
+const served = (path: string): boolean =>
+  !path.split("/").some((segment) => segment === "" || segment === "." || segment === "..") &&
+  SERVED.some((pattern) => pattern.test(path));
+const CONTENT_TYPES: Readonly<Record<string, string>> = {
+  json: "application/json",
+  png: "image/png",
+  opus: "audio/ogg",
+  m4a: "audio/mp4",
+};
+function handoffAssets(): Plugin {
+  return {
+    name: "world-handoff",
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const path = decodeURIComponent(
+          new URL(request.url ?? "/", "http://handoff").pathname,
+        ).slice(1);
+        if (!served(path)) return next();
+        let bytes: Buffer;
+        try {
+          bytes = readFileSync(join(handoff, path));
+        } catch {
+          return next();
+        }
+        response.setHeader("Content-Type", CONTENT_TYPES[path.split(".").at(-1) ?? ""] ?? "");
+        response.setHeader("Cache-Control", "no-cache");
+        response.end(bytes);
+      });
+    },
+    generateBundle() {
+      for (const entry of readdirSync(handoff, { recursive: true, withFileTypes: true })) {
+        if (!entry.isFile()) continue;
+        const fileName = join(entry.parentPath, entry.name)
+          .slice(handoff.length + 1)
+          .split(sep)
+          .join("/");
+        if (served(fileName))
+          this.emitFile({ type: "asset", fileName, source: readFileSync(join(handoff, fileName)) });
+      }
+    },
+  };
+}
 
 // A running world's origin (the `origin` of the engine's local world ready line), which the shell
 // reaches directly from its own origin: no proxy stands in front of the world, so the world must
@@ -51,8 +103,9 @@ export default defineConfig({
     __WORLD_PRESENTATION__: JSON.stringify(presentation),
     ...(world === undefined ? {} : { __WORLD_ORIGIN__: JSON.stringify(world) }),
   },
-  publicDir,
+  publicDir: false,
   plugins: [
+    handoffAssets(),
     {
       name: "explicit-content-decoders",
       enforce: "pre",
