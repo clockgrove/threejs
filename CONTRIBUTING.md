@@ -39,7 +39,7 @@ To move the local world's engine:
 
 The fixture world's art is an [Assetgrove](https://github.com/clockgrove/assetgrove) hand-off in `worlds/fixture/handoff`, and the client reads nothing else: `atlas/sprites.json` and its pages, `manifests/<assetId>/`, and the audio renditions under `source/<assetId>/`. Its binaries are Git LFS, so run `git lfs pull` after cloning.
 
-New or changed art comes in only through `assetgrove` (`npx @clockgrove/assetgrove@0.3.5 <command>`, profile `.assetgrove/profile.json`): stage, pick and approve it there, and commit the hand-off it writes. Never edit the hand-off by hand. CI's fast tier checks out LFS and runs `npx @clockgrove/assetgrove@0.3.5 atlas check --target . --profile .assetgrove/profile.json` and `npx @clockgrove/assetgrove@0.3.5 library check`.
+New or changed art comes in only through `assetgrove` (`npx @clockgrove/assetgrove@0.3.6 <command>`, profile `.assetgrove/profile.json`): stage, pick and approve it there, and commit the hand-off it writes. Never edit the hand-off by hand. CI's fast tier checks out LFS and runs `npx @clockgrove/assetgrove@0.3.6 atlas check --target . --profile .assetgrove/profile.json` and `npx @clockgrove/assetgrove@0.3.6 library check`.
 
 ## Security
 

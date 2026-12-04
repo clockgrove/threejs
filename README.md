@@ -68,7 +68,7 @@ CI=true pnpm test:browser   # browser journeys in headless Chromium, against a l
 
 Pull requests run `pnpm check` and `pnpm test`. The browser journeys run nightly, and on any pull request labelled `browser`. The client builds against the published `@clockgrove/client` version in `package.json`; its local world runs the engine commit named in [`CLOCKGROVE_COMMIT`](CLOCKGROVE_COMMIT), which only `pnpm dev:world`, `pnpm test:browser` and `pnpm capture:world` need fetched. [CONTRIBUTING.md](CONTRIBUTING.md) says how to move either.
 
-The fixture world's art comes in only through [`assetgrove`](https://www.npmjs.com/package/@clockgrove/assetgrove) (`@clockgrove/assetgrove` 0.3.5, profile [`.assetgrove/profile.json`](.assetgrove/profile.json)), whose hand-off lands in [`worlds/fixture/handoff`](worlds/fixture/handoff), its binaries in Git LFS. Pull requests also run its `atlas check` and `library check` on it. [AGENTS.md](AGENTS.md) has the rules for human and agent contributors alike.
+The fixture world's art comes in only through [`assetgrove`](https://www.npmjs.com/package/@clockgrove/assetgrove) (`@clockgrove/assetgrove` 0.3.6, profile [`.assetgrove/profile.json`](.assetgrove/profile.json)), whose hand-off lands in [`worlds/fixture/handoff`](worlds/fixture/handoff), its binaries in Git LFS. Pull requests also run its `atlas check` and `library check` on it. [AGENTS.md](AGENTS.md) has the rules for human and agent contributors alike.
 
 ## Help, security and licence
 
