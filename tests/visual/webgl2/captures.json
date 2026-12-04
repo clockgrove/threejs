@@ -21,8 +21,8 @@
         "height": 864
       },
       "file": "daylight-dry@1536x864.png",
-      "sha256": "sha256:4dcf4e5c2e6cdcce4bed493b4624797f98c07975dfdab1504e145f11a5d1afb4",
-      "bytes": 126934,
+      "sha256": "sha256:ecd79a2f63e657149b24dbc7d63fc8a9dfe9d803dccc57be94a2b0929bd9b411",
+      "bytes": 93336,
       "announced": "Observation: ready. Observing revision 25. Canonical time 8683200000. Rain intensity 0. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8500, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -32,8 +32,8 @@
         "height": 720
       },
       "file": "daylight-dry@1280x720.png",
-      "sha256": "sha256:68db64cff45666211acaa74894cb1f19c2b4a450ccf471f0ec611abeca6a1d3a",
-      "bytes": 93721,
+      "sha256": "sha256:15e9a47c22a3024679822254b344dd147d070ac76900e9f9995bad19490b5dcb",
+      "bytes": 78658,
       "announced": "Observation: ready. Observing revision 25. Canonical time 8683200000. Rain intensity 0. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8500, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -43,8 +43,8 @@
         "height": 844
       },
       "file": "daylight-dry@390x844.png",
-      "sha256": "sha256:e6b5e9a7a41bd93c66ba0edc52d3af1d0d65987a114907c8a3baef3f1a04b1c7",
-      "bytes": 50016,
+      "sha256": "sha256:8b782fa35293d5459fed6bbdbedb039b880a7c67aabf5e8a2076e31b538965ca",
+      "bytes": 37507,
       "announced": "Observation: ready. Observing revision 25. Canonical time 8683200000. Rain intensity 0. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8500, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -54,8 +54,8 @@
         "height": 864
       },
       "file": "dusk-rain-low@1536x864.png",
-      "sha256": "sha256:6a17ffad116dc6301e672b4ebb0c327ed316d350b865572838a8400f7e6b5bf3",
-      "bytes": 133964,
+      "sha256": "sha256:131876019c90265cb1ba71689db69a164b286e8928b6ce4da2b1e3efd266cfc8",
+      "bytes": 96153,
       "announced": "Observation: ready. Observing revision 51. Canonical time 8703900000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -65,8 +65,8 @@
         "height": 720
       },
       "file": "dusk-rain-low@1280x720.png",
-      "sha256": "sha256:56b99ebb39c6ad57648d6a6182f01a7c8b155671fb1b53afbf81ab739f64255e",
-      "bytes": 97089,
+      "sha256": "sha256:3bf96ad63c667818465700b4e2f97368f5ca702f5f7d796afb8d61c89fb9163a",
+      "bytes": 82543,
       "announced": "Observation: ready. Observing revision 51. Canonical time 8703900000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -76,8 +76,8 @@
         "height": 844
       },
       "file": "dusk-rain-low@390x844.png",
-      "sha256": "sha256:457881571f60a72cbaa6194d0863fe200de4d93fb5c12afc75480cc5d5af0b0a",
-      "bytes": 34889,
+      "sha256": "sha256:af3d43d8af226dc7a7430f652a639cf2bbd375acd235c1c9e5b674dc35656eb7",
+      "bytes": 26594,
       "announced": "Observation: ready. Observing revision 51. Canonical time 8703900000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -87,8 +87,8 @@
         "height": 864
       },
       "file": "dusk-rain-medium@1536x864.png",
-      "sha256": "sha256:6e006dc5afd9f9a5465d24f92924fe76a46d1f376edcad2bfe265c92060d6735",
-      "bytes": 92691,
+      "sha256": "sha256:b276f436296bd456f25aeab25e0263999dca882616ee0d3e3e8b4a4151689e5d",
+      "bytes": 94025,
       "announced": "Observation: ready. Observing revision 51. Canonical time 8703900000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -98,8 +98,8 @@
         "height": 720
       },
       "file": "dusk-rain-medium@1280x720.png",
-      "sha256": "sha256:e8216b01ef84b792cdce34079801574651df5a7be29c3a31443f89adf2ab146f",
-      "bytes": 80699,
+      "sha256": "sha256:031d16568d2e919253bacea1eec33f8a7bc88ce4b52b1287718862346f564b27",
+      "bytes": 81707,
       "announced": "Observation: ready. Observing revision 51. Canonical time 8703900000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -109,8 +109,8 @@
         "height": 844
       },
       "file": "dusk-rain-medium@390x844.png",
-      "sha256": "sha256:c362deddd71ee73ce920433ab51f51ac668fc8cc2b9440be33bb62e6fcd3c508",
-      "bytes": 34165,
+      "sha256": "sha256:f786a164061fe457157ceded01271eebdaf55056d41cb73f373a370ee878aa37",
+      "bytes": 26446,
       "announced": "Observation: ready. Observing revision 51. Canonical time 8703900000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -120,8 +120,8 @@
         "height": 864
       },
       "file": "dusk-rain-high@1536x864.png",
-      "sha256": "sha256:c0725eccbd632b06395b3e679da68ad6e67fbf14abd85dcb76f296fac09eecc7",
-      "bytes": 95919,
+      "sha256": "sha256:32f1d6f8cad94ddce7d9a6d4849fc92f8277bbc4324244f6f0099ae427497903",
+      "bytes": 95878,
       "announced": "Observation: ready. Observing revision 51. Canonical time 8703900000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -131,8 +131,8 @@
         "height": 720
       },
       "file": "dusk-rain-high@1280x720.png",
-      "sha256": "sha256:5c50f5f0a87749b361050dd0a031aefb8161d38b151dd674b72341181dbc62ff",
-      "bytes": 83100,
+      "sha256": "sha256:3eda418a08875018afe7d6cacd407d2e10df88020e28ba634d8b0f1f241d0707",
+      "bytes": 83488,
       "announced": "Observation: ready. Observing revision 51. Canonical time 8703900000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -142,8 +142,8 @@
         "height": 844
       },
       "file": "dusk-rain-high@390x844.png",
-      "sha256": "sha256:ceeb48dcbe3e4b4c3c70ae878922b776cc1b1482c58ed158f192a4063c5a9fc1",
-      "bytes": 35205,
+      "sha256": "sha256:a8d225cd99367fc6733435e584f2e1c349309b4b84ed4773b0a76be26f08b6c6",
+      "bytes": 27517,
       "announced": "Observation: ready. Observing revision 51. Canonical time 8703900000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -153,8 +153,8 @@
         "height": 864
       },
       "file": "dusk-rain@1536x864.png",
-      "sha256": "sha256:768c8a03b732fdc01947a02b9eaa4fac28d4144c6a5ec17cb4fb978a99d03770",
-      "bytes": 98372,
+      "sha256": "sha256:54e149447b5751a0c6259011cb66841832f0afdc3c2f6bf93065e07315dd633d",
+      "bytes": 96021,
       "announced": "Observation: ready. Observing revision 62. Canonical time 8708400000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -164,8 +164,8 @@
         "height": 720
       },
       "file": "dusk-rain@1280x720.png",
-      "sha256": "sha256:b9f298d23936eb15e9cc0b02dc8b53ae600c9bf65e597633134f669a470b321e",
-      "bytes": 87747,
+      "sha256": "sha256:d989b7c2dff65736108dce02377ea8ba6ed64bf084269b78a11fac83446b88e1",
+      "bytes": 85762,
       "announced": "Observation: ready. Observing revision 62. Canonical time 8708400000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -175,8 +175,8 @@
         "height": 844
       },
       "file": "dusk-rain@390x844.png",
-      "sha256": "sha256:d60dbeba60355af0b90391867b84abfe8272da4c996093136e4e4cafe7a50621",
-      "bytes": 51612,
+      "sha256": "sha256:96c10c1335cc51b21d4f85562a6f8fe9a9d3d993a5c5b3837c3211d825fb4ef7",
+      "bytes": 41062,
       "announced": "Observation: ready. Observing revision 62. Canonical time 8708400000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -186,8 +186,8 @@
         "height": 864
       },
       "file": "night-rain-low@1536x864.png",
-      "sha256": "sha256:cf148c93a8c920f86ee645e6e790f7b4a17b238f17dd64fd885050ac35c2237c",
-      "bytes": 127100,
+      "sha256": "sha256:afe3c3cd2c9e334215d7d935387e63eeb751bf7940edfd5419ae977f29d3e052",
+      "bytes": 95437,
       "announced": "Observation: ready. Observing revision 73. Canonical time 8719200000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -197,8 +197,8 @@
         "height": 720
       },
       "file": "night-rain-low@1280x720.png",
-      "sha256": "sha256:a76825fcf94bf3bedcdb27d3a162000c656df8eb3f065c96ce66c03fa5320dd4",
-      "bytes": 93659,
+      "sha256": "sha256:23489cbd47ee2eee560d4cc0d68aeb06556a86866c8de6f63db8521a06b633ea",
+      "bytes": 83050,
       "announced": "Observation: ready. Observing revision 73. Canonical time 8719200000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -208,8 +208,8 @@
         "height": 844
       },
       "file": "night-rain-low@390x844.png",
-      "sha256": "sha256:61a5246a1de9efd0b837c3bce8177665b6a334234c0e4ec3225a8e63f437c451",
-      "bytes": 33586,
+      "sha256": "sha256:cd45597ceed630e9a1323def45fc7e48f30512029ba7d82ea052dcc1d00c9a9e",
+      "bytes": 27068,
       "announced": "Observation: ready. Observing revision 73. Canonical time 8719200000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -219,8 +219,8 @@
         "height": 864
       },
       "file": "night-rain-medium@1536x864.png",
-      "sha256": "sha256:70af859a2c319342343f138cb09fa3092235978950905427c80f89169ae19274",
-      "bytes": 93701,
+      "sha256": "sha256:1a6cc7234c9e68e8218f4cd662f96afc1ee586664d6aa3bc2f592ea814d34cec",
+      "bytes": 95523,
       "announced": "Observation: ready. Observing revision 73. Canonical time 8719200000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -230,8 +230,8 @@
         "height": 720
       },
       "file": "night-rain-medium@1280x720.png",
-      "sha256": "sha256:94d48507c3ce84a2f56bd9b6c85549596dbd548c813c96585954d4423b023bd2",
-      "bytes": 80308,
+      "sha256": "sha256:f217bffc51df572e7cfee9accf3663541875e0cf26e44d13754fa77c139e9d17",
+      "bytes": 83633,
       "announced": "Observation: ready. Observing revision 73. Canonical time 8719200000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -241,8 +241,8 @@
         "height": 844
       },
       "file": "night-rain-medium@390x844.png",
-      "sha256": "sha256:fa878f83d00d3740522c25cfae249bd29e74f796c2495776cd591202c7f1348c",
-      "bytes": 33974,
+      "sha256": "sha256:ddf55f7548fa3a3f0013c5884aa57e49028eedbc63d7e27017e4018ea5b67469",
+      "bytes": 27384,
       "announced": "Observation: ready. Observing revision 73. Canonical time 8719200000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -252,8 +252,8 @@
         "height": 864
       },
       "file": "night-rain-high@1536x864.png",
-      "sha256": "sha256:2b255489fbb0bbb4191224ce3a167b1c91b89b9ac29e46dbe091e2d26b937da9",
-      "bytes": 96550,
+      "sha256": "sha256:b618d186a9d2cf5d7b10ed362f5fe98773432b046e59a2bee13177c27c139387",
+      "bytes": 97175,
       "announced": "Observation: ready. Observing revision 73. Canonical time 8719200000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -263,8 +263,8 @@
         "height": 720
       },
       "file": "night-rain-high@1280x720.png",
-      "sha256": "sha256:6c0c94ce798eee17fd601d47d9a70b178e35a19d4bf717e148c906dfc49c7b1c",
-      "bytes": 82830,
+      "sha256": "sha256:765b60428b27c98479b772af2485281035270397096653982a2574edead9489f",
+      "bytes": 85208,
       "announced": "Observation: ready. Observing revision 73. Canonical time 8719200000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -274,8 +274,8 @@
         "height": 844
       },
       "file": "night-rain-high@390x844.png",
-      "sha256": "sha256:3284146a10a5d5b3a31f35405bd86d0e1b57cc7751eb83a31dbbea3ed0a7d5b4",
-      "bytes": 35052,
+      "sha256": "sha256:e1bd3b194c089020dd923ebf77ffcef2b2b63cdc8c756a62fe6897d6b88544d9",
+      "bytes": 28359,
       "announced": "Observation: ready. Observing revision 73. Canonical time 8719200000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -285,8 +285,8 @@
         "height": 864
       },
       "file": "selected-actor-rail@1536x864.png",
-      "sha256": "sha256:054829b5d14bf61563b19f72bcd1b5b29478a5311e302c33865356aafff1f3e5",
-      "bytes": 196833,
+      "sha256": "sha256:78bacf848018d572fb9061be9daff492a3f6221d6e6a53613bc12240f5538640",
+      "bytes": 148555,
       "announced": "Observation: ready. Observing revision 73. Canonical time 8719200000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -296,8 +296,8 @@
         "height": 720
       },
       "file": "selected-actor-rail@1280x720.png",
-      "sha256": "sha256:a52fef9dc539b1d5d4689da9992a4b2f9883d919662d23ed9f87571a7696b0c0",
-      "bytes": 139505,
+      "sha256": "sha256:7d7cb2f2dc7eb8d110cd15d5d0c07226cb760faa5f46efa6dffbf2e23aee9fa2",
+      "bytes": 115472,
       "announced": "Observation: ready. Observing revision 73. Canonical time 8719200000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -307,8 +307,8 @@
         "height": 844
       },
       "file": "selected-actor-rail@390x844.png",
-      "sha256": "sha256:330087678addce952fa50bffb4b7d72f129965b7d55e0337da03b679feaebbdc",
-      "bytes": 62191,
+      "sha256": "sha256:fb13d905419c94a5ed5fe36f1dbd517d411392f80826c7aa677b32c3453c8289",
+      "bytes": 51793,
       "announced": "Observation: ready. Observing revision 73. Canonical time 8719200000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -318,8 +318,8 @@
         "height": 864
       },
       "file": "event-why-inspector@1536x864.png",
-      "sha256": "sha256:e653b751bf7a3a96cc12d69f4ba284fb6c32c5e203bec18f68727659c3051f83",
-      "bytes": 214469,
+      "sha256": "sha256:e7f4d61e69d749fcd3ff359927df24064ef5454e3548d144584e839bac8f6fb0",
+      "bytes": 215032,
       "announced": "Observation: ready. Observing revision 73. Canonical time 8719200000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -329,8 +329,8 @@
         "height": 720
       },
       "file": "event-why-inspector@1280x720.png",
-      "sha256": "sha256:273f4aff9aa1413a1095ce346595e55ff6824844d2c092546fc73a1e53b57979",
-      "bytes": 170057,
+      "sha256": "sha256:ca2055af2e43f75b0804b84a7a97c4363ef998a9d98ea1d822d5a5b0dba6fc51",
+      "bytes": 174773,
       "announced": "Observation: ready. Observing revision 73. Canonical time 8719200000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -340,8 +340,8 @@
         "height": 844
       },
       "file": "event-why-inspector@390x844.png",
-      "sha256": "sha256:6005af73fd315243695967b1dd62793f6dba9698027f09643c38e63010e46db1",
-      "bytes": 65606,
+      "sha256": "sha256:677940b5438f0f4095969e84ea944c5a37df9be68e964b97ef846cbe2c3dfce4",
+      "bytes": 66820,
       "announced": "Observation: ready. Observing revision 73. Canonical time 8719200000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -351,8 +351,8 @@
         "height": 864
       },
       "file": "selected-inspectable-object@1536x864.png",
-      "sha256": "sha256:347e3de6ecfd7c34f716adb70ba2e412a43632654c98c5412cc86291407ae48e",
-      "bytes": 196515,
+      "sha256": "sha256:cfe815a80293575431f285ebd301f30aca95aa3c3704ddfaee3389013880c1f0",
+      "bytes": 162095,
       "announced": "Observation: ready. Observing revision 73. Canonical time 8719200000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -362,8 +362,8 @@
         "height": 720
       },
       "file": "selected-inspectable-object@1280x720.png",
-      "sha256": "sha256:7cfcf79f61106c69a9ed6bb8e079a4ad34fc5768ba939eee4a9a7c1ad5c1074d",
-      "bytes": 135246,
+      "sha256": "sha256:515229874e55b1db83af18ed41ab36eb0552d42e66f5386298fee70769f944fb",
+      "bytes": 123041,
       "announced": "Observation: ready. Observing revision 73. Canonical time 8719200000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -373,8 +373,8 @@
         "height": 844
       },
       "file": "selected-inspectable-object@390x844.png",
-      "sha256": "sha256:cbf3e762007e6aff9531e3d979672c18ac0ebd194a42e94a360a7c7f01b931fb",
-      "bytes": 58069,
+      "sha256": "sha256:5f57d8249abd9881006f65875d8cf90a56faf3bcd0d5ebdbe2aa30a1bb2f3586",
+      "bytes": 57997,
       "announced": "Observation: ready. Observing revision 73. Canonical time 8719200000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -384,8 +384,8 @@
         "height": 864
       },
       "file": "disconnected-recovering@1536x864.png",
-      "sha256": "sha256:c7d0fd8df32c869c9a368235a80a90c17c590be302a237d899d4cbfc6a38209a",
-      "bytes": 199095,
+      "sha256": "sha256:ea31e49747b531a25a19e0efcd0fd32bbb4c93d7cf701573fc3de36427a4b083",
+      "bytes": 164513,
       "announced": "Observation: degraded. Recovering committed scene. Observing revision 73. Canonical time 8719200000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -395,8 +395,8 @@
         "height": 720
       },
       "file": "disconnected-recovering@1280x720.png",
-      "sha256": "sha256:8f40559001ece0871ebdb089204a0b06259ca35faf84923554122f16fe1076f9",
-      "bytes": 137603,
+      "sha256": "sha256:10bea8b727f99a3ab65f6000486f14d1e6f3a67dc9bf1f62e8e957675ef1acb0",
+      "bytes": 125458,
       "announced": "Observation: degraded. Recovering committed scene. Observing revision 73. Canonical time 8719200000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -406,8 +406,8 @@
         "height": 844
       },
       "file": "disconnected-recovering@390x844.png",
-      "sha256": "sha256:313d6d9cdc4ccfc16bfb6c821dd31432ed11bc6869dcab49dd65cc838b8eb472",
-      "bytes": 60360,
+      "sha256": "sha256:784a906c80e71d4349b1e797ca64448c6b7d615bf1fdc782e6e1a829359b430e",
+      "bytes": 58979,
       "announced": "Observation: degraded. Recovering committed scene. Observing revision 73. Canonical time 8719200000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -417,8 +417,8 @@
         "height": 864
       },
       "file": "text-access@1536x864.png",
-      "sha256": "sha256:a746fa1cb9eb7448a642fe22e2440f2c7b057ef37d4eb047f791023dde33a853",
-      "bytes": 156954,
+      "sha256": "sha256:80b0ed476fe58848b822c57488887d50b3561e04a7ae711f491cb1238c5af99c",
+      "bytes": 151717,
       "announced": "Observation: ready. Observing revision 73. Canonical time 8719200000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -428,8 +428,8 @@
         "height": 720
       },
       "file": "text-access@1280x720.png",
-      "sha256": "sha256:e005f9d4e17973b6c1e9379effa7bc9f13e0db86abd3d791129b235396f98948",
-      "bytes": 155161,
+      "sha256": "sha256:b7a2f9a1524a30635ec8afa232b79f6a9d58495bd93483184032843de0504e0c",
+      "bytes": 151762,
       "announced": "Observation: ready. Observing revision 73. Canonical time 8719200000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     },
     {
@@ -439,8 +439,8 @@
         "height": 844
       },
       "file": "text-access@390x844.png",
-      "sha256": "sha256:543a009c9a9d2bf3d1f152e6d57113c4dd846c288d5a23456bbc8c1d697d9057",
-      "bytes": 85600,
+      "sha256": "sha256:392cc8bc3db3b21bac2fcb854c66eceb867a1f92263a2480bfbf27020f4e6ffb",
+      "bytes": 86101,
       "announced": "Observation: ready. Observing revision 73. Canonical time 8719200000. Rain intensity 9000. fixture.cedar, fixture.cedar, position 22000, 20000; fixture.cedar-hollow, fixture.cedar-hollow, position 22000, 20000; fixture.companion, fixture.companion, position 8000, 22000; fixture.den, fixture.den, position 8000, 22000; fixture.den-stash, fixture.den-stash, position 8000, 22000; fixture.dependent, fixture.dependent, position 8000, 22000; fixture.fence-gate, fixture.fence-gate, position 27000, 15000; fixture.herb, fixture.herb, position 23000, 8000; fixture.keeper, fixture.keeper, position 15000, 8000; fixture.pantry-bin, fixture.pantry-bin, position 38000, 28000; fixture.porch, fixture.porch, position 8000, 8000; fixture.sky, fixture.sky, position 20000, 15000; fixture.snack-dish, fixture.snack-dish, position 30000, 13000; fixture.trash-can, fixture.trash-can, position 15000, 8000; fixture.water-bowl, fixture.water-bowl, position 22000, 8000"
     }
   ],
@@ -453,13 +453,22 @@
         "width": 1536,
         "height": 864
       },
-      "warm": 0,
+      "warm": 17221,
       "clipped": 0,
-      "sources": [],
-      "meanLuminance": 99.04213172686316,
-      "lights": 0,
+      "sources": [
+        {
+          "role": "lantern",
+          "warmPixels": 447
+        },
+        {
+          "role": "window",
+          "warmPixels": 447
+        }
+      ],
+      "meanLuminance": 53.95395883336188,
+      "lights": 2,
       "backend": "webgl2",
-      "textureBytes": 11868568,
+      "textureBytes": 11762996,
       "renderSize": [427, 299],
       "canvasSize": [854, 599],
       "hostSize": [861, 604],
@@ -481,13 +490,22 @@
         "width": 1280,
         "height": 720
       },
-      "warm": 0,
+      "warm": 10489,
       "clipped": 0,
-      "sources": [],
-      "meanLuminance": 98.9995757146341,
-      "lights": 0,
+      "sources": [
+        {
+          "role": "lantern",
+          "warmPixels": 270
+        },
+        {
+          "role": "window",
+          "warmPixels": 270
+        }
+      ],
+      "meanLuminance": 53.9949271884971,
+      "lights": 2,
       "backend": "webgl2",
-      "textureBytes": 7182212,
+      "textureBytes": 7076640,
       "renderSize": [334, 230],
       "canvasSize": [669, 460],
       "hostSize": [669, 460],
@@ -509,13 +527,22 @@
         "width": 390,
         "height": 844
       },
-      "warm": 0,
+      "warm": 3054,
       "clipped": 0,
-      "sources": [],
-      "meanLuminance": 98.79147293876333,
-      "lights": 0,
+      "sources": [
+        {
+          "role": "lantern",
+          "warmPixels": 81
+        },
+        {
+          "role": "window",
+          "warmPixels": 81
+        }
+      ],
+      "meanLuminance": 53.108036586403365,
+      "lights": 2,
       "backend": "webgl2",
-      "textureBytes": 4914228,
+      "textureBytes": 4808656,
       "renderSize": [179, 292],
       "canvasSize": [358, 584],
       "hostSize": [358, 584],
@@ -537,13 +564,22 @@
         "width": 1536,
         "height": 864
       },
-      "warm": 0,
+      "warm": 17748,
       "clipped": 0,
-      "sources": [],
-      "meanLuminance": 97.75311167265035,
-      "lights": 0,
+      "sources": [
+        {
+          "role": "lantern",
+          "warmPixels": 446
+        },
+        {
+          "role": "window",
+          "warmPixels": 446
+        }
+      ],
+      "meanLuminance": 51.69104466128108,
+      "lights": 2,
       "backend": "webgl2",
-      "textureBytes": 16389972,
+      "textureBytes": 16284400,
       "renderSize": [861, 604],
       "canvasSize": [861, 604],
       "hostSize": [861, 604],
@@ -565,13 +601,22 @@
         "width": 1280,
         "height": 720
       },
-      "warm": 0,
+      "warm": 10688,
       "clipped": 0,
-      "sources": [],
-      "meanLuminance": 97.76938052473012,
-      "lights": 0,
+      "sources": [
+        {
+          "role": "lantern",
+          "warmPixels": 251
+        },
+        {
+          "role": "window",
+          "warmPixels": 251
+        }
+      ],
+      "meanLuminance": 51.75309697511761,
+      "lights": 2,
       "backend": "webgl2",
-      "textureBytes": 9740836,
+      "textureBytes": 9635264,
       "renderSize": [669, 460],
       "canvasSize": [669, 460],
       "hostSize": [669, 460],
@@ -593,13 +638,22 @@
         "width": 390,
         "height": 844
       },
-      "warm": 0,
+      "warm": 3043,
       "clipped": 0,
-      "sources": [],
-      "meanLuminance": 98.16330272728956,
-      "lights": 0,
+      "sources": [
+        {
+          "role": "lantern",
+          "warmPixels": 77
+        },
+        {
+          "role": "window",
+          "warmPixels": 77
+        }
+      ],
+      "meanLuminance": 50.72405259445845,
+      "lights": 2,
       "backend": "webgl2",
-      "textureBytes": 6652868,
+      "textureBytes": 6547296,
       "renderSize": [358, 584],
       "canvasSize": [358, 584],
       "hostSize": [358, 584],
@@ -621,13 +675,22 @@
         "width": 1536,
         "height": 864
       },
-      "warm": 0,
+      "warm": 17706,
       "clipped": 0,
-      "sources": [],
-      "meanLuminance": 97.92025357795424,
-      "lights": 0,
+      "sources": [
+        {
+          "role": "lantern",
+          "warmPixels": 446
+        },
+        {
+          "role": "window",
+          "warmPixels": 446
+        }
+      ],
+      "meanLuminance": 51.87172438647993,
+      "lights": 2,
       "backend": "webgl2",
-      "textureBytes": 27824660,
+      "textureBytes": 27719088,
       "renderSize": [861, 604],
       "canvasSize": [861, 604],
       "hostSize": [861, 604],
@@ -665,13 +728,22 @@
         "width": 1280,
         "height": 720
       },
-      "warm": 0,
+      "warm": 10653,
       "clipped": 0,
-      "sources": [],
-      "meanLuminance": 97.98664746955502,
-      "lights": 0,
+      "sources": [
+        {
+          "role": "lantern",
+          "warmPixels": 251
+        },
+        {
+          "role": "window",
+          "warmPixels": 251
+        }
+      ],
+      "meanLuminance": 51.99621949930594,
+      "lights": 2,
       "backend": "webgl2",
-      "textureBytes": 16507556,
+      "textureBytes": 16401984,
       "renderSize": [669, 460],
       "canvasSize": [669, 460],
       "hostSize": [669, 460],
@@ -709,13 +781,22 @@
         "width": 390,
         "height": 844
       },
-      "warm": 0,
+      "warm": 3027,
       "clipped": 0,
-      "sources": [],
-      "meanLuminance": 98.3316190757234,
-      "lights": 0,
+      "sources": [
+        {
+          "role": "lantern",
+          "warmPixels": 77
+        },
+        {
+          "role": "window",
+          "warmPixels": 77
+        }
+      ],
+      "meanLuminance": 50.926928657252574,
+      "lights": 2,
       "backend": "webgl2",
-      "textureBytes": 11249284,
+      "textureBytes": 11143712,
       "renderSize": [358, 584],
       "canvasSize": [358, 584],
       "hostSize": [358, 584],
@@ -753,22 +834,22 @@
         "width": 1536,
         "height": 864
       },
-      "warm": 594,
+      "warm": 465,
       "clipped": 0,
       "sources": [
         {
           "role": "lantern",
-          "warmPixels": 441
+          "warmPixels": 453
         },
         {
           "role": "window",
-          "warmPixels": 441
+          "warmPixels": 453
         }
       ],
-      "meanLuminance": 35.24139036677192,
+      "meanLuminance": 22.686491993567138,
       "lights": 2,
       "backend": "webgl2",
-      "textureBytes": 11868568,
+      "textureBytes": 11762996,
       "renderSize": [427, 299],
       "canvasSize": [854, 599],
       "hostSize": [861, 604],
@@ -790,7 +871,7 @@
         "width": 1280,
         "height": 720
       },
-      "warm": 385,
+      "warm": 305,
       "clipped": 0,
       "sources": [
         {
@@ -802,10 +883,10 @@
           "warmPixels": 272
         }
       ],
-      "meanLuminance": 35.23098118469232,
+      "meanLuminance": 22.72914085129888,
       "lights": 2,
       "backend": "webgl2",
-      "textureBytes": 7182212,
+      "textureBytes": 7076640,
       "renderSize": [334, 230],
       "canvasSize": [669, 460],
       "hostSize": [669, 460],
@@ -827,22 +908,22 @@
         "width": 390,
         "height": 844
       },
-      "warm": 134,
+      "warm": 93,
       "clipped": 0,
       "sources": [
         {
           "role": "lantern",
-          "warmPixels": 81
+          "warmPixels": 80
         },
         {
           "role": "window",
-          "warmPixels": 81
+          "warmPixels": 80
         }
       ],
-      "meanLuminance": 35.02069319844581,
+      "meanLuminance": 21.834352407824266,
       "lights": 2,
       "backend": "webgl2",
-      "textureBytes": 4914228,
+      "textureBytes": 4808656,
       "renderSize": [179, 292],
       "canvasSize": [358, 584],
       "hostSize": [358, 584],
@@ -864,22 +945,22 @@
         "width": 1536,
         "height": 864
       },
-      "warm": 567,
+      "warm": 953,
       "clipped": 0,
       "sources": [
         {
           "role": "lantern",
-          "warmPixels": 420
+          "warmPixels": 446
         },
         {
           "role": "window",
-          "warmPixels": 420
+          "warmPixels": 446
         }
       ],
-      "meanLuminance": 36.583586300337096,
+      "meanLuminance": 22.234805649121814,
       "lights": 2,
       "backend": "webgl2",
-      "textureBytes": 16389972,
+      "textureBytes": 16284400,
       "renderSize": [861, 604],
       "canvasSize": [861, 604],
       "hostSize": [861, 604],
@@ -901,22 +982,22 @@
         "width": 1280,
         "height": 720
       },
-      "warm": 334,
+      "warm": 566,
       "clipped": 0,
       "sources": [
         {
           "role": "lantern",
-          "warmPixels": 256
+          "warmPixels": 251
         },
         {
           "role": "window",
-          "warmPixels": 256
+          "warmPixels": 251
         }
       ],
-      "meanLuminance": 36.62902294547929,
+      "meanLuminance": 22.30363486769322,
       "lights": 2,
       "backend": "webgl2",
-      "textureBytes": 9740836,
+      "textureBytes": 9635264,
       "renderSize": [669, 460],
       "canvasSize": [669, 460],
       "hostSize": [669, 460],
@@ -938,22 +1019,22 @@
         "width": 390,
         "height": 844
       },
-      "warm": 110,
+      "warm": 163,
       "clipped": 0,
       "sources": [
         {
           "role": "lantern",
-          "warmPixels": 81
+          "warmPixels": 77
         },
         {
           "role": "window",
-          "warmPixels": 81
+          "warmPixels": 77
         }
       ],
-      "meanLuminance": 36.49712796255352,
+      "meanLuminance": 21.27200011187907,
       "lights": 2,
       "backend": "webgl2",
-      "textureBytes": 6652868,
+      "textureBytes": 6547296,
       "renderSize": [358, 584],
       "canvasSize": [358, 584],
       "hostSize": [358, 584],
@@ -975,22 +1056,22 @@
         "width": 1536,
         "height": 864
       },
-      "warm": 565,
+      "warm": 953,
       "clipped": 0,
       "sources": [
         {
           "role": "lantern",
-          "warmPixels": 420
+          "warmPixels": 446
         },
         {
           "role": "window",
-          "warmPixels": 420
+          "warmPixels": 446
         }
       ],
-      "meanLuminance": 36.87092833678092,
+      "meanLuminance": 22.486218391886286,
       "lights": 2,
       "backend": "webgl2",
-      "textureBytes": 27824660,
+      "textureBytes": 27719088,
       "renderSize": [861, 604],
       "canvasSize": [861, 604],
       "hostSize": [861, 604],
@@ -1028,22 +1109,22 @@
         "width": 1280,
         "height": 720
       },
-      "warm": 334,
+      "warm": 559,
       "clipped": 0,
       "sources": [
         {
           "role": "lantern",
-          "warmPixels": 256
+          "warmPixels": 251
         },
         {
           "role": "window",
-          "warmPixels": 256
+          "warmPixels": 251
         }
       ],
-      "meanLuminance": 37.006240875556166,
+      "meanLuminance": 22.63602034960338,
       "lights": 2,
       "backend": "webgl2",
-      "textureBytes": 16507556,
+      "textureBytes": 16401984,
       "renderSize": [669, 460],
       "canvasSize": [669, 460],
       "hostSize": [669, 460],
@@ -1081,22 +1162,22 @@
         "width": 390,
         "height": 844
       },
-      "warm": 110,
+      "warm": 163,
       "clipped": 0,
       "sources": [
         {
           "role": "lantern",
-          "warmPixels": 81
+          "warmPixels": 77
         },
         {
           "role": "window",
-          "warmPixels": 81
+          "warmPixels": 77
         }
       ],
-      "meanLuminance": 36.798647262123566,
+      "meanLuminance": 21.542981205473986,
       "lights": 2,
       "backend": "webgl2",
-      "textureBytes": 11249284,
+      "textureBytes": 11143712,
       "renderSize": [358, 584],
       "canvasSize": [358, 584],
       "hostSize": [358, 584],
@@ -1146,9 +1227,9 @@
       },
       "text": false,
       "cls": 0,
-      "ttfbMs": 22.800000000046566,
-      "fcpMs": 304,
-      "lcpMs": 304
+      "ttfbMs": 5.099999964237213,
+      "fcpMs": 240,
+      "lcpMs": 240
     },
     {
       "viewport": {
@@ -1157,9 +1238,9 @@
       },
       "text": false,
       "cls": 0,
-      "ttfbMs": 3.799999999930151,
-      "fcpMs": 164,
-      "lcpMs": 164
+      "ttfbMs": 4.100000023841858,
+      "fcpMs": 136,
+      "lcpMs": 136
     },
     {
       "viewport": {
@@ -1168,9 +1249,9 @@
       },
       "text": false,
       "cls": 0,
-      "ttfbMs": 3.599999999976717,
-      "fcpMs": 156,
-      "lcpMs": 156
+      "ttfbMs": 3.699999988079071,
+      "fcpMs": 136,
+      "lcpMs": 136
     },
     {
       "viewport": {
@@ -1179,9 +1260,9 @@
       },
       "text": false,
       "cls": 0,
-      "ttfbMs": 9,
-      "fcpMs": 220,
-      "lcpMs": 220
+      "ttfbMs": 5.5,
+      "fcpMs": 176,
+      "lcpMs": 176
     },
     {
       "viewport": {
@@ -1190,9 +1271,9 @@
       },
       "text": true,
       "cls": 0,
-      "ttfbMs": 4.200000000069849,
-      "fcpMs": 204,
-      "lcpMs": 204
+      "ttfbMs": 5.800000011920929,
+      "fcpMs": 172,
+      "lcpMs": 172
     },
     {
       "viewport": {
@@ -1201,9 +1282,9 @@
       },
       "text": true,
       "cls": 0,
-      "ttfbMs": 3.5,
-      "fcpMs": 196,
-      "lcpMs": 196
+      "ttfbMs": 5.100000023841858,
+      "fcpMs": 172,
+      "lcpMs": 172
     },
     {
       "viewport": {
@@ -1212,9 +1293,9 @@
       },
       "text": true,
       "cls": 0,
-      "ttfbMs": 3.799999999930151,
-      "fcpMs": 188,
-      "lcpMs": 188
+      "ttfbMs": 4.5,
+      "fcpMs": 180,
+      "lcpMs": 180
     }
   ]
 }
