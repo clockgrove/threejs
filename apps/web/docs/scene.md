@@ -36,72 +36,24 @@ client's derived look, `src/scene-look.ts` (`tools/web-boundaries.mjs`).
 - The adapter refreshes the canvas bounds when a pointer enters or presses the canvas, or the page
   or any element around the canvas scrolls. Pointer moves do not trigger repeated layout reads.
 
-When the world shell sets `scene.atlases`, the renderer reads the reviewed output's `atlases.json`
-index and loads every page it lists, so a logical atlas split into `-page-N` pages and a world with
-several atlas ids both draw all their assets. For each page it loads the page's animation manifest,
-then fetches the page image itself and compares the SHA-256 of its bytes with the manifest's
-`image.sha256` before any use. A copy is refused when the fetch fails, the response is not ok or the
-hash differs. A refused copy is discarded, reported as `asset_cache` `failed`, and fetched once more
-with `cache: "reload"`. A second refusal fails the whole load. A missing or malformed index, a page
-that does not load, or an animation listed on two pages reports `asset_cache` `failed` and
-`client_errors` `asset`, and the renderer is unavailable. Only once every page is verified and loaded
-(each through a blob URL, revoked once loaded) are their animations merged into one map, keyed
-`assetId/animationFamily`, and reported ready as one `asset_cache` `loaded`, which advances boot to
-`critical_assets_ready`. The renderer also reports when it becomes unavailable, with a
-reason: a missing, unverifiable or unloadable reviewed atlas is `assets_unavailable` and a lost
-WebGL context is `renderer_unavailable`. A presentation the client refuses, such as a decal budget
-that cannot hold the labelled zones' marks, is `presentation_refused`, and the arrival status names
-the refused field and why. The shell then destroys the adapter and shows the text path. The reducer's committed projection is untouched.
-
-## Material delivery
-
-A material-enabled atlas animation exposes every named channel and supplied density. Both 1× and
-2× are present, with optional 4×. Each channel identifies a content-addressed PNG fallback and a
-KTX2 texture (Basis Universal UASTC, `ktx2-uastc`), dimensions, byte sizes and frame rectangles.
-The renderer loads one of the two per page, chosen per device when the first material animation
-loads:
-
-- It asks the initialized backend, WebGPU features or WebGL2 extensions, through Three's
-  `KTX2Loader.detectSupport`. When the device samples ASTC 4×4, BC7, ETC2 RGBA8 or BC3, in that
-  order of preference, it fetches the page's `.ktx2`, verifies its SHA-256 and transcodes it off
-  the main thread to that format. Desktop GPUs, which typically sample only BC formats, get BC7
-  (BC3 without BPTC); phones get ASTC, or ETC2 without it.
-- Only a device that samples none of them fetches the `.png` page and uploads RGBA8.
-  `metrics.materialTextureFormat` reports `astc`, `bc7`, `etc2`, `bc3` or `png`.
-- A compressed page that fails, whether its `.ktx2` is missing or fails its hash, the transcoder
-  does not load, the worker runs out of memory or the transcoded size is not the charged one,
-  falls back to that page's hash-verified PNG. The PNG is charged at RGBA8 against what remains
-  of the budgets; if it no longer fits, the animation draws its flat sprite. Other pages and flat
-  sprites are unaffected. Each fallback adds one to `metrics.materialTextureFallbacks` and
-  reports `asset_cache` `failed`; a page that failed is not retried. Only a failed PNG page fails
-  the scene's assets, as before.
-
-The renderer keeps one KTX2 loader, shared by material pages and world content
-(`loaders()`), so the transcoder and its workers load once per renderer; it is disposed when the
-renderer and every content loader holding it have released it. The Basis transcoder
-(`basis_transcoder.js` and `.wasm`) comes from the pinned `three` installation as built assets of
-this app, served from its own origin, and is fetched only when the first KTX2 texture parses
-(Basis Universal, Apache-2.0, carried by the MIT `three` package). A transcoded page keeps its file's top-row-first orientation (`flipY` false),
-so the sprite's texture coordinates follow each texture's `flipY`.
-
-Selection considers device pixel ratio and what remains of the asset transfer and atlas page
-texture budgets, measured as this device loads the pages (`materialPageCost`): a compressed page
-costs its KTX2 bytes to fetch and 16 bytes per 4×4 block to upload, the size of every format UASTC
-transcodes to; a PNG page costs its PNG bytes and RGBA8. `atlasTextureBytes` counts the bytes each
-page actually uploaded, so a phone or desktop page costs a quarter of its PNG fallback. A smaller
-rendition preserves the same logical frame size, anchor and world footprint. The renderer honours
-the albedo's declared colour encoding on either path; channels it cannot shade remain available
-through the shared adapter data and do not prevent drawing albedo. The existing text fallback and
-reduced-motion policy apply to material-enabled assets too.
-
-`apps/web/test/material-delivery.journey.contract.test.ts` proves rendition and channel selection
-within the delivery budgets. No browser test proves which compressed format a device class
-uploads.
-
-Real phones remain a maintainer step: on a recent Android phone (Chrome) and iPhone (Safari),
-open a world with material assets, confirm `metrics.materialTextureFormat` is `astc` (or `etc2`),
-the network panel shows `.ktx2` pages and no material `.png`, and the sprites draw the right way
-up.
+When the world shell sets `scene.atlases`, the renderer reads the world's Assetgrove hand-off,
+which Vite serves from its root (`worlds/fixture/handoff`, or the root `CLOCKGROVE_WORLD_ASSETS`
+names). It reads the atlas index `atlas/sprites.json` and loads every page PNG it lists, comparing
+the SHA-256 of each page's bytes with the index's `checksums` before any use. A copy is refused when
+the fetch fails, the response is not ok or the hash differs. A refused copy is discarded, reported
+as `asset_cache` `failed`, and fetched once more with `cache: "reload"`. A second refusal fails the
+whole load. Each sprite the index lists (`meta.sprites`) names its `assetId` and `animationFamily`;
+the renderer reads that sprite's manifest, `manifests/<assetId>/<animationFamily>.json`, for its
+frames, anchor, bounds, footprint, semantic and accessibility label. A missing or malformed index or
+manifest, or a page that does not load, reports `asset_cache` `failed` and `client_errors` `asset`,
+and the renderer is unavailable. Only once every page is verified and loaded (each through a blob
+URL, revoked once loaded) are the sprites merged into one map, keyed `assetId/animationFamily`, and
+reported ready as one `asset_cache` `loaded`, which advances boot to `critical_assets_ready`. The
+renderer also reports when it becomes unavailable, with a reason: a missing, unverifiable or
+unloadable atlas is `assets_unavailable` and a lost WebGL context is `renderer_unavailable`. A
+presentation the client refuses, such as a decal budget that cannot hold the labelled zones' marks,
+is `presentation_refused`, and the arrival status names the refused field and why. The shell then
+destroys the adapter and shows the text path. The reducer's committed projection is untouched.
 
 The feed carries facts, and the web client derives the look (`apps/web/src/scene-look.ts`,
 `lookScene`): from the feed's `pack`, `routes`, `movements`, `activities`, entities, clock and
@@ -112,16 +64,16 @@ presentation records, which Vite compiles in from `CLOCKGROVE_WORLD_PRESENTATION
 `@clockgrove/asset-formats`, which refuses a malformed record naming the field), it derives
 each projected object's binding (an actor's activity family when its asset draws it: `moving` while
 its movement is active, `shelter` for `seek-shelter`, `arrived` at its action's target, `seeking`
-short of it; otherwise the pack's default), the bound family's `material`, the sound `audio` cues
+short of it; otherwise the pack's default), the sound `audio` cues
 (below), the placed `effects` and the `lighting`: sun/moon directions and colours,
 placed light properties, weather intensity and a grading key. `ThreeWorldSceneAdapter` applies
-patches to the facts and draws their look. A world whose record has no materials is unlit and
-keeps the existing environment policy.
+patches to the facts and draws their look. Every world with a presentation record is lit; the
+lighting never depends on the art, which carries no material maps.
 
 ## Isometric rules (§9.2)
 
 - **Camera.** The camera is fixed at 2:1 isometric, with east running down-right and north running
-  up-right. The scale is 12.5 px per metre, the issue 813 decision of 80 mm per pixel, so reviewed
+  up-right. The scale is 12.5 px per metre, the issue 813 decision of 80 mm per pixel, so hand-off
   sprites draw 1:1. Frame units become metres by unit name through `SPATIAL_UNITS` in `@clockgrove/client` (metre, meter, centimetre,
   centimeter, millimetre, millimeter); decoding refuses any other unit name. On each scope's first snapshot the camera is centred on the projected entities. Panning
   (by drag) is bounded to 160 px beyond them, and never less than the view at the smallest zoom. Zoom
@@ -160,8 +112,8 @@ keeps the existing environment policy.
   - **Depth key**: occlusion group, then nearness to the viewer (x − y), then elevation, then object
     id.
 
-  A bound entity takes its footprint and anchor from the reviewed atlas entry for its
-  `assetId`/`animationFamily` (`assets/reviewed`, served by Vite). Anything else draws as a
+  A bound entity takes its footprint and anchor from the hand-off's sprite manifest for its
+  `assetId`/`animationFamily` (`manifests/<assetId>/<animationFamily>.json`, served by Vite). Anything else draws as a
   placeholder marker with a 600 × 600 mm footprint. The family is the projection's: the runtime chooses
   it from the actor's committed activity ([realtime projection](https://github.com/clockgrove/clockgrove/blob/ff58e189b0df9316ae3a77c5bcf1a40c42c5192d/docs/protocols/realtime-projection.md#snapshots-and-ordered-patches)),
   and a changed family replaces the sprite with the new strip.
@@ -179,7 +131,7 @@ keeps the existing environment policy.
   highlights in the art. With no lighting environment derived, night is before 06:00 or from 18:00 on the
   HUD's 24-hour face: the first and last quarter of the pack's day length (`setDayLength`), or of the
   canonical 86 400 000 ms day when the pack declares none.
-  Derived `effects` bind reviewed `<assetId>/<animationFamily>` strips and poses. Puddles show
+  Derived `effects` bind the hand-off's `<assetId>/<animationFamily>` strips and poses. Puddles show
   while `rainIntensity` is above zero, above shadows and below standing bodies; when rain ends they
   fade over 400 ms, or vanish immediately under reduced motion. Lantern and window sources light
   at night. Hidden effects stop animating; reduced motion holds shown effects at frame 0.
@@ -209,13 +161,11 @@ post-processing uses TSL (`three/tsl`) so both backends compile the same shader 
 `ShaderMaterial` and `onBeforeCompile` patches are excluded. Projected atlas entries remain quads. Optional world content can supply skinned meshes and mapped
 geometry through the separate renderer contract below, sharing the same materials, lights and post pass.
 
-Atlas material channels belong to the presentation contract. Until issue 66 supplies normal, height,
-emissive, roughness/wetness and wind maps, the current reviewed atlas binding is flat albedo.
-Missing channels use neutral defaults, rather than extracting a normal, height, emissive mask or
+Atlas sprites from the Assetgrove hand-off are flat albedo: there are no generated normal or depth
+maps. Lighting uses neutral defaults for the missing channels, rather than extracting a normal, height, emissive mask or
 light source from the art's brightness. Light activation and poses come from the derived effects;
 clock/weather patches change the light rig without changing world state or rereading art. World-supplied
-content brings its own maps through the renderer extension; it does not extend atlas bindings or decide
-issue 66's material model.
+content brings its own maps through the renderer extension; it does not extend atlas bindings.
 
 The live canvas follows its host CSS viewport and requests its device pixel ratio. A ResizeObserver
 updates backing storage after layout changes, and the frame loop detects DPR changes. Each tier
@@ -278,8 +228,8 @@ measured device-class performance promises.
 | medium | output size, Standard PBR | 64 | half-size targets, strength 0.08 | on | off |
 | high | output size, Standard PBR | 192 | full-size targets, strength 0.12 | on | stencil-masked mirrored sprite geometry |
 
-Wind sways only an atlas sprite whose presentation binding declares `sway: true` (the pack's
-`presentation.json`); an asset's name or kind never decides it. The fixture world declares it on
+Wind sways only an atlas sprite whose presentation binding declares `sway: true` (the world's
+presentation record; the fixture's are in `worlds/fixture/reference/presentations.json`); an asset's name or kind never decides it. The fixture world declares it on
 its growing herb (`plant`) and its cedar (`tree`); its lantern does not sway.
 
 All tiers retain projection-driven lights, emissive, lit geometry and fog. Low uses Lambert node
@@ -336,8 +286,7 @@ What the PiP itself adds is `FLASHBACK_PIP_LIMITS`, passed as the adapter's opti
 argument (`RendererLimits`): its own governor's ceiling is low, so it renders at low quality (no
 bloom, a quarter of its fragments shaded, low's 512,000-pixel output cap and 16 MiB render-target
 ceiling) whatever the live tier, at a pixel ratio of at most 1, so its output is its CSS size. It
-loads its own copy of the content's atlas and material textures, which the material delivery
-budget holds to 32 MiB, and runs one more animation-frame loop. That loop draws only when the PiP's
+loads its own copy of the content's atlas pages, which the atlas page budget holds to 32 MiB, and runs one more animation-frame loop. That loop draws only when the PiP's
 journaled frame, size, tier or content changes (`stillFrames`), never once per animation frame
 while it holds still, so a paused or finished replay costs the live view no draws.
 
@@ -376,7 +325,6 @@ The context supplies these values:
 | `backend` | The selected `webgpu` or `webgl2` backend, after initialization. |
 | `signal` | Aborted on content failure or adapter destruction; use it to retire asynchronous work. |
 | `qualityTier` | The renderer's quality tier when `create` is called. |
-| `loadModel(gltf, url, entry, tier)` | Fetch a reviewed `.glb` and parse it with the entry from `models.json`, rewriting side-image uris to their reviewed files and requesting only the images the tier draws. Returns the parsed GLTF. |
 | `place(object, { x, y, elevation? })` | Set a content anchor in the projection frame's metres; elevation defaults to zero. |
 | `loaders({ basis, draco })` | Asynchronously construct a GLTF loader with Meshopt and Draco decoding and the renderer's shared KTX2 loader, detected against the initialized renderer/backend. `draco` is an explicit URL for matching pinned decoder files; KTX2 uses the transcoder built into the app, so `basis` is not read. |
 
@@ -657,9 +605,9 @@ workflow (`tests/visual/approved-captures.json`), not by CI.
 
 `src/world-audio.ts` plays a world's audio through Web Audio; the HUD's `SoundControl` drives it
 from the committed projection, on the canvas and the text path alike, and never changes state. It
-fetches the reviewed output's `audio.json` once
-([pipeline](../../../packages/assets/docs/pipeline.md#audio)); a missing or malformed index means
-no audio and no control.
+builds its index once from the world's presentations (the soundtrack, the `audio` events and
+`audio.variantSets`) and, for each sound they name, the hand-off's `manifests/<assetId>/audio.json`;
+a missing or malformed manifest means no audio and no control.
 
 - **Start.** No `AudioContext` exists until the viewer's first user-activation event anywhere on
   the page: `pointerup`, `touchend`, `click`, or a `keydown` other than Escape (HTML's
@@ -667,12 +615,13 @@ no audio and no control.
   Nothing plays before it. The context is then created and resumed, clips are decoded and the
   soundtrack starts. Each later activation asks a context that is still not `running` to resume
   again (iOS Safari resumes only inside a gesture); the listener goes once it runs.
-- **Renditions.** Each clip plays its Ogg Opus rendition where `canPlayType("audio/ogg;
-  codecs=opus")` answers, else its AAC-LC `.m4a`; the master WAV never ships. Loop points are
-  master frames: `loopStart`/`loopEnd` are `frame / masterRate + paddingStartFrames / renditionRate`
+- **Renditions.** Each clip plays the Opus rendition its manifest names, served from the
+  hand-off's `source/<assetId>/`, where `canPlayType("audio/ogg; codecs=opus")` answers, else its
+  AAC rendition; the master never ships. Encoder padding comes from the rendition, and loop points
+  from the manifest's `loop`, in master frames: `loopStart`/`loopEnd` are `frame / masterRate + paddingStartFrames / renditionRate`
   seconds, the frames rescaled to the rendition's rate and offset by its encoder padding, and every
   source starts at `paddingStartFrames / renditionRate`, so the loop stays sample-accurate in
-  either rendition. The fixture soundtrack loops 0.5 s to 2.5 s.
+  either rendition. The fixture soundtrack loops 0 s to 2 s.
 - **Buses.** The soundtrack loops on the music bus; one-shots play on the effects bus, each through
   an equal-power `PannerNode` at its actor's position at the sound's moment, interpolated between
   the two projections' committed poses (audio X east, Y up, Z south, in metres; inverse distance,
@@ -696,11 +645,12 @@ no audio and no control.
 - **Flashback.** A [flashback](#flashback-picture-in-picture) is silent: it draws its journaled
   frames only, and `SoundControl` follows the live projection alone. "Replay" here means the same
   committed projections presented again.
-- **Budgets.** The renderer's quality tier (`low` until it reports one) selects `audio.json`'s
-  `tiers` budget. On the first gesture and on each projection and tier change it keeps, greedily, the
+- **Budgets.** The renderer's quality tier (`low` until it reports one) selects the client's
+  budget for that tier: 4 voices and 4 MiB decoded on low, 8 and 8 MiB on medium, 16 and 16 MiB on
+  high. On the first gesture and on each projection and tier change it keeps, greedily, the
   clips whose estimated decoded size (duration × rendition rate × channels × 4 bytes) fits
   `decodedBytes`, in priority order: the soundtrack first, then the highest priority a current cue or
-  the index's `presentations` events give a clip (so an arrival's clip is ranked before its actor
+  the presentations' events give a clip (so an arrival's clip is ranked before its actor
   arrives), then id, with clips no event names last. Kept clips not yet decoded are decoded; decoded
   clips no longer kept (a tier downgrade, a higher-priority need) are evicted. The soundtrack holds one of the `voices`; a one-shot
   over the voice budget stops the lowest-priority playing one-shot below its own priority, else it
@@ -721,9 +671,9 @@ journey checks the gesture start, the decoded Opus loop points and mute survivin
 | Budget | Limit | Checked by |
 | --- | --- | --- |
 | Initial JS (gzip, every built chunk: entry plus scene chunk) | 512 000 B | `tools/scene-budget.mjs` in `pnpm check` |
-| Reviewed asset bytes | 256 KiB | `tools/scene-budget.mjs` in `pnpm check` |
+| Served hand-off bytes (the atlas index and pages, the manifests and the audio renditions the build serves from the world's Assetgrove hand-off) | 512 KiB | `tools/scene-budget.mjs` in `pnpm check` |
 | Texture memory, apart from atlas pages | 16/64/192 MiB low/medium/high | Renderer content journey, golden states |
-| Atlas page texture memory | 32 MiB | Material selection, `apps/web/test/material-delivery.journey.contract.test.ts`; not measured in a browser |
+| Atlas page texture memory | 32 MiB | Not measured in a browser |
 | First scene render | 2 500 ms | Renderer content journey |
 | Frame time, 95th percentile | 33.4 ms | Renderer content journey |
 | Entity count | 256 | Renderer content journey |
@@ -735,9 +685,8 @@ runtime budgets on both backends from the adapter's `metrics`, on its fixture pa
 the latest 120 frame intervals, texture bytes, the drawn entity count, and the median of
 nine patch draws of a committed snapshot on the same scope. These are local checks on the CI runner.
 They are not a measurement on the supported laptop baseline. Its page loads no atlas, and no
-browser test measures `atlasTextureBytes`: material selection keeps the material pages it chooses within
-the limit (`MATERIAL_DELIVERY_BUDGET`), and page indexing and continuation are proven at build time
-(`packages/assets/test/atlas-pages.journey.test.ts`). The reconnect budget is not measured as
+browser test measures `atlasTextureBytes`; the hand-off's pages and their index are checked by
+`assetgrove atlas check` in CI's fast tier. The reconnect budget is not measured as
 wall-clock time: it is the client's first reconnect delay plus the join and snapshot; the client's
 reconnect schedule is proven without a browser, and the runtime's resume from the acknowledged revision by
 the engine's `apps/runtime/test/scene-delivery.postgres.test.ts`.
@@ -757,7 +706,7 @@ Multisampling is off. Texture accounting conservatively includes the renderer ou
 RGBA16F/depth-stencil target, the tier-scaled scene pass, the low tier's full-resolution RGBA16F
 label target, the scaled bright target and both five-level bloom chains (Three r187 allocation
 layout), plus generated UI and content textures, in `textureBytes`. `atlasTextureBytes` is the
-decoded size of every atlas page Texture: each page the index lists and each selected material page.
+decoded size of every atlas page Texture the index lists.
 WebGPU device loss follows the same text fallback as WebGL context loss.
 After renderer or asset failure, **Retry canvas** creates a fresh renderer and loads
 the latest retained reducer projection. The text scene remains available throughout;

@@ -23,8 +23,8 @@ let forceWebGL = false;
 // contexts after the module graph is invalidated, so the renderer is transformed for that backend.
 beforeAll(async () => {
   const [{ encodeToKTX2 }, { MeshoptEncoder }] = await Promise.all([
-    import("../../packages/assets/node_modules/ktx2-encoder/dist/node/index.js"),
-    import("../../packages/assets/node_modules/meshoptimizer/meshopt_encoder.js"),
+    import("ktx2-encoder"),
+    import("meshoptimizer"),
   ]);
   const ktx = await encodeToKTX2(new Uint8Array(), {
     imageDecoder: async () => ({
@@ -389,8 +389,6 @@ it.each(["webgpu", "webgl2"])(
         ready: f.diagnostics.ready,
         frame: f.diagnostics.lastFrame,
         skinned: f.diagnostics.model.isSkinnedMesh,
-        normal: !!f.diagnostics.sprite.material.normalMap,
-        depth: !!f.diagnostics.sprite.material.depthNode,
         reports: f.reports,
       };
     });
@@ -414,12 +412,7 @@ it.each(["webgpu", "webgl2"])(
     expect(await page.evaluate(() => globalThis.fixtureRenderer.intents)).toEqual([
       { type: "select", objectId: "object-fixture" },
     ]);
-    expect([initial.ready, initial.skinned, initial.normal, initial.depth]).toEqual([
-      true,
-      true,
-      true,
-      true,
-    ]);
+    expect([initial.ready, initial.skinned]).toEqual([true, true]);
     const angle = () => page.evaluate(() => globalThis.fixtureRenderer.diagnostics.boneAngle);
     const moving = await angle();
     await expect.poll(angle).not.toBe(moving);

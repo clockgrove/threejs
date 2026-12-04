@@ -1,4 +1,4 @@
-import { readdir, readFile } from "node:fs/promises";
+import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
@@ -21,9 +21,15 @@ if (
 let initial = 0;
 for (const name of chunks)
   initial += gzipSync(await readFile(path.join(built, name)), { level: 9 }).length;
+// Every hand-off file the build serves (vite.config.ts): the atlas, the manifests and the audio.
 let assets = 0;
-for (const name of await readdir(path.join(root, "worlds/fixture/assets/reviewed")))
-  assets += (await readFile(path.join(root, "worlds/fixture/assets/reviewed", name))).length;
+for (const directory of ["atlas", "manifests", "source"]) {
+  const served = path.join(web, "dist", directory);
+  for (const entry of await readdir(served, { recursive: true, withFileTypes: true }).catch(
+    () => [],
+  ))
+    if (entry.isFile()) assets += (await stat(path.join(entry.parentPath, entry.name))).size;
+}
 const measured = { initialJsGzipBytes: initial, assetBytes: assets };
 const over = Object.entries(measured).filter(([name, value]) => value > budgets[name].limit);
 if (over.length)

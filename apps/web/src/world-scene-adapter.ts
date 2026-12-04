@@ -1,5 +1,4 @@
-import type { SceneMaterialDelivery, SurfaceTier } from "@clockgrove/asset-formats";
-import { type MaterialChannel } from "@clockgrove/asset-formats";
+import type { SurfaceTier } from "@clockgrove/asset-formats";
 import {
   type LivingPose,
   type LivingSpatialFrame,
@@ -227,66 +226,6 @@ export function cyclePick(
     candidates,
     index: same && candidates.length > 0 ? (previous.index + 1) % candidates.length : 0,
   };
-}
-
-/** apps/web/scene-budgets.json: the 256 KiB asset transfer and 32 MiB atlas page texture ceilings. */
-export const MATERIAL_DELIVERY_BUDGET = {
-  transferBytes: 262_144,
-  textureBytes: 33_554_432,
-} as const;
-
-/**
- * What one material page costs a client: the file it fetches and the texture it uploads. A client
- * with a compressed format fetches the KTX2 file and uploads 16 bytes per 4×4 block, the size of
- * every target UASTC transcodes to (ASTC 4×4, BC7, ETC2 RGBA8, BC3); otherwise it fetches the PNG
- * and uploads RGBA8.
- */
-export function materialPageCost(
-  page: {
-    readonly image: { readonly width: number; readonly height: number; readonly bytes: number };
-    readonly compressed: { readonly bytes: number };
-  },
-  compressed: boolean,
-): { readonly transferBytes: number; readonly textureBytes: number } {
-  const { width, height } = page.image;
-  return compressed
-    ? {
-        transferBytes: page.compressed.bytes,
-        textureBytes: Math.ceil(width / 4) * Math.ceil(height / 4) * 16,
-      }
-    : { transferBytes: page.image.bytes, textureBytes: width * height * 4 };
-}
-
-/** Highest useful density whose pages, as this client fetches and uploads them, fit both budgets. */
-export function selectMaterialRendition(
-  material: SceneMaterialDelivery,
-  devicePixelRatio: number,
-  budget: { readonly transferBytes: number; readonly textureBytes: number },
-  supported: readonly MaterialChannel[] = ["albedo"],
-  compressed = false,
-): SceneMaterialDelivery["renditions"][number] | undefined {
-  const target = Number.isFinite(devicePixelRatio) ? Math.max(1, devicePixelRatio) : 1;
-  const useful =
-    material.renditions.find((r) => r.density >= target)?.density ??
-    material.renditions.at(-1)?.density ??
-    1;
-  return [...material.renditions].reverse().find((r) => {
-    if (r.density > useful) return false;
-    const pages = new Map(
-      supported.flatMap((channel) => {
-        const texture = r.channels[channel];
-        return texture
-          ? (texture.pages ?? [texture]).map(
-              (page) => [page.image.sha256, materialPageCost(page, compressed)] as const,
-            )
-          : [];
-      }),
-    );
-    return (
-      [...pages.values()].reduce((n, cost) => n + cost.transferBytes, 0) <= budget.transferBytes &&
-      [...pages.values()].reduce((n, cost) => n + cost.textureBytes, 0) <= budget.textureBytes
-    );
-  });
 }
 
 /** Decision (plan assumption 35, issue 267): decals show at camera zoom >= 1.5, between default 1 and default max 2. */

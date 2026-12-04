@@ -11,13 +11,13 @@ const parent = document.querySelector<HTMLElement>("#scene")!;
 const status = document.querySelector<HTMLElement>("#status")!;
 const params = new URLSearchParams(location.search);
 const reports: unknown[] = [];
-// The page's world presentation: its pack carries materials, so the client lights the scene; a
-// snapshot naming the `-lantern` pack also places a lantern at the marker.
+// The page's world presentation: the client lights every scene its record presents; a snapshot
+// naming the `-lantern` pack also places a lantern at the marker.
 const record = (id: string, effects: unknown[]) => ({
   presentation: {
     presentationVersion: 1, assetManifestVersion: 3, pack: { id, version: "1.0.0" }, bindings: [], effects,
   },
-  drawable: [], materials: {},
+  drawable: [],
   activity: { families: [], moving: "walk", shelter: "shelter", arrived: "eat", seeking: "sniff" },
 });
 const presentations = decodeWorldPresentations({ presentationVersion: 1, presentations: [

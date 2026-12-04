@@ -1,4 +1,11 @@
-import { decodeSceneMaterialDelivery, type SceneMaterialDelivery } from "@clockgrove/asset-formats";
+import {
+  type AssetSemantic,
+  decodeSpriteAtlas,
+  decodeSpriteManifest,
+  type SpriteAtlas,
+  type SpriteManifest,
+  spriteFrames,
+} from "@clockgrove/asset-formats";
 import type {
   ObjectId,
   ScenePatch,
@@ -31,13 +38,10 @@ import {
   tierCeiling,
 } from "./quality-tier.js";
 import {
-  type AtlasTextureFormat,
-  atlasTextureLoader,
   type ContentFailure,
   contentLoaders,
   disposeContent,
   floorDepth,
-  loadModel,
   materialTextures,
   type RendererContent,
   type RendererContentInstance,
@@ -57,8 +61,6 @@ import {
   framePosition,
   INTERPOLATION_MS,
   isNight,
-  MATERIAL_DELIVERY_BUDGET,
-  materialPageCost,
   movement,
   objectSurfacePoint,
   type PickCycle,
@@ -67,39 +69,33 @@ import {
   type SceneIntent,
   type SceneOcclusionReveal,
   type ScenePlacement,
-  selectMaterialRendition,
   shownEffects,
   surfaceLook,
   type WorldSceneAdapter,
 } from "./world-scene-adapter.js";
 
+type PageTexture = THREE.Texture<{ readonly width: number; readonly height: number }>;
+/** One frame of a hand-off sprite: its rect in page pixels and the page texture that holds it. */
 interface AtlasFrame {
-  /** Set when the frame continues the strip on a later page; otherwise on the listing page. */
-  readonly atlasId?: string;
   readonly x: number;
   readonly y: number;
   readonly width: number;
   readonly height: number;
+  readonly texture: PageTexture;
 }
-interface AtlasAnimation {
-  readonly material?: SceneMaterialDelivery;
-  readonly density?: number;
+/** A hand-off sprite (still, loop or animation): its atlas frames and its manifest's facts. */
+interface AtlasEntry {
   readonly assetId: string;
   readonly animationFamily: string;
+  /** The frame pixel that sits on the entity's position (Assetgrove's: feet on the bottom row). */
   readonly anchor: { readonly x: number; readonly y: number };
   readonly footprint: { readonly width: number; readonly depth: number };
+  /** Opaque bounds of the union of all frames, in frame pixels. */
+  readonly bounds: SpriteManifest["bounds"];
+  readonly semantic?: AssetSemantic;
+  readonly accessibilityLabel?: string;
   readonly frames: readonly AtlasFrame[];
-  readonly durationMs: number | null;
-}
-/** A PNG page is an image texture; a KTX2 page is a CompressedTexture of transcoded blocks. */
-type PageTexture = THREE.Texture<{ readonly width: number; readonly height: number }>;
-/** A reviewed animation whose frames each hold the page texture their rect indexes. */
-interface AtlasEntry extends Omit<AtlasAnimation, "frames"> {
-  readonly frames: readonly (AtlasFrame & { readonly texture: PageTexture })[];
-}
-interface AtlasPage {
-  readonly image: HTMLImageElement;
-  readonly animations: readonly AtlasAnimation[];
+  readonly durationMs: number;
 }
 interface Visual {
   readonly placement: ScenePlacement;
@@ -127,12 +123,8 @@ export interface SceneMetrics {
   effectCount: number;
   /** Every texture except the world's atlas pages: render targets, generated and content textures. */
   textureBytes: number;
-  /** The atlas page textures: each listed page and each selected material page, once. */
+  /** The atlas page textures: each page the hand-off's atlas index lists, once. */
   atlasTextureBytes: number;
-  /** How material pages upload: a compressed format this device samples, else PNG as RGBA8. */
-  materialTextureFormat: AtlasTextureFormat | "png" | undefined;
-  /** Material pages loaded from their PNG because the compressed page failed to load or transcode. */
-  materialTextureFallbacks: number;
   contentStatus: "none" | "loading" | "ready" | "failed";
   contentFailure: ContentFailure | undefined;
   contentFailures: number;
@@ -252,8 +244,8 @@ export const SCENE_QUALITY = {
 /** Decision: warm sources stay below 0.45 linear luminance; ACES exposure 1 and modest bloom retain hue. */
 export const EMISSIVE_LUMINANCE = { min: 0, max: 0.45 } as const;
 const ATLASES = worldShell.scene.atlases;
-/** The reviewed output's page index (packages/assets ATLAS_INDEX). */
-const ATLAS_INDEX = "atlases.json";
+/** The hand-off's atlas index, at its path relative to the hand-off root. */
+const ATLAS_INDEX = "atlas/sprites.json";
 const WIDTH = 640,
   HEIGHT = 400;
 const CAMERA_DISTANCE = 10000;
@@ -358,6 +350,10 @@ const FRAME_BUDGET_MS = 33.4; // scene-budgets.json's supported 30 fps floor.
 /** Largest minimum target is medium's 32² pixels; 54 B/px bounds all tier targets. */
 const MIN_TARGET_BYTES = 55_296;
 const ATLAS_REFETCHES = 1; // One cache-bypassing retry, then the text path.
+async function sha256Hex(bytes: BufferSource): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
 const SAGE = worldShell.scene.accent,
   PANEL = worldShell.scene.panel,
   TEXT = worldShell.scene.text;
@@ -434,8 +430,6 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
     effectCount: 0,
     textureBytes: 0,
     atlasTextureBytes: 0,
-    materialTextureFormat: undefined,
-    materialTextureFallbacks: 0,
     contentStatus: "none",
     contentFailure: undefined,
     contentFailures: 0,
@@ -484,10 +478,8 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
   private outputHeight = HEIGHT;
   private devicePixelRatio = 0;
   private resourceTextureBytes = 0;
-  /** One texture per reviewed page, filled only once every listed page has loaded and verified. */
+  /** One texture per hand-off page, filled only once every listed page has loaded and verified. */
   private atlasTextures: PageTexture[] = [];
-  /** Created on the first material animation; undefined when no compressed format is sampled. */
-  private materialLoader?: Promise<Awaited<ReturnType<typeof atlasTextureLoader>>>;
   private composer: THREE.RenderPipeline | undefined;
   private scenePass: ReturnType<typeof pass> | undefined;
   private labelPass: LabelPass | undefined;
@@ -558,11 +550,6 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
   private readonly environmentGrade = uniform(new THREE.Color(0xffffff));
   private lights: THREE.PointLight[] = [];
   private sky: THREE.DirectionalLight[] = [];
-  private materialPageTextures = new Map<string, PageTexture>();
-  private materialTransferBytes = 0;
-  /** Compressed pages that failed once; their PNG serves every later use. */
-  private failedCompressedPages = new Set<string>();
-  private transferHashes = new Set<string>();
   private ambient!: THREE.AmbientLight;
   private ground!: THREE.Mesh<THREE.PlaneGeometry, LitMaterial>;
   private reflections: Native[] = [];
@@ -826,12 +813,6 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
           backend: this.backend as "webgpu" | "webgl2",
           signal: this.contentAbort.signal,
           qualityTier: this.tier,
-          loadModel: (
-            gltf: Parameters<typeof loadModel>[0],
-            url: string,
-            entry: Parameters<typeof loadModel>[2],
-            tier: string,
-          ) => loadModel(gltf, url, entry, tier, this.contentAbort.signal),
           place: (object: THREE.Object3D, at: { x: number; y: number; elevation?: number }) => {
             const elevation = at.elevation ?? 0;
             object.position.set(
@@ -1039,49 +1020,31 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
     this.report({ name: "client_errors", category: "asset", value: 1 });
     this.unavailable("assets_unavailable");
   }
-  private async fetchAtlas(
-    page: string,
+  /** A hand-off file whose SHA-256 is `expected`; undefined when it is missing or altered. */
+  private async fetchVerified(
+    path: string,
     expected: string,
     init?: RequestInit,
-    extension: "png" | "ktx2" = "png",
   ): Promise<ArrayBuffer | undefined> {
     try {
-      const response = await fetch(`/${page}.${extension}`, init);
+      const response = await fetch(`/${path}`, init);
       if (!response.ok) return;
       const bytes = await response.arrayBuffer();
-      const digest = await crypto.subtle.digest("SHA-256", bytes);
-      const hash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
-      if (hash !== expected) return;
-      if (!this.transferHashes.has(hash)) {
-        this.transferHashes.add(hash);
-        this.materialTransferBytes += bytes.byteLength;
-      }
-      return bytes;
+      return (await sha256Hex(bytes)) === expected ? bytes : undefined;
     } catch {
       return;
     }
   }
-  /** One page's animations and its digest-verified image; undefined when either is unusable. */
-  private async loadPage(page: string): Promise<AtlasPage | undefined> {
-    const response = await fetch(`/${page}.animations.json`);
-    if (!response.ok) return;
-    const source = await response.text();
-    this.materialTransferBytes += new TextEncoder().encode(source).byteLength;
-    const manifest = JSON.parse(source) as {
-      animations: AtlasAnimation[];
-      image?: { sha256?: unknown };
-    };
-    const expected = manifest.image?.sha256;
-    if (
-      !Array.isArray(manifest.animations) ||
-      typeof expected !== "string" ||
-      !/^[0-9a-f]{64}$/.test(expected)
-    )
-      return;
-    let bytes = await this.fetchAtlas(page, expected);
+  /** One page's digest-verified PNG; undefined when it is unusable after one cache-bypassing refetch. */
+  private async loadPage(
+    page: SpriteAtlas["textures"][number],
+  ): Promise<HTMLImageElement | undefined> {
+    const path = `atlas/${page.image}`;
+    const expected = page.checksums[page.image] as string;
+    let bytes = await this.fetchVerified(path, expected);
     for (let attempt = 0; !bytes && attempt < ATLAS_REFETCHES && !this.destroyed; attempt++) {
       this.report({ name: "asset_cache", category: "failed", value: 1 });
-      bytes = await this.fetchAtlas(page, expected, { cache: "reload" });
+      bytes = await this.fetchVerified(path, expected, { cache: "reload" });
     }
     if (!bytes || this.destroyed) return;
     const url = URL.createObjectURL(new Blob([bytes], { type: "image/png" }));
@@ -1095,156 +1058,20 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
     } finally {
       URL.revokeObjectURL(url);
     }
-    return { image, animations: manifest.animations };
+    return image.width === page.size.w && image.height === page.size.h ? image : undefined;
   }
-  private async materialAnimation(
-    animation: AtlasAnimation,
-    legacy: AtlasEntry,
-  ): Promise<AtlasEntry> {
-    if (!animation.material) return legacy;
-    this.updateTextureBytes();
-    const material = decodeSceneMaterialDelivery(animation.material);
-    this.materialLoader ??= atlasTextureLoader(this.renderer).catch(() => {
-      // The loader module could not load: every page falls back to its PNG.
-      this.materialFallback();
-      return undefined;
-    });
-    const loader = await this.materialLoader;
-    if (this.destroyed) throw new Error("renderer retired");
-    this.metrics.materialTextureFormat = loader?.format ?? "png";
-    const remaining = () => {
-      this.updateTextureBytes();
-      return {
-        transferBytes: Math.max(
-          0,
-          MATERIAL_DELIVERY_BUDGET.transferBytes - this.materialTransferBytes,
-        ),
-        textureBytes: Math.max(
-          0,
-          MATERIAL_DELIVERY_BUDGET.textureBytes - this.metrics.atlasTextureBytes,
-        ),
-      };
-    };
-    const rendition = selectMaterialRendition(
-      material,
-      this.pixelRatio(),
-      remaining(),
-      ["albedo"],
-      loader !== undefined,
-    );
-    if (!rendition) return legacy;
-    const albedo = rendition.channels.albedo;
-    const encoding = albedo.encoding ?? "srgb";
-    const pages = albedo.pages ?? [
-      { atlasId: albedo.frames[0]?.atlasId, image: albedo.image, compressed: albedo.compressed },
-    ];
-    const textures = new Map<string, PageTexture>();
-    for (const page of pages) {
-      if (!page.atlasId) throw new Error("material page identity missing");
-      const compressedKey = `${page.compressed.sha256}/${encoding}`;
-      const pngKey = `${page.image.sha256}/${encoding}`;
-      let texture =
-        (loader && this.materialPageTextures.get(compressedKey)) ||
-        this.materialPageTextures.get(pngKey);
-      if (!texture) {
-        let key = pngKey;
-        if (loader && !this.failedCompressedPages.has(page.compressed.sha256)) {
-          // A missing or altered file, a transcoder that fails to load, a worker out of memory or
-          // an unexpected size costs this page its compression, not the scene its assets.
-          try {
-            texture = await this.compressedPage(loader.ktx2, { ...page, atlasId: page.atlasId });
-            key = compressedKey;
-          } catch (error) {
-            if (this.destroyed) throw error;
-            this.failedCompressedPages.add(page.compressed.sha256);
-            this.materialFallback();
-          }
-        }
-        if (!texture) {
-          if (loader) {
-            // The rendition was chosen at compressed cost; its PNG must still fit at RGBA8.
-            const cost = materialPageCost(page, false);
-            const left = remaining();
-            if (cost.transferBytes > left.transferBytes || cost.textureBytes > left.textureBytes)
-              return legacy;
-          }
-          texture = await this.pngPage(page.atlasId, page.image.sha256);
-          if (
-            texture.image.width !== page.image.width ||
-            texture.image.height !== page.image.height
-          )
-            throw new Error("material dimensions differ");
-        }
-        texture.colorSpace = encoding === "linear" ? THREE.NoColorSpace : THREE.SRGBColorSpace;
-        texture.magFilter = THREE.NearestFilter;
-        texture.minFilter = THREE.LinearFilter;
-        texture.generateMipmaps = false;
-        texture.needsUpdate = true;
-        this.atlasTextures.push(texture);
-        this.materialPageTextures.set(key, texture);
-      }
-      textures.set(page.atlasId, texture);
-    }
-    const frames = albedo.frames.map((frame) => ({
-      ...frame,
-      texture: textures.get(frame.atlasId ?? pages[0]!.atlasId!),
-    }));
-    if (!frames.every((frame) => frame.texture)) throw new Error("material frame page missing");
-    return { ...animation, density: rendition.density, frames: frames as AtlasEntry["frames"] };
-  }
-  private materialFallback(): void {
-    this.metrics.materialTextureFallbacks += 1;
-    this.report({ name: "asset_cache", category: "failed", value: 1 });
-  }
-  private async pngPage(atlasId: string, sha256: string): Promise<PageTexture> {
-    const bytes = await this.fetchAtlas(atlasId, sha256);
-    if (!bytes || this.destroyed) throw new Error("material albedo unavailable");
-    const url = URL.createObjectURL(new Blob([bytes], { type: "image/png" }));
-    const image = new Image();
-    try {
-      await new Promise<void>((resolve, reject) => {
-        image.onload = () => resolve();
-        image.onerror = reject;
-        image.src = url;
-      });
-    } finally {
-      URL.revokeObjectURL(url);
-    }
-    return new THREE.Texture(image);
-  }
-  /**
-   * A digest-verified KTX2 page, transcoded off the main thread to the device's format, whose
-   * dimensions and uploaded size are the ones its budget was charged for.
-   */
-  private async compressedPage(
-    ktx2: NonNullable<Awaited<ReturnType<typeof atlasTextureLoader>>>["ktx2"],
-    page: {
-      readonly atlasId: string;
-      readonly image: { readonly width: number; readonly height: number; readonly bytes: number };
-      readonly compressed: { readonly sha256: string; readonly bytes: number };
-    },
-  ): Promise<PageTexture> {
-    const bytes = await this.fetchAtlas(page.atlasId, page.compressed.sha256, undefined, "ktx2");
-    if (!bytes || this.destroyed) throw new Error("material albedo unavailable");
-    const texture = await new Promise<THREE.CompressedTexture>((resolve, reject) =>
-      ktx2.parse(bytes, (texture) => resolve(texture as THREE.CompressedTexture), reject),
-    );
-    if (
-      this.destroyed ||
-      texture.mipmaps?.length !== 1 ||
-      texture.image.width !== page.image.width ||
-      texture.image.height !== page.image.height ||
-      THREE.TextureUtils.getByteLength(
-        texture.image.width,
-        texture.image.height,
-        texture.format,
-        texture.type,
-      ) !== materialPageCost(page, true).textureBytes
-    ) {
-      texture.dispose();
-      throw new Error("material albedo unavailable");
-    }
-    return texture as unknown as PageTexture;
+  /** A sprite's hand-off manifest, by the asset id and family the atlas index names for it. */
+  private async loadManifest(sprite: {
+    readonly assetId: string;
+    readonly animationFamily: string;
+  }): Promise<SpriteManifest | undefined> {
+    const response = await fetch(`/manifests/${sprite.assetId}/${sprite.animationFamily}.json`);
+    if (!response.ok) return;
+    const manifest = decodeSpriteManifest(await response.json());
+    return manifest.assetId === sprite.assetId &&
+      manifest.animationFamily === sprite.animationFamily
+      ? manifest
+      : undefined;
   }
 
   private async create(): Promise<void> {
@@ -1257,61 +1084,70 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
       const response = await fetch(`/${ATLAS_INDEX}`);
       if (!response.ok) return this.failAssets();
       const indexSource = await response.text();
-      this.materialTransferBytes += new TextEncoder().encode(indexSource).byteLength;
-      const names = (JSON.parse(indexSource) as { atlases?: unknown }).atlases;
-      if (
-        !Array.isArray(names) ||
-        names.length === 0 ||
-        new Set(names).size !== names.length ||
-        !names.every((name) => typeof name === "string" && /^[a-z0-9-]+$/.test(name))
-      )
-        return this.failAssets();
-      const pages = await Promise.all(names.map((name: string) => this.loadPage(name)));
+      const atlas = decodeSpriteAtlas(JSON.parse(indexSource));
+      if (atlas.textures.length === 0) return this.failAssets();
+      const sprites = Object.entries(atlas.meta.sprites);
+      const [images, manifests] = await Promise.all([
+        Promise.all(atlas.textures.map((page) => this.loadPage(page))),
+        Promise.all(sprites.map(([, sprite]) => this.loadManifest(sprite))),
+      ]);
       if (this.destroyed) return;
-      const keys = pages.flatMap((page) =>
-        (page?.animations ?? []).map((a) => `${a.assetId}/${a.animationFamily}`),
-      );
-      // Every page must load, and each animation appears on exactly one page.
-      if (pages.some((page) => !page) || new Set(keys).size !== keys.length)
+      if (images.some((image) => !image) || manifests.some((manifest) => !manifest))
         return this.failAssets();
       let bytes = 0;
-      const textures = new Map<string, PageTexture>();
-      (pages as AtlasPage[]).forEach(({ image }, n) => {
-        const texture = new THREE.Texture(image);
+      const textures = (images as HTMLImageElement[]).map((image) => {
+        const texture: PageTexture = new THREE.Texture(image);
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.magFilter = THREE.NearestFilter;
         texture.minFilter = THREE.LinearFilter;
         texture.generateMipmaps = false;
         texture.needsUpdate = true;
-        this.atlasTextures.push(texture);
-        textures.set(names[n] as string, texture);
         bytes += image.width * image.height * 4;
+        return texture;
       });
-      // A strip that continues onto later pages names each of its frames' pages.
-      for (const [n, { animations }] of (pages as AtlasPage[]).entries())
-        for (const animation of animations) {
-          const frames = animation.frames.map((frame) => ({
-            ...frame,
-            texture: textures.get(frame.atlasId ?? (names[n] as string)),
-          }));
-          if (!frames.every((frame) => frame.texture)) return this.failAssets();
-          this.atlas.set(
-            `${animation.assetId}/${animation.animationFamily}`,
-            await this.materialAnimation(animation, {
-              ...animation,
-              frames: frames as AtlasEntry["frames"],
-            }),
-          );
-        }
-      this.updateTextureBytes();
-      const digest = await crypto.subtle.digest(
-        "SHA-256",
-        new TextEncoder().encode(
-          JSON.stringify((pages as AtlasPage[]).map((page) => page.animations)),
-        ),
-      );
+      const entries = new Map<string, AtlasEntry>();
+      for (const [n, [key, sprite]] of sprites.entries()) {
+        const manifest = manifests[n] as SpriteManifest;
+        const frames = spriteFrames(atlas, key);
+        // The packer's frames are whole, upright copies of the manifest's frames.
+        if (
+          frames.length !== manifest.frames.count ||
+          frames.some(
+            ({ frame }) =>
+              frame.rotated ||
+              frame.trimmed ||
+              frame.frame.w !== manifest.frames.width ||
+              frame.frame.h !== manifest.frames.height,
+          )
+        )
+          return this.failAssets();
+        const id = `${sprite.assetId}/${sprite.animationFamily}`;
+        if (entries.has(id)) return this.failAssets();
+        entries.set(id, {
+          assetId: sprite.assetId,
+          animationFamily: sprite.animationFamily,
+          anchor: manifest.anchor,
+          footprint: manifest.footprint,
+          bounds: manifest.bounds,
+          ...(manifest.semantic === undefined ? {} : { semantic: manifest.semantic }),
+          ...(manifest.accessibilityLabel === undefined
+            ? {}
+            : { accessibilityLabel: manifest.accessibilityLabel }),
+          frames: frames.map(({ page, frame }) => ({
+            x: frame.frame.x,
+            y: frame.frame.y,
+            width: frame.frame.w,
+            height: frame.frame.h,
+            texture: textures[page] as PageTexture,
+          })),
+          durationMs: manifest.frames.durationMs,
+        });
+      }
+      const hash = await sha256Hex(new TextEncoder().encode(indexSource));
       if (this.destroyed) return;
-      const hash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+      this.atlasTextures.push(...textures);
+      this.atlas = entries;
+      this.updateTextureBytes();
       this.report({
         name: "asset_cache",
         category: "loaded",
@@ -1578,15 +1414,18 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
     });
   }
   private visual(placement: ScenePlacement, key: string | undefined): Visual {
+    const animation = key === undefined ? undefined : this.atlas.get(key);
     const label =
       this.projection?.entities.find((entity) => entity.objectId === placement.objectId)
-        ?.presentation.label ?? placement.objectId;
-    const animation = key === undefined ? undefined : this.atlas.get(key);
+        ?.presentation.label ??
+      animation?.accessibilityLabel ??
+      placement.objectId;
     return {
       placement,
       footprint: animation?.footprint ?? { width: 600, depth: 600 },
       anchor: animation?.anchor ?? { x: 8, y: 8 },
-      height: animation?.anchor.y ?? 0,
+      // The visible height above the anchor: from the top opaque row down to the anchor's row.
+      height: animation ? animation.anchor.y - animation.bounds.y + 1 : 0,
       label,
     };
   }
@@ -1620,9 +1459,8 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
       roughness: 1,
       depthWrite: false,
     });
-    const density = animation.density ?? 1;
-    const logicalWidth = frame.width / density,
-      logicalHeight = frame.height / density;
+    const logicalWidth = frame.width,
+      logicalHeight = frame.height;
     const geometry = spriteGeometry(logicalWidth, logicalHeight, animation.anchor);
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = name;
@@ -1652,7 +1490,7 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
       mesh.material.needsUpdate = true;
     }
     const image = frame.texture.image;
-    // A PNG page uploads flipped (row 0 at v = 1); a KTX2 page uploads top row first at v = 0.
+    // A PNG page uploads flipped (row 0 at v = 1).
     const flip = frame.texture.flipY;
     for (let i = 0; i < uv.count; i++) {
       const v = (frame.y + frame.height - (base[i * 2 + 1] ?? 0) * frame.height) / image.height;
@@ -2992,7 +2830,6 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
       }
     for (const texture of this.atlasTextures) texture.dispose();
     this.atlasTextures = [];
-    void this.materialLoader?.then((loader) => loader?.release()).catch(() => {});
     this.canvas?.remove();
     // Three r187 dispose awaits init, which rejects again when both backends are unavailable.
     void this.renderer?.dispose().catch(() => {});

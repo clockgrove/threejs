@@ -16,7 +16,7 @@ import {
 } from "../tests/support/local-world.mjs";
 
 const usage =
-  "Usage: node scripts/dev-world.mjs [--pack <pack-directory> --shell <shell-json> --assets <static-directory>] [--seed <text>] [--hours <hours>]";
+  "Usage: node scripts/dev-world.mjs [--pack <pack-directory> --shell <shell-json> --assets <handoff-directory>] [--seed <text>] [--hours <hours>]";
 /** The seed the world starts from unless --seed names another. */
 const DEFAULT_SEED = "dev-world";
 
@@ -59,7 +59,8 @@ try {
 
 // apps/web/vite.config.ts reads these when Vite loads it. Without --pack the world is the engine's
 // reference fixture, shown in the neutral shell unless this repository has a shell.json for it, and
-// drawn from this repository's presentation records for it (the config's default).
+// drawn from this repository's presentation records and the fixture's Assetgrove hand-off
+// (worlds/fixture/handoff), the config's defaults. --assets names another world's hand-off root.
 if (options.pack === undefined) {
   const packShell = path.join(root, "worlds/fixture/reference/shell.json");
   if (existsSync(packShell)) process.env.CLOCKGROVE_WORLD_SHELL ??= packShell;

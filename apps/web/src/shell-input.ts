@@ -11,7 +11,7 @@ export interface WorldShellInput {
   };
   readonly tokens: Readonly<Record<string, string>>;
   readonly scene: {
-    /** Load every atlas page the reviewed output's `atlases.json` index lists. */
+    /** Load the sprites of the world's hand-off: `atlas/sprites.json`, its pages and manifests. */
     readonly atlases: boolean;
     readonly accent: number;
     readonly panel: number;

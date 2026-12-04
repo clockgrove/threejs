@@ -21,15 +21,13 @@ async function serveShellOf(world, shellPack, options) {
 // protocol route puts it back into provisioning or failure, so S10's statuses are not reached here.
 it("arrives at a ready world and refuses a hash-mismatched atlas", async () => {
   const exitCode = await withLocalWorld({ seed: "arrival-truth-reference" }, async (world) => {
-    const atlas = await readFile(path.join(root, "worlds/fixture/assets/reviewed/world.png"));
-    const manifest = JSON.parse(
-      await readFile(
-        path.join(root, "worlds/fixture/assets/reviewed/world.animations.json"),
-        "utf8",
-      ),
-    );
-    // The expected side is the committed manifest; one flipped byte is a corrupt copy.
-    expect(manifest.image.sha256).toMatch(/^[0-9a-f]{64}$/u);
+    const handoff = path.join(root, "worlds/fixture/handoff/atlas");
+    const atlas = await readFile(path.join(handoff, "sprites-0.png"));
+    const sheet = JSON.parse(await readFile(path.join(handoff, "sprites.json"), "utf8"));
+    // The expected side is the hand-off's committed checksum; one flipped byte is a corrupt copy.
+    const [page] = sheet.textures;
+    expect(page.image).toBe("sprites-0.png");
+    expect(page.checksums[page.image]).toMatch(/^[0-9a-f]{64}$/u);
     const damaged = Buffer.from(atlas);
     damaged[damaged.length - 1] ^= 0xff;
     const shell = await serveShellOf(world, "fixture/reference", {
@@ -66,7 +64,7 @@ it("arrives at a ready world and refuses a hash-mismatched atlas", async () => {
           await request.fulfill({ response, json: directory });
         });
         await page.route(
-          (url) => url.pathname === "/world.png",
+          (url) => url.pathname === "/atlas/sprites-0.png",
           (request) =>
             served++ < damagedCopies
               ? request.fulfill({ status: 200, contentType: "image/png", body: damaged })

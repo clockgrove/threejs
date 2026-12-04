@@ -1,10 +1,8 @@
 import {
   decodePackPresentation,
-  decodeSceneMaterialDelivery,
   type PackPresentation,
   type PackPresentationBinding,
   type PackSurfacePresentation,
-  type SceneMaterialDelivery,
   type SurfaceDecalBudgets,
   type SurfaceTierTreatments,
   surfaceDecalRefusal,
@@ -24,12 +22,11 @@ import {
 
 /**
  * One world's presentation record, as its `runtime.json` lists it: the pack's presentation, the
- * drawable `asset/family` pairs, the generated materials by `asset/family` and the activity families.
+ * drawable `asset/family` pairs and the activity families.
  */
 export interface WorldPresentation {
   readonly presentation: PackPresentation;
   readonly drawable: readonly string[];
-  readonly materials?: Readonly<Record<string, SceneMaterialDelivery>>;
   readonly activity: {
     readonly families: readonly string[];
     readonly moving: string;
@@ -73,8 +70,6 @@ export function decodeWorldPresentations(value: unknown): WorldPresentation[] {
         throw new ContractDecodeError(`${path}.activity.${key}`, "expected string");
       return field;
     };
-    const materials =
-      v.materials === undefined ? undefined : object(v.materials, `${path}.materials`);
     return {
       presentation,
       drawable: strings(v.drawable, `${path}.drawable`),
@@ -85,16 +80,6 @@ export function decodeWorldPresentations(value: unknown): WorldPresentation[] {
         arrived: word("arrived"),
         seeking: word("seeking"),
       },
-      ...(materials === undefined
-        ? {}
-        : {
-            materials: Object.fromEntries(
-              Object.entries(materials).map(([key, material]) => [
-                key,
-                decodeSceneMaterialDelivery(material, `${path}.materials.${key}`),
-              ]),
-            ),
-          }),
     };
   });
 }
@@ -287,9 +272,7 @@ function lookSurfaces(
 }
 
 /** One projected object drawn by its pack: its asset, the family it draws now and its label. */
-export type LookedBinding = Omit<PackPresentationBinding, "material"> & {
-  readonly material?: SceneMaterialDelivery;
-};
+export type LookedBinding = PackPresentationBinding;
 /** One sound the scene cues for a projected actor, from the pack's audio events. */
 export interface SceneSoundCue {
   readonly objectId: ObjectId;
@@ -384,10 +367,9 @@ function sceneAudio(
 
 /**
  * The look of `projection` under the record of its installed pack: each projected object's binding
- * in its activity's family (when the pack draws it) with that family's material, the sound cues, a
- * puddle at the floored midpoint of every route, a lantern or window at its projected object's pose,
- * lighting when the record carries materials and the surfaces' look when it presents surfaces. No
- * record, no look.
+ * in its activity's family (when the pack draws it), the sound cues, a puddle at the floored
+ * midpoint of every route, a lantern or window at its projected object's pose, the lighting and the
+ * surfaces' look when it presents surfaces. No record, no look.
  */
 export function lookScene(
   projection: SceneProjection,
@@ -449,13 +431,7 @@ export function lookScene(
         family !== undefined && record.drawable.includes(`${pack.assetId}/${family}`)
           ? family
           : pack.animationFamily;
-      const { material: _material, ...binding } = pack;
-      const material =
-        record.materials?.[`${pack.assetId}/${animationFamily}`] ??
-        (animationFamily === pack.animationFamily ? pack.material : undefined);
-      return material === undefined
-        ? { ...binding, animationFamily }
-        : { ...binding, animationFamily, material };
+      return { ...pack, animationFamily };
     });
   const audio =
     record.presentation.audio === undefined
@@ -472,17 +448,12 @@ export function lookScene(
     surfaces === undefined || presented === undefined
       ? undefined
       : lookSurfaces(surfaces, presented, (id) => labels.get(id) ?? id);
-  const lit =
-    record.materials !== undefined ||
-    record.presentation.bindings.some((item) => item.material !== undefined);
   return {
     ...facts,
     presentationBindings,
     ...(audio === undefined ? {} : { audio }),
     ...(looked === undefined ? {} : { surfaces: looked }),
     ...(effects.length === 0 ? {} : { effects }),
-    ...(lit
-      ? { lighting: defaultSceneLighting(projection.simulationTime, projection.weather, effects) }
-      : {}),
+    lighting: defaultSceneLighting(projection.simulationTime, projection.weather, effects),
   };
 }

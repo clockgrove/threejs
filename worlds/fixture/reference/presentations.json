@@ -284,6 +284,9 @@
           "soundtrack": {
             "assetId": "fixture-soundtrack"
           },
+          "variantSets": {
+            "fixture-footstep": ["fixture-footstep-1", "fixture-footstep-2", "fixture-footstep-3"]
+          },
           "events": [
             {
               "event": "step",

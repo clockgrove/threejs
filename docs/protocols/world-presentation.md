@@ -26,7 +26,7 @@ supplies a world's inputs through the environment variables below. The engine's 
 the deliberate test-world exception: its art and presentation records are this repository's
 `worlds/fixture` (the records in `worlds/fixture/reference/presentations.json`, since the engine's
 feed names no assets), and its packs and `runtime.json` are read from the pinned engine checkout
-under `.clockgrove/worlds/fixture`. Its reviewed art and presentation records are the defaults when
+under `.clockgrove/worlds/fixture`. Its Assetgrove hand-off (`worlds/fixture/handoff`) and presentation records are the defaults when
 no input names a world.
 
 ## Browser shell v1
@@ -34,15 +34,15 @@ no input names a world.
 Set `CLOCKGROVE_WORLD_SHELL` to the absolute path of a JSON document before starting Vite or
 building the web app. The same input is compiled into the browser and used for the HTML title.
 Without it the shell uses its neutral default, with no atlas. Set `CLOCKGROVE_WORLD_ASSETS`
-to the world's reviewed static-asset directory, the asset build's output: the `atlases.json`
-index and each page's PNG and animation JSON it lists. Frame positions live only in that atlas
-index; a world's asset manifests (asset-manifest version 3, written by Assetgrove's `manifest`
-hand-off preset from the world's template) describe each asset and carry no atlas position, and
-their `palette` is in the order Assetgrove writes it, or absent when the world's
-[style profile](../../packages/asset-formats/README.md#world-asset-style-profile) leaves colour unrestricted
-([asset manifests](../../packages/asset-formats/README.md#asset-manifests-and-pack-presentation)). An explicit path must name an existing directory; relative paths resolve from
-Vite's working directory. Without this input the shell serves the fixture's
-`worlds/fixture/assets/reviewed`. Set `CLOCKGROVE_WORLD_PRESENTATION` to the world's
+to the root of the world's Assetgrove hand-off, which the `assetgrove` CLI writes. Vite serves it
+as is, and every served URL is a path relative to that root: the atlas index `atlas/sprites.json`
+and its page PNGs, each sprite's manifest `manifests/<assetId>/<animationFamily>.json`, each
+sound's manifest `manifests/<assetId>/audio.json` and the audio renditions under
+`source/<assetId>/`. Frame positions live only in the atlas index; a sprite's manifest describes
+the asset (frames, anchor, bounds, footprint, semantic and accessibility label) and carries no atlas
+position. An explicit path must name an existing directory; relative paths resolve from
+Vite's working directory. Without this input the shell serves the fixture's hand-off,
+`worlds/fixture/handoff`. Set `CLOCKGROVE_WORLD_PRESENTATION` to the world's
 `runtime.json` (or any JSON document `{"presentationVersion": 1, "presentations": [...]}` of the
 records described under [Presentation records](#presentation-records)); only `presentationVersion` and
 `presentations` are compiled into the browser. Vite refuses a malformed record at startup, naming
@@ -52,11 +52,11 @@ For example, from an external world repository beside a checkout of this reposit
 
 ```sh
 CLOCKGROVE_WORLD_SHELL="$PWD/worlds/sample/shell.json" \
-CLOCKGROVE_WORLD_ASSETS="$PWD/assets/reviewed" \
+CLOCKGROVE_WORLD_ASSETS="$PWD/worlds/sample/handoff" \
 CLOCKGROVE_WORLD_PRESENTATION="$PWD/worlds/sample/runtime.json" \
   pnpm --dir ../threejs --filter @clockgrove/web dev
 CLOCKGROVE_WORLD_SHELL="$PWD/worlds/sample/shell.json" \
-CLOCKGROVE_WORLD_ASSETS="$PWD/assets/reviewed" \
+CLOCKGROVE_WORLD_ASSETS="$PWD/worlds/sample/handoff" \
 CLOCKGROVE_WORLD_PRESENTATION="$PWD/worlds/sample/runtime.json" \
   pnpm --dir ../threejs --filter @clockgrove/web build
 ```
@@ -70,7 +70,7 @@ The document has these required fields:
 | `copy.worldLabel`, `copy.chooseWorld`, `copy.stopped` | Plain text world selector and error labels. |
 | `copy.provisioning`, `copy.ready` | Plain text readiness messages, preserving each world's place terminology. |
 | `tokens` | CSS property/value map; only versioned `--cg-v1-*` token names are accepted. Missing properties inherit neutral defaults. The prefix is the initial token ABI, independent of the world's identity. |
-| `scene.atlases` | `true` to load every atlas page listed in the reviewed output's `atlases.json` index, which the asset build writes; `false` for neutral geometry without an atlas. |
+| `scene.atlases` | `true` to load every atlas page the hand-off's `atlas/sprites.json` index lists, and each sprite's manifest; `false` for neutral geometry without an atlas. |
 | `scene.accent`, `scene.panel` | Integer RGB colors used by renderer selection graphics. |
 | `scene.text` | Renderer label color. |
 | `scene.camera` | Optional renderer-neutral `{ minZoom, maxZoom }` for the fixed isometric camera. Both factors must be finite and positive (the 640-pixel logical width divided by `minZoom` must also stay finite), with `minZoom <= 1 <= maxZoom`. Omission preserves 0.75–2. Initial framing remains zoom 1; no rotation is exposed. |
@@ -98,7 +98,7 @@ in the checkout). From the world repository:
 
 ```sh
 node ../threejs/scripts/dev-world.mjs \
-  --pack worlds/sample --shell worlds/sample/shell.json --assets assets/reviewed
+  --pack worlds/sample --shell worlds/sample/shell.json --assets worlds/sample/handoff
 ```
 
 Supply all three options together. Paths resolve from the caller's working directory, so the
@@ -126,16 +126,16 @@ For Raccoon World's repository layout, run the complete session from its checkou
 
 ```sh
 node ../threejs/scripts/dev-world.mjs \
-  --pack worlds/raccoons --shell worlds/raccoons/shell.json --assets assets/reviewed
+  --pack worlds/raccoons --shell worlds/raccoons/shell.json --assets worlds/raccoons/handoff
 ```
 
-The selected pack's adjacent `runtime.json` supplies its presentation records. Hydrate that
-repository's reviewed art before starting the session. To check the themed shell build in its
+The selected pack's adjacent `runtime.json` supplies its presentation records. `--assets` names
+that repository's Assetgrove hand-off root; pull its Git LFS objects before starting the session. To check the themed shell build in its
 CI job after the engine's [pinned conformance recipe](https://github.com/clockgrove/clockgrove/blob/ff58e189b0df9316ae3a77c5bcf1a40c42c5192d/packages/simulator/docs/conformance.md#world-repository-ci-recipe):
 
 ```sh
 CLOCKGROVE_WORLD_SHELL="$PWD/worlds/raccoons/shell.json" \
-CLOCKGROVE_WORLD_ASSETS="$PWD/assets/reviewed" \
+CLOCKGROVE_WORLD_ASSETS="$PWD/worlds/raccoons/handoff" \
 CLOCKGROVE_WORLD_PRESENTATION="$PWD/worlds/raccoons/runtime.json" \
   pnpm --dir ../threejs --filter @clockgrove/web build
 ```
@@ -153,7 +153,7 @@ world's runtime, shell and assets together:
 ```sh
 node ../threejs/scripts/capture-world.mjs \
   --pack worlds/sample --shell worlds/sample/shell.json \
-  --assets assets/reviewed --out tests/visual
+  --assets worlds/sample/handoff --out tests/visual
 ```
 
 This needs the same pinned native-runtime and browser toolchain as the visual suite, in addition
@@ -296,15 +296,6 @@ detected against whichever backend the renderer selected; the GLTF loader is wir
 the same pinned Meshopt decoder. No external decoder CDN or second rendering library is needed. The composition root owns
 publication and access to these static assets.
 
-A reviewed model whose look-dev images (groom maps, textures, eyes) sit beside its `.glb` is loaded
-with `context.loadModel(gltf, url, models[assetId], context.qualityTier)`, where `models[assetId]` is
-that model's `models.json` entry. The tier name is matched by equality against the entry's `tiers`
-keys, so those keys must be the names the world passes: `low`, `medium` and `high` when it passes
-`context.qualityTier`. A tier without an entry, including a free-form profile name such as `phone`
-that the world never passes, draws the top-level `groom`, `textures` and `eyes`. Images the tier does
-not draw are never requested, so a phone that never draws fur never downloads fur maps. Models with
-embedded images load unchanged.
-
 A browser automation tool can wait for both the page's ready marker and `data-content="ready"`,
 wait for a rendered canvas, and
 capture `page.locator("canvas").screenshot({ path: "frame.png" })`. Choose environment before
@@ -386,27 +377,27 @@ its scene label, for example "The cedar's bark is scratched; most recently by Ke
 When that actor is not projected the sentence names no one; who left the mark is the journal's
 answer under its own authority. Every value is a function of state and these records, so replay and
 catch-up draw the same picture. The reference fixture binds its cedar bark, fence path, porch boards
-and garden bed in `presentation.json` and `runtime.json`.
+and garden bed in `presentations.json` and `runtime.json`.
 
 ## World audio (#474)
 
 A world's audio is presentation data, like its art: a looped soundtrack and character sounds tied to
-what its actors do. Each clip is an audio asset manifest validated by the asset pipeline
-([audio](../../packages/assets/docs/pipeline.md#audio)), which ships only Ogg Opus and AAC-LC
-renditions. The pack's presentation binds them through its optional `audio` field
+what its actors do. Each sound is an audio manifest in the world's Assetgrove hand-off,
+`manifests/<assetId>/audio.json`, naming its Opus and AAC renditions and its `loop`. The pack's
+presentation binds them through its optional `audio` field
 ([pack presentation](../../packages/asset-formats/README.md#asset-manifests-and-pack-presentation)): a `soundtrack` and
 pack-declared actor `events`, each fired by the actor's committed state rather than by its art:
 `move` while its movement is active, optionally repeating every `everyMs` simulated milliseconds from
 the movement's start, or `arrive` once as it comes to stand at its selected action's target, either
 optionally limited to selected-action kinds (`actions`, for example `["seek-food"]`). Each plays a
-sound or a variant set with a drop `priority`. An actor makes its sounds whether or not its world's
+sound or a variant set (named in `audio.variantSets`) with a drop `priority`. An actor makes its sounds whether or not its world's
 atlas holds a `walk` or `eat` strip for it. Nothing in the binding names a species or world. The
 fixture binds a `step` event (`move`, every 400 ms, the `fixture-footstep` set) and an `eat` event
 (`arrive` on `seek-food`, `fixture-eat`).
 
-The asset build copies the binding, the clips' playback facts and the world's per-tier voice and
-decoded-memory budgets into the reviewed output's `audio.json`, which the browser reads beside
-`atlases.json` from `CLOCKGROVE_WORLD_ASSETS`. The journal carries no audio: a sound is an ephemeral
+The browser builds its audio index from these presentations and each named sound's
+`audio.json`, read from `CLOCKGROVE_WORLD_ASSETS`; the per-tier voice and decoded-memory budgets
+are the client's own. The journal carries no audio: a sound is an ephemeral
 reaction, never state.
 
 The runtime carries only facts: each projected actor's movement (with its `status`, start and end)
@@ -417,14 +408,14 @@ and event whose trigger holds, carrying the simulated moment it began and, for a
 event, its interval and end ([presentation records](#presentation-records)). The browser
 ([web scene, world audio](../../apps/web/docs/scene.md#world-audio-474)) plays every cue moment that
 falls between two committed projections it applied, so a replay of the same projections plays the
-same sounds at the same simulated moments, whatever patches carried them. A world whose reviewed
-output has no `audio.json` plays nothing and shows no mute control. The text path is unchanged.
+same sounds at the same simulated moments, whatever patches carried them. A world whose presentations
+name no sound plays nothing and shows no mute control. The text path is unchanged.
 
 ## Presentation records
 
 A world's presentation records are a JSON array, the `presentations` of its `runtime.json`. Each
 record contains `presentation` (the versioned `PackPresentation` document), `drawable` (available
-`assetId/animationFamily` pairs), optional `materials`, and `activity` (the families whose strips
+`assetId/animationFamily` pairs) and `activity` (the families whose strips
 follow actor activity and the `moving`, `shelter`, `arrived`, `seeking` replacement families). The
 runtime never reads them. The web client loads them (`CLOCKGROVE_WORLD_PRESENTATION`, above),
 validates each `presentation` with `decodePackPresentation` from
@@ -439,11 +430,9 @@ The client derives the look in `apps/web/src/scene-look.ts` from the record whos
   `moving` while its movement is active, `shelter` on a `seek-shelter` activity, `arrived` on any
   other activity once at its target, `seeking` before; none on `stay` or without an activity. A
   family the record's `drawable` lacks keeps the binding's own family.
-- Materials: each binding takes `materials["<assetId>/<animationFamily>"]`, else the pack binding's
-  `material` when the family is the binding's own.
 - Effects and lighting: a puddle at the floored midpoint of every route, a lantern or window at its
-  projected object's pose; the scene is lit only when the record has `materials` or a binding
-  `material`.
+  projected object's pose; every scene with a record is lit (`defaultSceneLighting`, below), so
+  content lights, shadows, lamps and day and night do not depend on the art.
 - Sound cues: a `move` event cues every projected actor with a movement, from its start until it
   ends; an `arrive` event cues an actor whose movement completed at its activity's target. An
   event's `actions` limit it to those activities. Cues follow event order, then the feed's entity
@@ -487,7 +476,7 @@ scene pixels before the low-tier label composite; the optional environment also 
 report lamps through dawn/dusk consistently with their fading visible effects.
 
 `defaultSceneLighting(simulationTime, weather, effects)` in `apps/web/src/scene-look.ts` is the
-web client's pure presentation default for material worlds and offline compositions. It uses a canonical 86,400,000 ms period (the existing
+web client's pure presentation default for every looked scene and offline compositions. It uses a canonical 86,400,000 ms period (the existing
 scene clock convention), normalized for negative times, smooth daylight transitions centred on
 06:00 and 18:00, warm horizon colours, and inverse-daylight lamp intensity. It never reads wall time.
 The two-hour transition and colour palette are visual policy decisions for #184, not simulation

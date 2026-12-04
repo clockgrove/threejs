@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import {
   applyScenePatch,
   decodeScenePatch,
@@ -9,32 +9,37 @@ import { expect, it } from "vitest";
 import { decodeWorldPresentations, type LookedScene, lookScene } from "../src/scene-look.js";
 import {
   AUDIO_MUTED_KEY,
+  type AudioIndex,
   attachFirstGesture,
-  decodeAudioIndex,
+  loadAudioIndex,
   soundsBetween,
   WorldAudio,
 } from "../src/world-audio.js";
 
 const read = (url: string) => readFileSync(new URL(url, import.meta.url), "utf8");
-const reviewed = "../../../worlds/fixture/assets/reviewed/";
-const rawIndex = JSON.parse(read(`${reviewed}audio.json`));
+/** The hand-off root, as the client's server serves it. */
+const handoff = new URL("../../../worlds/fixture/handoff/", import.meta.url);
 const golden = JSON.parse(read("./fixtures/scene-snapshot.json")).payload;
 const presentations = decodeWorldPresentations(
   JSON.parse(read("../../../worlds/fixture/reference/presentations.json")),
 );
 /** The client's look of a committed projection: its cues come from its facts and the record. */
 const look = (projection: SceneProjection): LookedScene => lookScene(projection, presentations);
+/** The index the client builds from the world's presentations and its hand-off's sound manifests. */
+const loadedIndex = await loadAudioIndex(presentations, async (input) => {
+  const file = new URL(`.${String(input)}`, handoff);
+  return existsSync(file) ? new Response(readFileSync(file)) : new Response(null, { status: 404 });
+});
+if (!loadedIndex) throw new Error("the fixture world has no audio");
+const baseIndex: AudioIndex = loadedIndex;
 const wire = (value: unknown) =>
   JSON.parse(JSON.stringify(value, (_k, v) => (typeof v === "bigint" ? v.toString() : v)));
-const withIndex = (edit: (index: typeof rawIndex) => void) => {
-  const copy = structuredClone(rawIndex);
+type Mutable<T> = { -readonly [K in keyof T]: Mutable<T[K]> };
+const withIndex = (edit: (index: Mutable<AudioIndex>) => void): AudioIndex => {
+  const copy = structuredClone(baseIndex) as Mutable<AudioIndex>;
   edit(copy);
   return copy;
 };
-const soundtrackPath = (media: string) =>
-  rawIndex.assets["fixture-soundtrack"].renditions.find((r: { mediaType: string }) =>
-    r.mediaType.startsWith(media),
-  ).path;
 
 const T0 = 10_000n;
 const HALL = { frameId: "hall-frame", frameVersion: 1 };
@@ -100,7 +105,7 @@ function viaPatch(previous: SceneProjection, next: SceneProjection): SceneProjec
 }
 /** The (moment, event, asset) list a client replaying `steps` in order hears. */
 function heard(steps: SceneProjection[]) {
-  const index = decodeAudioIndex(rawIndex);
+  const index = baseIndex;
   const lastPick = new Map<string, string>();
   return steps.flatMap((next, i) =>
     soundsBetween(i === 0 ? undefined : look(steps[i - 1]!), look(next), index, lastPick).map(
@@ -142,7 +147,7 @@ const param = (): Param => ({
 
 function rig(
   options: {
-    index?: unknown;
+    index?: AudioIndex;
     opus?: boolean;
     store?: Map<string, string>;
     /** How many resume() calls the context needs before it runs (a phone may refuse the first). */
@@ -204,14 +209,16 @@ function rig(
     close: async () => {},
   };
   const store = options.store ?? new Map<string, string>();
-  const audio = new WorldAudio(decodeAudioIndex(options.index ?? rawIndex), {
+  const audio = new WorldAudio(options.index ?? baseIndex, {
     createContext: () => {
       contexts++;
       return context as unknown as AudioContext;
     },
     fetch: async (path) => {
       fetched.push(path);
-      const bytes = new Uint8Array(readFileSync(new URL(`${reviewed}${path}`, import.meta.url)));
+      // The rendition is in the hand-off; the fake decoder needs only distinct bytes, not its audio.
+      if (!existsSync(new URL(path, handoff))) throw new Error(`no ${path} in the hand-off`);
+      const bytes = new Uint8Array(1);
       paths.set(bytes.buffer, path);
       return bytes.buffer;
     },
@@ -233,7 +240,7 @@ function rig(
     gains: () => kind("gain"),
     soundtrack: () => kind("source").find((n) => n.loop),
     shots,
-    heardAssets: () => shots().map((s) => s.buffer?.path.split(".")[0]),
+    heardAssets: () => shots().map((s) => s.buffer?.path.split("/").at(-1)?.split(".")[0]),
     startTimes: () => shots().map((s) => s.started?.[0]),
     at: (s: Fake) =>
       ["positionX", "positionY", "positionZ"].map((k) => s.targets[0]?.[k as "positionX"].value),
@@ -281,36 +288,33 @@ it("resumes a context the first touch left suspended on the next gesture, then s
   expect([count, r.contexts(), r.resumes()]).toEqual([2, 1, 2]);
 });
 
-it("loops the soundtrack from the rendition the browser decodes, padded for m4a", async () => {
+it("loops the soundtrack at its manifest's loop points in the rendition the browser decodes", async () => {
   const opus = rig();
   opus.audio.present(look(projection(0n)));
   await opus.audio.start();
   const [master, music, effects] = opus.gains();
-  expect(opus.fetched[0]).toBe(soundtrackPath("audio/ogg"));
+  // The manifest loops master frames 0 to 96 000 at 48 kHz; each rendition adds its encoder delay.
+  const opusPad = 312 / 48000;
+  expect(opus.fetched[0]).toBe("source/fixture-soundtrack/fixture-soundtrack.opus");
   expect(opus.soundtrack()).toMatchObject({
     loop: true,
-    loopStart: 0.5,
-    loopEnd: 2.5,
-    started: [0, 0],
+    loopStart: opusPad,
+    loopEnd: 2 + opusPad,
+    started: [0, opusPad],
     targets: [music],
   });
   expect(master?.targets).toEqual([opus.destination]);
   expect(music?.targets).toEqual([master]);
   expect(effects?.targets).toEqual([master]);
 
-  const pad = 1024 / 44100;
-  const aac = rig({
-    opus: false,
-    index: withIndex((i) => {
-      i.assets["fixture-soundtrack"].renditions[1].paddingStartFrames = 1024;
-    }),
-  });
+  const pad = 1024 / 48000;
+  const aac = rig({ opus: false });
   aac.audio.present(look(projection(0n)));
   await aac.audio.start();
-  expect(aac.fetched[0]).toBe(soundtrackPath("audio/mp4"));
+  expect(aac.fetched[0]).toBe("source/fixture-soundtrack/fixture-soundtrack.m4a");
   expect(aac.soundtrack()).toMatchObject({
-    loopStart: 0.5 + pad,
-    loopEnd: 2.5 + pad,
+    loopStart: pad,
+    loopEnd: 2 + pad,
     started: [0, pad],
   });
 });
@@ -402,27 +406,27 @@ it("picks the same variants at the same moments whenever the gesture or unmute c
 });
 
 it("decodes by declared event priority and evicts on a tier downgrade", async () => {
-  // Soundtrack 576 000 B + eat 57 600 B as Opus at 48 kHz mono float; a footstep is 23 040 B.
+  // As 48 kHz mono float: soundtrack 384 000 B, eat 57 600 B, footsteps 11 660, 12 028 and 12 088 B.
   const ranked = rig({
     index: withIndex((i) => {
-      i.tiers.low.decodedBytes = 633_600;
-      i.presentations[0].events[0].priority = 30;
+      i.tiers.low.decodedBytes = 410_000;
+      for (const id of i.variantSets["fixture-footstep"] ?? []) i.priorities[id] = 30;
     }),
   });
   ranked.audio.present(look(projection(0n)));
   await ranked.audio.start();
-  expect(ranked.fetched.filter((p) => p.startsWith("fixture-footstep-")).length).toBe(2);
-  expect(ranked.fetched.some((p) => p.startsWith("fixture-eat"))).toBe(false);
+  expect(ranked.fetched.filter((p) => p.startsWith("source/fixture-footstep-")).length).toBe(2);
+  expect(ranked.fetched.some((p) => p.startsWith("source/fixture-eat/"))).toBe(false);
 
   const tiers = rig({
     index: withIndex((i) => {
-      i.tiers.low.decodedBytes = 600_000;
+      i.tiers.low.decodedBytes = 420_000;
     }),
   });
   tiers.audio.setTier("high");
   tiers.audio.present(look(projection(1300n)));
   await tiers.audio.start();
-  expect(tiers.fetched.some((p) => p.startsWith("fixture-eat"))).toBe(true);
+  expect(tiers.fetched.some((p) => p.startsWith("source/fixture-eat/"))).toBe(true);
   tiers.audio.setTier("low");
   tiers.audio.present(look(projection(1600n)));
   expect(tiers.heardAssets()).toEqual([]);
@@ -450,7 +454,7 @@ it("drops or steals sounds over the voice budget and drops clips the memory budg
 
   const bytes = rig({
     index: withIndex((i) => {
-      i.tiers.low.decodedBytes = 600_000;
+      i.tiers.low.decodedBytes = 420_000;
     }),
   });
   bytes.audio.present(look(projection(0n)));
@@ -461,7 +465,7 @@ it("drops or steals sounds over the voice budget and drops clips the memory budg
   bytes.audio.present(look(projection(1600n)));
   bytes.audio.present(look(projection(2000n)));
   expect(bytes.audio.droppedSounds - before).toBe(1);
-  expect(bytes.fetched.some((p) => p.startsWith("fixture-eat"))).toBe(false);
+  expect(bytes.fetched.some((p) => p.startsWith("source/fixture-eat/"))).toBe(false);
   expect(bytes.heardAssets()).not.toContain("fixture-eat");
 });
 
