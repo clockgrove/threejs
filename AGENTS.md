@@ -30,7 +30,7 @@ These rules apply to human and agent contributors alike. [README.md](README.md) 
 ## Art comes in through Assetgrove
 
 - The client draws and plays the world from its Assetgrove hand-off: the fixture world's is `worlds/fixture/handoff`, and an external world's is the root `CLOCKGROVE_WORLD_ASSETS` names. Nothing else here holds or builds art.
-- New art comes in only through `assetgrove` (`@clockgrove/assetgrove` 0.3.5, profile `.assetgrove/profile.json`), which writes the hand-off; never edit it by hand. Its binaries are Git LFS. CI's fast tier runs `assetgrove atlas check` and `assetgrove library check` on it ([CONTRIBUTING.md](CONTRIBUTING.md#art)).
+- New art comes in only through `assetgrove` (`@clockgrove/assetgrove` 0.3.6, profile `.assetgrove/profile.json`), which writes the hand-off; never edit it by hand. Its binaries are Git LFS. CI's fast tier runs `assetgrove atlas check` and `assetgrove library check` on it ([CONTRIBUTING.md](CONTRIBUTING.md#art)).
 
 ## Copy formats, never import them
 

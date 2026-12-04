@@ -56,10 +56,10 @@ jobs:
 
       # Art enters only through Assetgrove: its hand-off must match its sources and profile.
       - name: Check the hand-off atlas
-        run: npx @clockgrove/assetgrove@0.3.5 atlas check --target . --profile .assetgrove/profile.json
+        run: npx @clockgrove/assetgrove@0.3.6 atlas check --target . --profile .assetgrove/profile.json
 
       - name: Check the asset library
-        run: npx @clockgrove/assetgrove@0.3.5 library check
+        run: npx @clockgrove/assetgrove@0.3.6 library check
 
       - name: Check
         run: pnpm check
