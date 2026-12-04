@@ -56,6 +56,7 @@ const scope = {
 };
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   vi.useRealTimers();
   useSceneView.getState().select(undefined);
   useEntityFocus.getState().focus(undefined);
@@ -63,6 +64,9 @@ afterEach(() => {
 
 it("observes socket revisions, recovers gaps and supplies renderer-neutral 3D selection", async () => {
   vi.useFakeTimers();
+  // The reconnect delay is jittered by Math.random; at its lower end a (1 s, 2 s] delay lands on 1 s
+  // under fake timers. A fixed draw makes the delays 0.75 of their bound, so the timing assertions hold.
+  vi.spyOn(Math, "random").mockReturnValue(0.5);
   const transport = vi.fn();
   vi.stubGlobal("fetch", transport);
   const fixture = sceneSession(() => useSceneView.getState().select(undefined));
