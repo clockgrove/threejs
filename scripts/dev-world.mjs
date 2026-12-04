@@ -1,12 +1,19 @@
 // `pnpm dev:world`: the pinned engine's local world (`.clockgrove/scripts/dev-world.mjs`) run as a
-// process, with this repository's shell and the test world's art served against it on Vite. It
-// prints the address to open and the owner's and player's credentials. Ctrl-C, SIGTERM or a closed
+// process, with this repository's shell and the test world's art served on Vite from the shell's own
+// origin, which the world names (`--client-origin`); the shell reaches the world directly, with no
+// proxy. It prints the address to open and the owner's and player's tokens to sign in with. Ctrl-C, SIGTERM or a closed
 // terminal (SIGHUP) closes Vite, then stops the world with SIGTERM, which removes its database.
 import { existsSync } from "node:fs";
 import { stat } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { root, serveShell, startLocalWorld, worldRoute } from "../tests/support/local-world.mjs";
+import {
+  reserveShellPort,
+  root,
+  serveShell,
+  startLocalWorld,
+  worldRoute,
+} from "../tests/support/local-world.mjs";
 
 const usage =
   "Usage: node scripts/dev-world.mjs [--pack <pack-directory> --shell <shell-json> --assets <static-directory>] [--seed <text>] [--hours <hours>]";
@@ -51,12 +58,11 @@ try {
 }
 
 // apps/web/vite.config.ts reads these when Vite loads it. Without --pack the world is the engine's
-// reference fixture, shown in the neutral shell unless this repository has a shell.json for it.
+// reference fixture, shown in the neutral shell unless this repository has a shell.json for it, and
+// drawn from this repository's presentation records for it (the config's default).
 if (options.pack === undefined) {
   const packShell = path.join(root, "worlds/fixture/reference/shell.json");
   if (existsSync(packShell)) process.env.CLOCKGROVE_WORLD_SHELL ??= packShell;
-  const presentation = path.join(root, ".clockgrove/worlds/fixture/reference/runtime.json");
-  if (existsSync(presentation)) process.env.CLOCKGROVE_WORLD_PRESENTATION ??= presentation;
 } else {
   process.env.CLOCKGROVE_WORLD_SHELL = options.shell;
   process.env.CLOCKGROVE_WORLD_ASSETS = options.assets;
@@ -93,10 +99,14 @@ const onSignal = () => {
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(signal, onSignal);
 
 try {
+  // The preferred port 5173 moves to a free one when it is taken, so a second session can run beside
+  // the first; the world names the shell's origin on it before the shell starts.
+  const shellPort = await reserveShellPort(5173);
   world = await startLocalWorld({
     seed: options.seed,
     pack: options.pack,
     hours: options.hours,
+    shellPort,
     inheritStderr: true,
     signal: starting.signal,
   });
@@ -116,9 +126,7 @@ world.exited.then(async (code) => {
 if (requested) await stop();
 
 try {
-  // The preferred port 5173 moves to the next free one (strictPort is off), so a second session can
-  // run beside the first.
-  shell = await serveShell(world, { port: 5173 });
+  shell = await serveShell(world);
 } catch (error) {
   process.stderr.write(`${error.message}\n`);
   // Claim the stop first, so the world's exit below is not taken for a clean one: a failed start
@@ -132,7 +140,7 @@ else
   say(
     `\nLocal world: ${world.pack.id}@${world.pack.version} (seed "${world.seed}", ${world.scope.worldId} / ${world.scope.spaceId})\n` +
       `  Open:    ${shell.url}${worldRoute(world.scope)}\n` +
-      `  Sign in: paste one of these in "Local session credential":\n` +
+      `  Sign in: paste one of these tokens in "Local session credential" (kept in memory only):\n` +
       `           owner   ${world.owner.credential}\n` +
       `           player  ${world.player.credential}\n` +
       `  Stop:    Ctrl-C; the world's database is temporary and removed on exit.\n\n`,

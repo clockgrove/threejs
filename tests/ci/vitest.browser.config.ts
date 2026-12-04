@@ -20,6 +20,7 @@ export default defineConfig({
     include: [
       "tests/e2e/arrival-truth.journey.browser.test.mjs",
       "tests/e2e/conversation-states.journey.browser.test.mjs",
+      "tests/e2e/research.journey.browser.test.mjs",
       "tests/accessibility/text-path.journey.browser.test.mjs",
       // World content drawn by the product renderer on both backends, under SwiftShader.
       "tests/ci/renderer-content.journey.browser.test.mjs",

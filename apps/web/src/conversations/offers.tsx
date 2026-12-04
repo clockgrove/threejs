@@ -1,5 +1,6 @@
 import { type OfferChoice, offerCheckoutHref, type ShownOffer } from "@clockgrove/contracts";
 import { useEffect, useState } from "react";
+import { refusalText } from "../refusals.js";
 import type { SceneSession } from "../scene-api.js";
 
 /**
@@ -37,7 +38,8 @@ export function ConversationOffers({
       live = false;
     };
   }, [session, sessionId]);
-  if (refused !== undefined) return <p role="status">Offers unavailable ({refused}).</p>;
+  if (refused !== undefined)
+    return <p role="status">Offers unavailable ({refusalText(refused)}).</p>;
   if (offers.length === 0) return null;
   const choose = async (offerId: string) => {
     setRefused(undefined);

@@ -10,6 +10,7 @@ import {
 } from "@clockgrove/contracts";
 import { useId, useState } from "react";
 import { ConversationPanel } from "./conversations/conversation-panel.js";
+import { refusalText } from "./refusals.js";
 import type { SceneSession } from "./scene-api.js";
 import { useSelectionQuery } from "./scene-queries.js";
 import { whyOpener } from "./why.js";
@@ -138,7 +139,7 @@ export function InteractionCard({
               <input value={draft} onChange={(event) => setDraft(event.target.value)} />
             </label>
             <button type="submit">Say aloud</button>
-            {talkRefusal && <p role="status">Say refused: {talkRefusal}</p>}
+            {talkRefusal && <p role="status">Say refused: {refusalText(talkRefusal)}</p>}
           </form>
         </>
       )}
@@ -165,7 +166,7 @@ function enabled(summary: InteractionSummary, kind: InteractionActionKind): bool
 function InfluenceStages({ outcome }: { readonly outcome: Outcome }) {
   const stages = ["Proposed: offer submitted"];
   if (outcome !== "proposed") {
-    if ("refused" in outcome) stages.push(`Influence refused: ${outcome.refused}`);
+    if ("refused" in outcome) stages.push(`Influence refused: ${refusalText(outcome.refused)}`);
     else if (outcome.status === "rejected") stages.push(`Rejected: ${outcome.reason}`);
     else
       stages.push(

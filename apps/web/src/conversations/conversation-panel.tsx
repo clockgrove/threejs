@@ -13,6 +13,7 @@ import {
 } from "@clockgrove/contracts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Portrait } from "../portrait.js";
+import { refusalText } from "../refusals.js";
 import type { ActivationSummary, SceneSession } from "../scene-api.js";
 import { useSelectionQuery } from "../scene-queries.js";
 import { useEntityRail } from "../scene-state.js";
@@ -271,8 +272,18 @@ export function ConversationPanel({
     if (!selectedId) return;
     let live = true;
     void session.inspectActivations(actorId).then((found) => {
-      if (live && !("refused" in found))
-        setDeferred(found.filter((a) => a.status === "deferred" && a.sessionId === selectedId));
+      if (!live || "refused" in found) return;
+      setDeferred(found.filter((a) => a.status === "deferred" && a.sessionId === selectedId));
+      // A turn the actor started itself in this conversation (a pending activation, such as queued
+      // research waiting for its tool) is tracked like one this tab sent: its durable status shows
+      // its state until it settles. A turn this tab already tracks keeps the panel.
+      const waiting = found.find(
+        (a) => a.status === "pending" && a.sessionId === selectedId && a.messageId !== undefined,
+      );
+      if (waiting?.messageId === undefined || running.current) return;
+      running.current = true;
+      setTurn({ sessionId: selectedId, messageId: waiting.messageId });
+      setInFlight(true);
     });
     const load = () => {
       const seen = lifecycle.current.count;
@@ -731,7 +742,7 @@ export function ConversationPanel({
           </form>
         )}
       </>
-      {refusal && <p role="status">Conversation refused: {refusal}</p>}
+      {refusal && <p role="status">Conversation refused: {refusalText(refusal)}</p>}
     </section>
   );
 }

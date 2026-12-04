@@ -78,6 +78,8 @@ export interface ActivationSummary {
   readonly sessionId: string;
   readonly status: string;
   readonly outcome: string;
+  /** The turn the activation runs, once it has one (a pending activation's waiting turn). */
+  readonly messageId?: string;
 }
 
 /** Session storage, reached lazily: a context without it throws, which the turns tolerate. */
@@ -641,6 +643,7 @@ export class SceneSession {
               sessionId: item.sessionId,
               status: item.status,
               outcome: item.outcome,
+              ...(typeof item.messageId === "string" ? { messageId: item.messageId } : {}),
             },
           ]
         : [],
