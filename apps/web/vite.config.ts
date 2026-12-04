@@ -9,14 +9,12 @@ const shell = process.env.CLOCKGROVE_WORLD_SHELL
   ? readWorldShell(JSON.parse(readFileSync(process.env.CLOCKGROVE_WORLD_SHELL, "utf8")))
   : neutralShell;
 // The world's presentation records, from which the client derives effects, lighting and materials;
-// unset, the pinned engine's fixture world's, as the assets below default to this repository's
-// reviewed art for that world.
+// unset, this repository's records for the pinned engine's fixture world, as the assets below
+// default to this repository's reviewed art for that world. The engine's feed names no assets.
 const { presentationVersion, presentations } = JSON.parse(
   readFileSync(
     process.env.CLOCKGROVE_WORLD_PRESENTATION ??
-      fileURLToPath(
-        new URL("../../.clockgrove/worlds/fixture/reference/runtime.json", import.meta.url),
-      ),
+      fileURLToPath(new URL("../../worlds/fixture/reference/presentations.json", import.meta.url)),
     "utf8",
   ),
 );
@@ -37,19 +35,23 @@ const publicDir =
 if (assets !== undefined && (!assets.trim() || !statSync(publicDir).isDirectory()))
   throw new Error(`CLOCKGROVE_WORLD_ASSETS must name a directory: ${assets}`);
 
-// A running world's origin (the `origin` of the engine's local world ready line): the dev server
-// forwards the runtime's routes, its auth routes among them, and the scene socket to it, so the shell
-// and the world share one origin.
+// A running world's origin (the `origin` of the engine's local world ready line), which the shell
+// reaches directly from its own origin: no proxy stands in front of the world, so the world must
+// name the shell's origin (`--client-origin`). Unset, the shell takes the page's own origin.
 const world = process.env.CLOCKGROVE_WORLD_ORIGIN;
+if (world !== undefined && new URL(world).origin !== world)
+  throw new Error(
+    `CLOCKGROVE_WORLD_ORIGIN must be an origin, such as http://127.0.0.1:8787: ${world}`,
+  );
 
 export default defineConfig({
   oxc: { jsx: { runtime: "automatic" } },
   define: {
     __WORLD_SHELL__: JSON.stringify(shell),
     __WORLD_PRESENTATION__: JSON.stringify(presentation),
+    ...(world === undefined ? {} : { __WORLD_ORIGIN__: JSON.stringify(world) }),
   },
   publicDir,
-  ...(world === undefined ? {} : { server: { proxy: { "/v1": { target: world, ws: true } } } }),
   plugins: [
     {
       name: "explicit-content-decoders",

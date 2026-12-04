@@ -12,6 +12,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, expect, it, vi } from "vitest";
 import { WorldClockHud } from "../src/hud.js";
+import { refusalText } from "../src/refusals.js";
 import type { SceneSession } from "../src/scene-api.js";
 import { sceneStatusText } from "../src/scene-projection.js";
 import { useSceneStateProjection, WORLD_STATUS_REFRESH_MS } from "../src/scene-queries.js";
@@ -56,23 +57,29 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
-function beginReply(action: () => void) {
+/**
+ * Answers the next request with a reply given later. The SDK asks the credential provider for a
+ * token before each request, so the request is sent a turn after `action`; it is awaited here, so
+ * each reply goes to the request its action sent.
+ */
+async function beginReply(action: () => void) {
   const pending = Promise.withResolvers<Response>();
   vi.mocked(fetch).mockReturnValueOnce(pending.promise);
   action();
+  await vi.advanceTimersByTimeAsync(0);
   return async (value: unknown) => {
     pending.resolve(value instanceof Response ? value : Response.json(value));
     await vi.advanceTimersByTimeAsync(0);
   };
 }
-const reply = (value: unknown, action: () => void) => beginReply(action)(value);
+const reply = async (value: unknown, action: () => void) => (await beginReply(action))(value);
 const Projection = ({ session }: { readonly session: SceneSession }) =>
   createElement("output", null, useSceneStateProjection(session).scene?.revision);
 async function observing() {
   vi.useFakeTimers();
   vi.stubGlobal("fetch", vi.fn());
   const fixture = sceneSession();
-  fixture.session.replace("observer", scope);
+  fixture.session.replace(scope);
   await fixture.deliver(scene);
   return fixture;
 }
@@ -90,7 +97,7 @@ it("makes committed projection and entity query state authoritative, refreshing 
   queries.setQueryData(["living-scene", "projection"], updated);
   expect(renderToStaticMarkup(createElement(Projection, { session }))).toBe("<output>11</output>");
   queries.setQueryData(["living-scene", "projection"], committed);
-  const pending = beginReply(() => session.select(first.objectId));
+  const pending = await beginReply(() => session.select(first.objectId));
   expect(queries.getQueryState(session.getSelectionKey())?.status).toBe("pending");
   expect(session.getSelectionSnapshot().status).toBe("loading");
   await pending(first);
@@ -118,18 +125,18 @@ it("makes committed projection and entity query state authoritative, refreshing 
     error: { status: 503 },
   });
   expect(session.getSelectionSnapshot().status).toBe("unavailable");
-  const stale = beginReply(() => session.select(first.objectId));
+  const stale = await beginReply(() => session.select(first.objectId));
   await reply(second, () => session.select(second.objectId));
   await stale(first);
   expect(session.getSelectionSnapshot()).toEqual(selectionOf(second));
-  session.replace(undefined, undefined);
+  session.replace(undefined);
 });
 
 it("keeps Why query evidence and failures authoritative across close and history replacement", async () => {
   const { session } = await observing();
   const { queries } = session;
   await reply(first, () => session.select(first.objectId));
-  const pending = beginReply(() => session.explain(why.commandId));
+  const pending = await beginReply(() => session.explain(why.commandId));
   expect(queries.getQueryState(session.getWhyKey())?.status).toBe("pending");
   expect(session.getWhySnapshot().status).toBe("loading");
   await pending(why);
@@ -141,12 +148,12 @@ it("keeps Why query evidence and failures authoritative across close and history
   const unavailable = decodeRecordedWhy({ ...why, traces: { status: "unavailable", drafts: [] } });
   queries.setQueryData(session.getWhyKey(), unavailable);
   expect(session.getWhySnapshot().value).toEqual(unavailable);
-  const closed = beginReply(() => session.explain(why.commandId));
+  const closed = await beginReply(() => session.explain(why.commandId));
   session.explain(undefined);
   await closed(why);
   expect(session.getWhySnapshot().status).toBe("none");
   expect(queries.getQueryCache().findAll({ queryKey: ["living-scene", "why"] })).toEqual([]);
-  const obsolete = beginReply(() => session.explain(why.commandId));
+  const obsolete = await beginReply(() => session.explain(why.commandId));
   await reply(first, () => session.earlierActions());
   await reply(new Response(null, { status: 429 }), () => session.explain(why.commandId));
   await obsolete(new Response(null, { status: 401 }));
@@ -159,7 +166,7 @@ it("keeps Why query evidence and failures authoritative across close and history
   expect(session.getSnapshot().scene).toEqual(scene);
   await reply(new Response(null, { status: 503 }), () => session.explain(why.commandId));
   expect(session.getWhySnapshot().status).toBe("unavailable");
-  session.replace(undefined, undefined);
+  session.replace(undefined);
 });
 
 it("retires scope and credential lifetimes, refusal and sign-out without late interference", async () => {
@@ -180,7 +187,9 @@ it("retires scope and credential lifetimes, refusal and sign-out without late in
     [401, scene],
     [403, decodeLivingScene({ ...scene, spaceId: "other" })],
   ] as const) {
-    session.replace("observer", scope);
+    // The refusal below signs the player out; the player signs in again.
+    fixture.signIn.enter("observer");
+    session.replace(scope);
     const current = await fixture.deliver(scene);
     await reply(first, () => session.select(first.objectId));
     await reply(why, () => session.explain(why.commandId));
@@ -189,11 +198,13 @@ it("retires scope and credential lifetimes, refusal and sign-out without late in
     vi.mocked(fetch).mockReturnValueOnce(late.promise);
     if (status === 401) session.select(first.objectId);
     else session.explain(why.commandId);
+    // The request is sent once the provider gave its token.
+    await vi.advanceTimersByTimeAsync(0);
     const closed = Promise.withResolvers<void>();
     Object.defineProperty(current.socket, "closed", { value: closed.promise });
     const oldClose = current.socket.onclose;
-    session.replace("intermediate", scope);
-    session.replace("replacement", { tenantId, worldId, timelineId, spaceId });
+    session.replace(scope);
+    session.replace({ tenantId, worldId, timelineId, spaceId });
     expect(view()).toEqual([undefined, "none", "none"]);
     closed.reject(new Error("retired socket close failed"));
     oldClose?.();
@@ -221,11 +232,14 @@ it("retires scope and credential lifetimes, refusal and sign-out without late in
       "none",
     ]);
     expect(keys()).toEqual([["living-scene", "projection"]]);
+    // A refused credential signs the player out: the game's provider gives no token any more.
+    expect(fixture.signIn.signedIn()).toBe(false);
   }
-  session.replace("observer", scope);
+  fixture.signIn.enter("observer");
+  session.replace(scope);
   await fixture.deliver(scene);
-  const late = beginReply(() => session.select(first.objectId));
-  session.replace(undefined, undefined);
+  const late = await beginReply(() => session.select(first.objectId));
+  session.replace(undefined);
   await late(first);
   expect(view()).toEqual([undefined, "none", "none"]);
   expect(keys()).toEqual([["living-scene", "projection"]]);
@@ -247,7 +261,7 @@ it("sends the selected entity's marks read once, over the selection's idle query
       '{"tenantId":"tenant-q","worldId":"world-q","timelineId":"timeline-q","spaceId":"space-q","version":1,"privacyClass":"public_scene","target":{"objectId":"a"},"bounds":{"moments":16,"scanEvents":4000},"status":"read","scanned":{"from":"1","to":"9"},"reachesStart":true,"zones":[{"zoneId":"bark","host":{"kind":"object","objectId":"a"},"marks":1,"moments":[{"eventId":"e","commandId":"c","partitionSequence":"9","simulationTime":"20","kind":"interacted","actorId":"b","interactionId":"scratch","leftMark":true}],"more":0}]}',
     ),
   );
-  const pending = beginReply(() => session.loadMarks(key));
+  const pending = await beginReply(() => session.loadMarks(key));
   session.loadMarks(key);
   await pending(marks);
   const calls = vi.mocked(fetch).mock.calls;
@@ -263,7 +277,7 @@ it("sends the selected entity's marks read once, over the selection's idle query
   expect(session.getMarksSnapshot()).toEqual({ status: "ready", value: marks });
   session.loadMarks(key);
   expect(calls).toHaveLength(2);
-  session.replace(undefined, undefined);
+  session.replace(undefined);
 });
 
 it("opens a region-hosted zone's moments by zoneId from the text path, and closes them on sign-out", async () => {
@@ -303,7 +317,7 @@ it("opens a region-hosted zone's moments by zoneId from the text path, and close
     );
   expect(text()).toContain("The porch is muddy.");
   expect(text()).toContain('aria-pressed="false">Why: moments of porch-boards</button>');
-  const pending = beginReply(() => session.openZoneMarks("porch-boards"));
+  const pending = await beginReply(() => session.openZoneMarks("porch-boards"));
   expect(session.getZoneMarksSnapshot().status).toBe("loading");
   await pending(marks);
   const calls = vi.mocked(fetch).mock.calls;
@@ -317,7 +331,7 @@ it("opens a region-hosted zone's moments by zoneId from the text path, and close
   expect(text()).toContain('aria-pressed="true">Why: moments of porch-boards</button>');
   expect(text()).toContain("worn by traffic; b; interaction track");
   expect(text()).toContain("Flashback moment 9");
-  session.replace(undefined, undefined);
+  session.replace(undefined);
   expect(session.getZoneMarksSnapshot().status).toBe("none");
   expect(
     session.queries.getQueryCache().findAll({ queryKey: ["living-scene", "zone-marks"] }),
@@ -355,11 +369,11 @@ it("shows a world mode set without a revision: the status is read again on an in
     queryFn: ({ signal }) => session.readWorldStatus(session.getIntent(), scope, signal),
     staleTime: Number.POSITIVE_INFINITY,
   });
-  const first = beginReply(() => observer.subscribe(() => undefined));
+  const first = await beginReply(() => observer.subscribe(() => undefined));
   await first(status());
   expect([reads(), hud().includes("rw-world-mode")]).toEqual([1, false]);
   // The developer pauses the world; nothing commits, and the next interval shows it.
-  const second = beginReply(() => vi.advanceTimersByTime(WORLD_STATUS_REFRESH_MS));
+  const second = await beginReply(() => vi.advanceTimersByTime(WORLD_STATUS_REFRESH_MS));
   await second(status({ mode: "paused", reason: "subscription_lapsed" }));
   expect(reads()).toBe(2);
   expect(hud()).toContain(
@@ -367,10 +381,10 @@ it("shows a world mode set without a revision: the status is read again on an in
   );
   expect(hud()).toContain('data-run-state="running">Running</span>');
   // An Influence refused for the mode (here set to `read_only`) reads the status again at once.
-  const refusal = beginReply(() => {
+  const refusal = await beginReply(() => {
     void session.influence("a" as ObjectId, "water");
   });
-  const refetch = beginReply(() => undefined);
+  const refetch = await beginReply(() => undefined);
   await refusal(
     Response.json(
       { error: "world_mode_refused", mode: "read_only", reason: "maintenance" },
@@ -382,8 +396,68 @@ it("shows a world mode set without a revision: the status is read again on an in
   expect(hud()).toContain(
     'data-world-mode="read_only">Read-only: the world can be watched, not acted in (maintenance)</span>',
   );
-  const third = beginReply(() => vi.advanceTimersByTime(WORLD_STATUS_REFRESH_MS));
+  const third = await beginReply(() => vi.advanceTimersByTime(WORLD_STATUS_REFRESH_MS));
   await third(status());
   expect([reads(), hud().includes("rw-world-mode")]).toEqual([4, false]);
   observer.destroy();
+});
+
+it("signs the player out when the scene reports authorization_lost, keeping no stale scene", async () => {
+  const fixture = await observing();
+  const { session, signIn } = fixture;
+  expect(session.getSnapshot().scene).toEqual(scene);
+  // The world ends the scene connection with its token: the SDK reports authorization_lost.
+  fixture.sockets.at(-1)?.deny();
+  await vi.advanceTimersByTimeAsync(0);
+  expect([session.getSnapshot().status, session.getSnapshot().scene, signIn.signedIn()]).toEqual([
+    "Authorization lost",
+    undefined,
+    false,
+  ]);
+  // Nothing more is asked of the world without a new token.
+  expect(fixture.sockets).toHaveLength(1);
+});
+
+it("drops the token when the player signs out, keeping no scene", async () => {
+  const fixture = await observing();
+  const { session, signIn } = fixture;
+  expect(signIn.signedIn()).toBe(true);
+  session.signOut();
+  await vi.advanceTimersByTimeAsync(0);
+  expect([session.getSnapshot().scene, signIn.signedIn()]).toEqual([undefined, false]);
+  // The provider gives no token any more: nothing is sent to the world.
+  const sent = vi.mocked(fetch).mock.calls.length;
+  expect(await session.say(first.objectId, "hello")).toEqual({ refused: "not_signed_in" });
+  expect(vi.mocked(fetch).mock.calls).toHaveLength(sent);
+  expect(fixture.sockets).toHaveLength(1);
+});
+
+it("words refusals from the SDK's result codes and shows the server's own codes as sent", async () => {
+  const fixture = await observing();
+  const { session, signIn } = fixture;
+  const actor = first.objectId;
+  // The game's provider gives no token: nothing is sent, and the SDK answers not_signed_in.
+  signIn.signOut();
+  const unsigned = await session.say(actor, "hello");
+  expect(unsigned).toEqual({ refused: "not_signed_in" });
+  signIn.enter("observer");
+  // No answer at all, then an answer that is not one: the SDK's other two codes.
+  vi.mocked(fetch).mockRejectedValueOnce(new TypeError("network down"));
+  const unanswered = await session.say(actor, "hello");
+  vi.mocked(fetch).mockResolvedValueOnce(new Response("not json", { status: 502 }));
+  const unreadable = await session.say(actor, "hello");
+  vi.mocked(fetch).mockResolvedValueOnce(
+    Response.json({ error: "world_mode_refused" }, { status: 409 }),
+  );
+  const server = await session.say(actor, "hello");
+  expect(
+    [unsigned, unanswered, unreadable, server].map((answer) =>
+      "refused" in answer ? refusalText(answer.refused) : "accepted",
+    ),
+  ).toEqual([
+    "sign in to do this",
+    "the world did not answer; try again",
+    "the world's answer could not be read",
+    "world_mode_refused",
+  ]);
 });

@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
 import {
   decodeEntitySelection,
   decodeLivingScene,
   decodeOpaqueId,
+  decodeSceneProjection,
   encodeObserverSceneMessage,
 } from "@clockgrove/contracts";
 import { afterEach, expect, it, vi } from "vitest";
@@ -70,7 +72,7 @@ it("observes socket revisions, recovers gaps and supplies renderer-neutral 3D se
     const state = session.getSnapshot();
     notifications.push(`${state.status}|${state.scene?.revision}|${state.projection?.revision}`);
   });
-  session.replace("inspect-only", scope);
+  session.replace(scope);
   await vi.advanceTimersByTimeAsync(0);
   const establishing = sockets[0];
   if (!establishing) throw new Error("scene socket not opened");
@@ -370,7 +372,7 @@ it("observes socket revisions, recovers gaps and supplies renderer-neutral 3D se
     [1, "recovery", "asset_manifest_changed"],
     [1, "disconnect", "unsupported_protocol"],
   ]) {
-    session.replace("replacement-session", scope);
+    session.replace(scope);
     const refused = await fixture.deliver(advanced);
     refused.deliver(JSON.stringify({ protocolVersion, type, reason }));
     expect(session.getSnapshot().status).toBe("unavailable");
@@ -387,7 +389,7 @@ it("observes socket revisions, recovers gaps and supplies renderer-neutral 3D se
   });
   for (const type of ["snapshot", "patch"] as const)
     for (const field of ["audienceHash", "tenantId", "worldId", "timelineId", "spaceId"] as const) {
-      session.replace("observer", scope);
+      session.replace(scope);
       const current = await fixture.deliver(scene);
       const late = Promise.withResolvers<Response>();
       transport.mockReturnValue(late.promise);
@@ -412,22 +414,27 @@ it("observes socket revisions, recovers gaps and supplies renderer-neutral 3D se
       // Replace the same semantic identity everywhere in the wire fixture, including snapshot scope.
       const previous = field === "audienceHash" ? "session-test-audience" : scope[field];
       current.deliver(message.replaceAll(`"${field}":"${previous}"`, `"${field}":"other"`));
-      if (field === "audienceHash") expect(current.messages.at(-1)).toEqual(resumeMessage(null));
+      // A snapshot of another audience is that audience's whole projection and is taken as such;
+      // a patch of another audience asks for a fresh snapshot. Either way nothing read before the
+      // change survives.
+      const newAudience = field === "audienceHash";
+      const accepted = newAudience && type === "snapshot";
+      if (newAudience)
+        expect(current.messages.at(-1)).toEqual(
+          accepted ? ackMessage(scene.revision, 1) : resumeMessage(null),
+        );
+      const expected = accepted ? "ready" : newAudience ? "degraded" : "unavailable";
       expect(
-        `${session.getSnapshot().status}|${session.getSnapshot().scene}|${session.getSnapshot().projection}|${session.getSelectionSnapshot().status}|${session.getWhySnapshot().status}|${useSceneView.getState().selected}`,
-      ).toBe(
-        `${field === "audienceHash" ? "degraded" : "unavailable"}|undefined|undefined|none|none|undefined`,
-      );
+        `${session.getSnapshot().status}|${session.getSnapshot().scene === undefined}|${session.getSelectionSnapshot().status}|${session.getWhySnapshot().status}|${useSceneView.getState().selected}`,
+      ).toBe(`${expected}|${!accepted}|none|none|undefined`);
       expect(
         `${session.queries.getQueryState(selectionKey)}|${session.queries.getQueryState(whyKey)}`,
       ).toBe("undefined|undefined");
       late.resolve(new Response(null, { status: 403 }));
       await vi.advanceTimersByTimeAsync(0);
-      expect(session.getSnapshot().status).toBe(
-        field === "audienceHash" ? "degraded" : "unavailable",
-      );
+      expect(session.getSnapshot().status).toBe(expected);
     }
-  session.replace(undefined, undefined);
+  session.replace(undefined);
   stopEmphasis();
   stop();
   adapter.destroy();
@@ -437,5 +444,17 @@ it("observes socket revisions, recovers gaps and supplies renderer-neutral 3D se
   ]);
   adapter.pick(decodeOpaqueId("object-resident", "ObjectId"));
   expect(useSceneView.getState().selected).toBeUndefined();
-  session.replace(undefined, undefined);
+  session.replace(undefined);
+});
+
+it("keeps the renderer fixture page's committed snapshot decodable by the pinned engine", () => {
+  // The browser journeys draw this snapshot (worlds/fixture/renderer/main.ts); one the engine's
+  // decoder refuses leaves the fixture page without a first render.
+  const committed = JSON.parse(
+    readFileSync(
+      new URL("../../../worlds/fixture/renderer/snapshot.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  expect(String(decodeSceneProjection(committed).revision)).toBe(committed.revision);
 });

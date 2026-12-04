@@ -13,6 +13,7 @@ import {
 } from "@clockgrove/contracts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Portrait } from "../portrait.js";
+import { refusalText } from "../refusals.js";
 import type { ActivationSummary, SceneSession } from "../scene-api.js";
 import { useSelectionQuery } from "../scene-queries.js";
 import { useEntityRail } from "../scene-state.js";
@@ -129,8 +130,15 @@ export function ConversationPanel({
     recovered,
     result,
   });
+  // The actor's own turn in the open conversation (a pending activation): its state is shown from
+  // its durable status, read-only, while the panel's one tracked turn stays this tab's own.
+  const [actorTurn, setActorTurn] = useState<{ sessionId: string; messageId: string }>();
+  const [actorPhase, setActorPhase] = useState<string>();
+  const actorTurnState =
+    actorTurn && actorPhase ? turnStateLabel({ phase: actorPhase }) : undefined;
   // The turn's state and controls show only under the conversation it belongs to.
   const turnHere = turn === undefined || turn.sessionId === selectedId;
+  const shownTurnState = (turnHere && turnState) || actorTurnState;
   const inputIdOf = (messageId: string) =>
     messageId.endsWith(":reply") ? messageId.slice(0, -6) : messageId;
   const cancelTurn = async () => {
@@ -187,6 +195,36 @@ export function ConversationPanel({
       clearTimeout(timer);
     };
   }, [session, inFlight, turnId, statusOf]);
+
+  // The actor's own turn: its durable status names its phase until it settles, then the open
+  // conversation is re-read for its reply.
+  useEffect(() => {
+    if (!actorTurn) return;
+    let live = true;
+    let timer: ReturnType<typeof setTimeout>;
+    const read = async () => {
+      const status = await session.turnStatus(actorTurn.sessionId, actorTurn.messageId);
+      if (!live) return;
+      if (!("refused" in status)) {
+        if (TERMINAL_TURN_PHASES.includes(status.phase)) {
+          setActorTurn(undefined);
+          setActorPhase(undefined);
+          const page = await session.readConversation(actorTurn.sessionId);
+          if (!live || "refused" in page || chosen.current !== actorTurn.sessionId) return;
+          setMessages(page.messages);
+          setNext(page.nextAfterSequence);
+          return;
+        }
+        setActorPhase(status.phase);
+      }
+      timer = setTimeout(() => void read(), 1_000);
+    };
+    void read();
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [session, actorTurn]);
 
   /**
    * After a refusal, whether the durable turn is still running (an approval wait past the
@@ -268,11 +306,21 @@ export function ConversationPanel({
       setPhase(undefined);
     }
     setDeferred([]);
+    setActorTurn(undefined);
+    setActorPhase(undefined);
     if (!selectedId) return;
     let live = true;
     void session.inspectActivations(actorId).then((found) => {
-      if (live && !("refused" in found))
-        setDeferred(found.filter((a) => a.status === "deferred" && a.sessionId === selectedId));
+      if (!live || "refused" in found) return;
+      setDeferred(found.filter((a) => a.status === "deferred" && a.sessionId === selectedId));
+      // A turn the actor started itself in this conversation (a pending activation, such as queued
+      // research waiting for its tool) shows its durable state only: it is not this tab's turn, so
+      // it takes neither Send nor Cancel turn.
+      const waiting = found.find(
+        (a) => a.status === "pending" && a.sessionId === selectedId && a.messageId !== undefined,
+      );
+      if (waiting?.messageId !== undefined)
+        setActorTurn({ sessionId: selectedId, messageId: waiting.messageId });
     });
     const load = () => {
       const seen = lifecycle.current.count;
@@ -686,7 +734,7 @@ export function ConversationPanel({
           </div>
         )}
         <div aria-live="polite">
-          {turnHere && turnState && <p data-turn-state={turnState.key}>{turnState.label}</p>}
+          {shownTurnState && <p data-turn-state={shownTurnState.key}>{shownTurnState.label}</p>}
           {turnHere && provisional && (
             <p>
               <em>{name} is replying…</em> {provisional}
@@ -731,7 +779,7 @@ export function ConversationPanel({
           </form>
         )}
       </>
-      {refusal && <p role="status">Conversation refused: {refusal}</p>}
+      {refusal && <p role="status">Conversation refused: {refusalText(refusal)}</p>}
     </section>
   );
 }

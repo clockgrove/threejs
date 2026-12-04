@@ -1,7 +1,7 @@
 import { sameSceneScope, sceneSocket } from "@clockgrove/client";
 import type { ClientViewTrace, LivingScene, SceneProjection, SpaceId } from "@clockgrove/contracts";
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import type { BrowserAuthenticationPort } from "./api.js";
+import type { TokenSignIn } from "./credentials.js";
 import { FlashbackPanel } from "./flashback.js";
 import { useFocusRecovery } from "./focus.js";
 import { MaterialFeed, SoundControl, WorldClockHud } from "./hud.js";
@@ -30,7 +30,7 @@ import {
   useWorldChoice,
 } from "./scene-state.js";
 import { EntityRail } from "./selection.js";
-import { worldShell } from "./shell.js";
+import { worldOrigin, worldShell } from "./shell.js";
 import {
   ANNOUNCE_INTERVAL_MS,
   LiveChanges,
@@ -285,25 +285,27 @@ function ClientViewTracePanel({
 }
 
 export function WorldApp({
-  origin = location.origin,
-  authentication,
+  origin = worldOrigin,
+  signIn,
   content,
 }: {
+  /** The world's origin, which `sceneSocket` and `WorldClient` take. */
   readonly origin?: string;
-  readonly authentication: BrowserAuthenticationPort;
+  /** The game's sign-in: the one credential provider every request takes its token from. */
+  readonly signIn: TokenSignIn;
   readonly content?: RendererContent;
 }) {
   const [session] = useState(
     () =>
       new SceneSession(
         origin,
+        signIn,
         () => useSceneView.getState().select(undefined),
-        (scope, credential) => {
+        (scope, credential, signal) => {
           // The session opens the one scene socket only after the previous observation retired.
           useWorldBoot.getState().advance({ type: "join", scope });
-          return sceneSocket(scope, credential, origin);
+          return sceneSocket(scope, credential, origin, signal === undefined ? {} : { signal });
         },
-        authentication,
         (objectId) => useSceneView.getState().select(objectId),
         () => useViewedSpace.getState().reset(),
       ),
@@ -401,8 +403,10 @@ export function WorldApp({
   }
   function submit(event: FormEvent) {
     event.preventDefault();
-    void session.signIn(credential);
+    // The token is kept in memory only, by the game's sign-in; the field forgets it at once.
+    signIn.enter(credential);
     setCredential("");
+    void session.signIn();
   }
   function choose(next: string) {
     history.pushState(null, "", next);
@@ -540,6 +544,7 @@ export function WorldApp({
               id="credential"
               type="password"
               autoComplete="off"
+              aria-describedby="credential-hint"
               required
               value={credential}
               onChange={(event) => setCredential(event.target.value)}
@@ -547,6 +552,10 @@ export function WorldApp({
             <button type="submit" disabled={directory.status === "signing in"}>
               Sign in
             </button>
+            <p id="credential-hint">
+              A token from the game's sign-in, such as the owner.credential or player.credential a
+              local world's ready line prints. It is kept in memory only.
+            </p>
           </form>
         )}
         {directory.status === "refused" && <p role="alert">Sign-in refused.</p>}

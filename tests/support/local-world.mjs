@@ -3,9 +3,12 @@
 // world") run as a process, the way any client starts one. Its one stdout line, the ready line, names
 // the world's origin, scope and an owner's and a player's credential; everything else it prints goes
 // to stderr. SIGTERM stops the world and removes its database, and the command then exits 0. Nothing
-// here imports the engine: the world is reached through the protocol alone.
+// here imports the engine: the world is reached through the protocol alone. The shell is served from
+// its own origin, which the world names (`--client-origin`), and reaches the world directly: no proxy
+// stands in front of it.
 import { spawn } from "node:child_process";
 import { once } from "node:events";
+import { createServer as createNetServer } from "node:net";
 import path from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
@@ -15,10 +18,32 @@ export const root = fileURLToPath(new URL("../../", import.meta.url));
 export const DEV_WORLD = path.join(root, ".clockgrove/scripts/dev-world.mjs");
 /** How long a world may take to print its ready line: initdb, the schema, provisioning, workerd. */
 const READY_MS = 120_000;
+/** The loopback host the shell is served on; its origin is `http://127.0.0.1:<port>`. */
+const SHELL_HOST = "127.0.0.1";
+
+/** A free loopback port for the shell: `preferred` when it is free, else one the system picks. */
+export async function reserveShellPort(preferred = 0) {
+  const listen = (port) =>
+    new Promise((resolve, reject) => {
+      const server = createNetServer();
+      server.once("error", reject);
+      server.listen(port, SHELL_HOST, () => {
+        const { port: bound } = server.address();
+        server.close(() => resolve(bound));
+      });
+    });
+  if (preferred === 0) return listen(0);
+  return listen(preferred).catch(() => listen(0));
+}
+
+/** The origin of a shell served on `port`, as the browser sends it and the world must name it. */
+export const shellOrigin = (port) => `http://${SHELL_HOST}:${port}`;
 
 /**
  * Starts `node .clockgrove/scripts/dev-world.mjs --port 0 --seed <seed>` (and `--pack <pack>` and
- * `--scenario <scenario>` when given) and resolves once it prints its ready line. A scenario brings
+ * `--scenario <scenario>` when given) and resolves once it prints its ready line. With `shellPort`,
+ * the world names the shell's origin on that port (`--client-origin http://127.0.0.1:<port>`), so a
+ * shell served there (serveShell) may read the world's answers; the world records it as `shellPort`. A scenario brings
  * the world into one of its pack's named states before the ready line (the engine's runtime runbook,
  * "Local world scenarios"). `stop()` sends SIGTERM and resolves with the
  * command's exit code (0 once the world and its database are gone); `exited` resolves with it too.
@@ -30,6 +55,7 @@ export async function startLocalWorld({
   pack,
   scenario,
   hours,
+  shellPort,
   port = 0,
   inheritStderr = false,
   env = process.env,
@@ -40,6 +66,7 @@ export async function startLocalWorld({
   if (pack !== undefined) args.push("--pack", path.resolve(root, pack));
   if (scenario !== undefined) args.push("--scenario", scenario);
   if (hours !== undefined) args.push("--hours", String(hours));
+  if (shellPort !== undefined) args.push("--client-origin", shellOrigin(shellPort));
   const world = spawn(process.execPath, args, {
     cwd: root,
     env,
@@ -97,6 +124,7 @@ export async function startLocalWorld({
   return {
     ...ready,
     ready,
+    shellPort,
     exited,
     /** The world's stderr so far (empty when it is inherited). */
     log: () => log,
@@ -113,10 +141,11 @@ export async function startLocalWorld({
 /**
  * Runs `journey(world)` against a local world started with `options` (see startLocalWorld), then
  * stops it with SIGTERM, whether the journey passed or not, and resolves with the command's exit
- * code, which the caller checks is 0. A journey's failure is thrown after the world stopped.
+ * code, which the caller checks is 0. A journey's failure is thrown after the world stopped. The
+ * world names a free port's origin for the journey's shell (serveShell).
  */
 export async function withLocalWorld(options, journey) {
-  const world = await startLocalWorld(options);
+  const world = await startLocalWorld({ shellPort: await reserveShellPort(), ...options });
   try {
     await journey(world);
   } catch (error) {
@@ -148,28 +177,29 @@ export async function runtimeRequest(world, route, body, credential) {
 }
 
 /**
- * This repository's web shell on Vite (apps/web/vite.config.ts) with the runtime's routes and scene
- * socket (`/v1`) proxied to the world's origin, so the shell and the world share one origin. The
- * shell, presentation and art come from CLOCKGROVE_WORLD_SHELL, CLOCKGROVE_WORLD_PRESENTATION and
- * CLOCKGROVE_WORLD_ASSETS as the config reads them. Resolves with the listening server and its URL.
+ * This repository's web shell on Vite (apps/web/vite.config.ts), served from its own origin on the
+ * port the world names (`world.shellPort`), with the world's origin compiled in as the one
+ * `sceneSocket` and `WorldClient` take. Nothing is proxied: the browser reaches the world directly,
+ * which answers it because the world names the shell's origin. The shell, presentation and art come
+ * from CLOCKGROVE_WORLD_SHELL, CLOCKGROVE_WORLD_PRESENTATION and CLOCKGROVE_WORLD_ASSETS as the
+ * config reads them. Resolves with the listening server and its URL, the shell's origin.
  */
-export async function serveShell(world, { port = 0, plugins = [], proxy = {} } = {}) {
+export async function serveShell(world, { plugins = [] } = {}) {
+  if (world.shellPort === undefined)
+    throw new Error("The world names no shell origin: start it with a shellPort");
   const { createServer } = await import(
     path.join(root, "apps/web/node_modules/vite/dist/node/index.js")
   );
   const server = await createServer({
     root: path.join(root, "apps/web"),
     configFile: path.join(root, "apps/web/vite.config.ts"),
-    // Inline plugins are added to those of the config file.
+    // Inline plugins are added to those of the config file; the inline define is merged with its.
     plugins,
-    server: {
-      host: "127.0.0.1",
-      port,
-      proxy: { "/v1": { target: world.origin, ws: true }, ...proxy },
-    },
+    define: { __WORLD_ORIGIN__: JSON.stringify(world.origin) },
+    server: { host: SHELL_HOST, port: world.shellPort, strictPort: true },
   });
   await server.listen();
-  const url = `http://127.0.0.1:${server.httpServer.address().port}`;
+  const url = shellOrigin(server.httpServer.address().port);
   return { server, url, close: () => server.close() };
 }
 

@@ -201,8 +201,11 @@ const captureGoldenStates = async (backend) => {
         throw new Error(
           `Capture selection is absent from the world: ${id ?? "supply --actor and --object"}`,
         );
+    // An external world's presentation records; the fixture world's are this repository's own
+    // (vite.config.ts's default).
     const presentation = path.join(pack, "runtime.json");
-    if (existsSync(presentation)) process.env.CLOCKGROVE_WORLD_PRESENTATION ??= presentation;
+    if (external && existsSync(presentation))
+      process.env.CLOCKGROVE_WORLD_PRESENTATION ??= presentation;
     throwIfStopped();
     const shell = await serveShell(world, {
       plugins: [

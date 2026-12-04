@@ -11,7 +11,6 @@ import {
   type ObjectId,
   optional,
   record,
-  SceneCompatibilityError,
   string,
 } from "@clockgrove/contracts";
 import {
@@ -51,7 +50,7 @@ export const PACK_PRESENTATION_VERSION = 1;
 
 /**
  * Material delivery version. Version 2 delivers compressed pages as KTX2 (`ktx2-uastc`); version 1
- * delivered BC3 DDS and is refused with `unsupported_material_version`.
+ * delivered BC3 DDS and is refused as a decode error naming `materialVersion`.
  */
 export const SCENE_MATERIAL_VERSION = 2;
 export interface SceneMaterialTexture {
@@ -97,13 +96,11 @@ export function decodeSceneMaterialDelivery(
     return id;
   };
   const v = record(value, path);
-  // Checked before shape, as projection versions are, so another version gets its stable code.
+  // Checked before shape, so another version is named as such rather than as a field it lacks.
   if ("materialVersion" in v && v.materialVersion !== SCENE_MATERIAL_VERSION)
-    throw new SceneCompatibilityError(
-      "unsupported_material_version",
-      v.materialVersion,
-      SCENE_MATERIAL_VERSION,
+    throw new ContractDecodeError(
       `${path}.materialVersion`,
+      `unsupported material version ${String(v.materialVersion)}; expected ${SCENE_MATERIAL_VERSION}`,
     );
   exactKeys(v, ["materialVersion", "renditions"], [], path);
   const renditions = array(v.renditions, `${path}.renditions`, (value, p) => {

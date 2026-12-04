@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import type { ProjectionSocket } from "@clockgrove/client";
 import * as contracts from "@clockgrove/contracts";
 import { vi } from "vitest";
+import { tokenSignIn } from "../src/credentials.js";
 import { SceneSession } from "../src/scene-api.js";
 
 // The scene protocol's wire examples this client's tests start from. fixtures/scene-snapshot.json
@@ -23,7 +24,7 @@ export const scope = {
   spaceId: snapshot.spaceId,
 };
 export const resumeMessage = (lastAppliedRevision: string | null) =>
-  ({ protocolVersion: 1, type: "resume", lastAppliedRevision, assetManifestVersion: 3 }) as const;
+  ({ protocolVersion: 1, type: "resume", lastAppliedRevision }) as const;
 export const ackMessage = (revision: string, connectionVersion: number) =>
   ({ protocolVersion: 1, type: "ack", revision, connectionVersion }) as const;
 
@@ -72,7 +73,6 @@ export function sceneSocket() {
             simulationTime: BigInt(scene.simulationTime),
             compatibility: {
               projectionVersion: contracts.SCENE_PROJECTION_VERSION,
-              assetManifestVersion: contracts.SCENE_ASSET_MANIFEST_VERSION,
               clientVersion: contracts.SCENE_CLIENT_VERSION,
             },
             hierarchy: [{ spaceId: scene.spaceId, label: scene.spaceId }],
@@ -86,15 +86,19 @@ export function sceneSocket() {
   };
 }
 
+/** A session signed in with a pasted test token, as the dev shell's sign-in field holds one. */
 export function sceneSession(onClear = () => {}) {
   const sockets: ReturnType<typeof sceneSocket>[] = [];
-  const session = new SceneSession("http://local.test", onClear, () => {
+  const signIn = tokenSignIn();
+  signIn.enter("observer");
+  const session = new SceneSession("http://local.test", signIn, onClear, () => {
     const fixture = sceneSocket();
     sockets.push(fixture);
     return fixture.socket;
   });
   return {
     session,
+    signIn,
     sockets,
     async deliver(scene: contracts.LivingScene) {
       await vi.advanceTimersByTimeAsync(0);

@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { decodeSceneMaterialDelivery, type SceneMaterialDelivery } from "@clockgrove/asset-formats";
-import { SceneCompatibilityError } from "@clockgrove/contracts";
 import { expect, it } from "vitest";
 import { decodeWorldPresentations, lookScene } from "../src/scene-look.js";
 import {
@@ -197,7 +196,7 @@ it("derives effects, lighting and materials from the feed's facts and the world'
     decodeWorldPresentations(
       JSON.parse(
         readFileSync(
-          new URL("../../../.clockgrove/worlds/fixture/reference/runtime.json", import.meta.url),
+          new URL("../../../worlds/fixture/reference/presentations.json", import.meta.url),
           "utf8",
         ),
       ),
@@ -212,15 +211,10 @@ it("derives effects, lighting and materials from the feed's facts and the world'
   expect(() =>
     decodeSceneMaterialDelivery({ ...material, renditions: [material.renditions[0]] }),
   ).toThrow("expected sorted unique densities 1, 2 and optional 4");
-  // A version-1 (BC3 DDS) delivery gets the stable compatibility code, not a field error.
-  let legacy: unknown;
-  try {
-    decodeSceneMaterialDelivery({ ...material, materialVersion: 1 });
-  } catch (error) {
-    legacy = error;
-  }
-  expect(legacy).toBeInstanceOf(SceneCompatibilityError);
-  expect((legacy as SceneCompatibilityError).code).toBe("unsupported_material_version");
+  // A version-1 (BC3 DDS) delivery is refused naming its version, not a field it lacks.
+  expect(() => decodeSceneMaterialDelivery({ ...material, materialVersion: 1 })).toThrow(
+    "unsupported material version 1; expected 2",
+  );
   const invalid: SceneMaterialDelivery = {
     ...material,
     renditions: material.renditions.map((r) => ({
@@ -237,7 +231,7 @@ it("derives effects, lighting and materials from the feed's facts and the world'
 it("draws each actor in its activity's family when the pack draws it, and refuses a malformed record naming the field", () => {
   const runtime = JSON.parse(
     readFileSync(
-      new URL("../../../.clockgrove/worlds/fixture/reference/runtime.json", import.meta.url),
+      new URL("../../../worlds/fixture/reference/presentations.json", import.meta.url),
       "utf8",
     ),
   );
