@@ -7,7 +7,9 @@ allowBuilds:
   esbuild: true
   sharp: true
 
-# @clockgrove/client@0.1.0 was published on 2026-12-04, inside pnpm's default one-day minimumReleaseAge;
-# this exact version is the engine's own SDK release (#24). Drop the entry once it is a day old.
+# The org's own packages (the engine owner's SDK, @clockgrove/client, and later Assetgrove) are
+# published with provenance from Clockgrove's CI, and this client adopts each new SDK version the
+# day it ships, so they skip pnpm's minimumReleaseAge. console#22 uses the same rule. Third-party
+# packages keep the default one-day minimum release age.
 minimumReleaseAgeExclude:
-  - "@clockgrove/client@0.1.0"
+  - "@clockgrove/*"
