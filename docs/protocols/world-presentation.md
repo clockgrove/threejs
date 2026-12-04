@@ -248,11 +248,11 @@ export const content: RendererContent = {
 ```
 
 `main.ts` decodes an actual committed `SceneProjection` JSON snapshot, including its compatibility
-and scope fields, using the pinned engine's contracts. It supplies that read-only snapshot and its content
+and scope fields, with the decoder of the engine's client SDK (`@clockgrove/client` from npm, which the world installs). It supplies that read-only snapshot and its content
 to the adapter:
 
 ```ts
-import { decodeSceneProjection } from "@clockgrove/contracts";
+import { decodeSceneProjection } from "@clockgrove/client";
 import { ThreeWorldSceneAdapter } from "../threejs/apps/web/src/renderer.ts";
 import committed from "./snapshot.json";
 import { content } from "./content.ts";

@@ -7,7 +7,7 @@ the scene contract is [Wave 4 plan §9](https://github.com/clockgrove/clockgrove
 ## Adapter
 
 `WorldSceneAdapter` implements the §9.1 interface and is the only React/renderer bridge. The bridge
-imports only `@clockgrove/contracts`, `@clockgrove/client`, `@clockgrove/asset-formats` and the
+imports only `@clockgrove/client`, `@clockgrove/asset-formats` and the
 client's derived look, `src/scene-look.ts` (`tools/web-boundaries.mjs`).
 
 - `loadSnapshot(projection)` draws a committed `SceneProjection`. The shell calls it with each
@@ -122,7 +122,7 @@ keeps the existing environment policy.
 
 - **Camera.** The camera is fixed at 2:1 isometric, with east running down-right and north running
   up-right. The scale is 12.5 px per metre, the issue 813 decision of 80 mm per pixel, so reviewed
-  sprites draw 1:1. Frame units become metres by unit name through `SPATIAL_UNITS` in `@clockgrove/contracts` (metre, meter, centimetre,
+  sprites draw 1:1. Frame units become metres by unit name through `SPATIAL_UNITS` in `@clockgrove/client` (metre, meter, centimetre,
   centimeter, millimetre, millimeter); decoding refuses any other unit name. On each scope's first snapshot the camera is centred on the projected entities. Panning
   (by drag) is bounded to 160 px beyond them, and never less than the view at the smallest zoom. Zoom
   (by wheel) is clamped to `scene.camera.minZoom`–`maxZoom` from the browser shell presentation.
