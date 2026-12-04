@@ -1,7 +1,7 @@
 name: CI
 
 # The fast tier, on every pull request and merge-queue entry: licence metadata (REUSE 3.3), then,
-# against the engine commit pinned in CLOCKGROVE_COMMIT, `pnpm check` (Biome, type-check, browser
+# against the published @clockgrove/client SDK, `pnpm check` (Biome, type-check, browser
 # import boundaries, the production build and its budgets, the asset deploy gate, design tokens) and
 # `pnpm test` (unit and contract tests). The browser journeys need PostgreSQL and the pinned
 # Chromium and run in browser.yml, not here.
@@ -48,10 +48,6 @@ jobs:
 
       - name: Enable the committed pnpm
         run: corepack enable
-
-      # Before the install: the workspace links @clockgrove/client and @clockgrove/contracts from it.
-      - name: Fetch and install the pinned engine
-        run: bash scripts/clockgrove.sh fetch
 
       - name: Install the locked dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
