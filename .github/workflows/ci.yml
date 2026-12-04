@@ -1,9 +1,11 @@
 name: CI
 
 # The fast tier, on every pull request and merge-queue entry: licence metadata (REUSE 3.3), then,
-# against the published @clockgrove/client SDK, `pnpm check` (Biome, type-check, browser
-# import boundaries, the production build and its budgets, the asset deploy gate, design tokens) and
-# `pnpm test` (unit and contract tests). The browser journeys need PostgreSQL and the pinned
+# with the Git LFS art checked out, Assetgrove's own checks of the fixture world's hand-off (the
+# atlas against its sources and profile, and the asset library), and, against the published
+# @clockgrove/client SDK, `pnpm check` (Biome, type-check, browser import boundaries, the production
+# build and its budgets, the golden approvals, design tokens) and `pnpm test` (unit and contract
+# tests). The browser journeys need PostgreSQL and the pinned
 # Chromium and run in browser.yml, not here.
 on:
   pull_request:
@@ -37,6 +39,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          lfs: true
 
       # The engine's Node.js (its package.json engines), the one pnpm dev and the journeys run it on.
       - name: Set up Node.js
@@ -50,6 +53,13 @@ jobs:
 
       - name: Install the locked dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+
+      # Art enters only through Assetgrove: its hand-off must match its sources and profile.
+      - name: Check the hand-off atlas
+        run: npx @clockgrove/assetgrove@0.3.5 atlas check --target . --profile .assetgrove/profile.json
+
+      - name: Check the asset library
+        run: npx @clockgrove/assetgrove@0.3.5 library check
 
       - name: Check
         run: pnpm check
