@@ -4,7 +4,7 @@ import {
   type LivingScene,
   type ObjectId,
   type WorldFeedItem,
-} from "@clockgrove/contracts";
+} from "@clockgrove/client";
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import { weatherText } from "./hud.js";
 import { ACTION_LABELS } from "./interaction-card.js";

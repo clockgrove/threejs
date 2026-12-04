@@ -3,7 +3,7 @@ import type {
   ObjectId,
   SelectionDerived,
   SelectionValues,
-} from "@clockgrove/contracts";
+} from "@clockgrove/client";
 import { useEffect } from "react";
 import { flashbackOpener } from "./flashback.js";
 import { InteractionCard } from "./interaction-card.js";

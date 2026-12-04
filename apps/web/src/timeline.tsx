@@ -1,4 +1,4 @@
-import type { LivingScene, WorldStatus } from "@clockgrove/contracts";
+import type { LivingScene, WorldStatus } from "@clockgrove/client";
 import { useState } from "react";
 import { flashbackOpener } from "./flashback.js";
 import { focusWhenPresent } from "./focus.js";

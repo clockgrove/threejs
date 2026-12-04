@@ -4,7 +4,7 @@ import type {
   WorldFeedCategory,
   WorldModeState,
   WorldStatus,
-} from "@clockgrove/contracts";
+} from "@clockgrove/client";
 import { useEffect, useState } from "react";
 import { flashbackOpener } from "./flashback.js";
 import { Portrait } from "./portrait.js";

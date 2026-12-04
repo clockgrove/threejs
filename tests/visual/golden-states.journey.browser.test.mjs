@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { decodeEntitySelection, decodeLivingScene, decodeWorldStatus } from "@clockgrove/contracts";
+import { decodeEntitySelection, decodeLivingScene, decodeWorldStatus } from "@clockgrove/client";
 import { chromium } from "playwright";
 import { expect, it } from "vitest";
 import { worldRoutePath } from "../../apps/web/src/world-route.ts";

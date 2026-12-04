@@ -1,4 +1,4 @@
-import type { ConversationMessage } from "@clockgrove/contracts";
+import type { ConversationMessage } from "@clockgrove/client";
 
 export type ServiceOutcome = NonNullable<ConversationMessage["serviceOutcome"]>;
 export type TurnResult = "completed" | "cancelled" | "failed" | ServiceOutcome;

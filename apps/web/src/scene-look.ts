@@ -20,7 +20,7 @@ import {
   type SceneSurfaceMark,
   type SceneSurfaces,
   type SceneSurfaceZone,
-} from "@clockgrove/contracts";
+} from "@clockgrove/client";
 
 /**
  * One world's presentation record, as its `runtime.json` lists it: the pack's presentation, the

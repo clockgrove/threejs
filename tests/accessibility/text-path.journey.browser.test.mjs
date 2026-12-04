@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { decodeLivingScene, decodeWorldStatus } from "@clockgrove/contracts";
+import { decodeLivingScene, decodeWorldStatus } from "@clockgrove/client";
 import { chromium } from "playwright";
 import { expect, it } from "vitest";
 import {

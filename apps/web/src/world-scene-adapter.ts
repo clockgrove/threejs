@@ -10,7 +10,7 @@ import {
   type SceneSurfaceHost,
   type SceneTransientCue,
   type WorldObjectId,
-} from "@clockgrove/contracts";
+} from "@clockgrove/client";
 import type { LookedScene, LookedSurfaces, SceneEffect } from "./scene-look.js";
 
 /** What a renderer asks the shell to do; it never mutates the world (Wave 4 plan §3.2). */

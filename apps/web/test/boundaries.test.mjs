@@ -14,7 +14,7 @@ it("rejects private type-only and import-equals references", () => {
   ).toThrow();
   expect(() =>
     assertBrowserSource(
-      'declare module "@clockgrove/contracts" { interface SceneProjection { readonly privateData: string; } }',
+      'declare module "@clockgrove/client" { interface SceneProjection { readonly privateData: string; } }',
       sourceFile,
     ),
   ).toThrow("module augmentation forbidden");

@@ -5,7 +5,7 @@ import type {
   FlashbackEntry,
   FlashbackLineKind,
   ObjectId,
-} from "@clockgrove/contracts";
+} from "@clockgrove/client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FlashbackReplay, FlashbackStage, pipTierHeld } from "./flashback-pip.js";
 import type { QualityTier } from "./quality-tier.js";

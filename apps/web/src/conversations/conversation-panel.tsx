@@ -10,7 +10,7 @@ import {
   TERMINAL_TURN_PHASES,
   type TurnPhase,
   VOICE_DISCLOSURES,
-} from "@clockgrove/contracts";
+} from "@clockgrove/client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Portrait } from "../portrait.js";
 import { refusalText } from "../refusals.js";

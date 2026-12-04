@@ -1,4 +1,4 @@
-import { type OfferChoice, offerCheckoutHref, type ShownOffer } from "@clockgrove/contracts";
+import { type OfferChoice, offerCheckoutHref, type ShownOffer } from "@clockgrove/client";
 import { useEffect, useState } from "react";
 import { refusalText } from "../refusals.js";
 import type { SceneSession } from "../scene-api.js";

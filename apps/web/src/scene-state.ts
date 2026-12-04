@@ -4,7 +4,7 @@ import type {
   ObjectId,
   SpaceId,
   WorldBootState,
-} from "@clockgrove/contracts";
+} from "@clockgrove/client";
 import { create } from "zustand";
 import type { QualityTier } from "./quality-tier.js";
 import { reduceBoot, routeResolving, type WorldBootEvent } from "./world-boot.js";

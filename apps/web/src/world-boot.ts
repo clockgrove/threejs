@@ -1,11 +1,11 @@
-import { sameSceneScope } from "@clockgrove/client";
 import {
   type BrowserScope,
   ContractDecodeError,
   decodeWorldBootState,
+  sameSceneScope,
   type WorldBootProgress,
   type WorldBootState,
-} from "@clockgrove/contracts";
+} from "@clockgrove/client";
 import { worldRoutePath } from "./world-route.js";
 
 // The contract's milestone order (wave plan §6.5); scene-arrival.ts keeps its own copy private.

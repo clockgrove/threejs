@@ -5,6 +5,7 @@ import {
   type AssetManifest,
   type AssetStyleProfile,
   type AudioTargetProfile,
+  ContractDecodeError,
   decodeAssetManifest,
   decodeAssetStyleProfile,
   decodeAudioAssetManifest,
@@ -17,7 +18,6 @@ import {
   modelSideImages,
   type PackPresentation,
 } from "@clockgrove/asset-formats";
-import { ContractDecodeError } from "@clockgrove/contracts";
 import type { AssetEntry } from "./atlas.js";
 import type { AudioManifestFile } from "./audio.js";
 
