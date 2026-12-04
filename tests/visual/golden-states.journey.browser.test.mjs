@@ -692,11 +692,9 @@ const captureGoldenStates = async (backend) => {
             expect(pixels.puddleRoughness).toEqual(
               pixels.puddleRoughness.map(() => (tier === "low" ? null : 0.08)),
             );
-            expect([pixels.api, pixels.clipped, pixels.lights]).toEqual([
-              true,
-              0,
-              state === "night" ? 2 : 0,
-            ]);
+            // The scene always projects lighting, so the lantern and window light once daylight
+            // falls below 1: at dusk as well as at night.
+            expect([pixels.api, pixels.clipped, pixels.lights]).toEqual([true, 0, 2]);
             if (state === "night") {
               expect(
                 pixels.sources.map(({ role, warmPixels }) => [role, warmPixels > 0]).sort(),

@@ -3,325 +3,325 @@
   "approvals": [
     {
       "file": "daylight-dry@1536x864.png",
-      "sha256": "sha256:cd74a2abee5ad2334d9616fcf90bd3c7559bd7f6cbdec2458fe8ef75b328d49f"
+      "sha256": "sha256:ae4eef3d9e05e8a74966836f82274fc3afb673dd3d6f0ea2a352be6ebd34f1f7"
     },
     {
       "file": "daylight-dry@1280x720.png",
-      "sha256": "sha256:c55a73d660f912caad8684aa2edddb4819c7bf2be6bdaf1f29e96642e7086923"
+      "sha256": "sha256:192275e027ff50039c85ebb8b0651fb06bc06e2d725a535e692943cb7890e7fb"
     },
     {
       "file": "daylight-dry@390x844.png",
-      "sha256": "sha256:756135da6004670652722e853485fbcc860d05c2aca652354371979e25d4f008"
+      "sha256": "sha256:6dc1d84f23507cf3f822c4c5b77c1cc9cf57ccea7d89954696807da28e2b73b6"
     },
     {
       "file": "dusk-rain-low@1536x864.png",
-      "sha256": "sha256:c5564e3dd2232126e84a9a081502e2c742def5ccefb95b61a2bd1e7bf9599a70"
+      "sha256": "sha256:693c237ee8993adf474800376d5083bd2dfd3794dc6b18c23ba14554def8010f"
     },
     {
       "file": "dusk-rain-low@1280x720.png",
-      "sha256": "sha256:cc690c889f05f630e2d9a49d82a1721897f6f7a129503639334293d774c43deb"
+      "sha256": "sha256:bf2d5d0b2cf92a0ccba31400a963b040cecfe1b0a2978b432290669335587ab2"
     },
     {
       "file": "dusk-rain-low@390x844.png",
-      "sha256": "sha256:eeb212037eabd84cf1b50ef56b81b6c1874acc08a4c2a3b45687ea7208b54e0a"
+      "sha256": "sha256:918ef74a4aa5fbaa2602d998e811a81c271e338f27d431904d23ca36102a8464"
     },
     {
       "file": "dusk-rain-medium@1536x864.png",
-      "sha256": "sha256:f84798301302e4a0f60565f3bce732395554424892eb6e0561eb7326093ad158"
+      "sha256": "sha256:04424044e02d93fc0092364eb27a3a357526f4151eabfcb9b9b6d73579dc5f81"
     },
     {
       "file": "dusk-rain-medium@1280x720.png",
-      "sha256": "sha256:518c814d125b05b64bf241d2b87c22bbb15ef74c14b577b1743a4695e5e29cec"
+      "sha256": "sha256:c0547f5609162d1ad61063b0a5e931faeb87006e95134a1dfb76ec8d61f8d623"
     },
     {
       "file": "dusk-rain-medium@390x844.png",
-      "sha256": "sha256:046c115d95dba5aecff1c624a77d3cca06b8a7eefdc7398c74ae6ef58a41644b"
+      "sha256": "sha256:557b24f9b0837686c26fec36779de99dbc83617ea42d14c0bab28943baca88f2"
     },
     {
       "file": "dusk-rain-high@1536x864.png",
-      "sha256": "sha256:3cf9eadfbea06b307dbc1d3a5b98be683ef6463ed7e9bac5f5a78a68553bd178"
+      "sha256": "sha256:32a0672a355a39789297f84ed28039725b0140b116530336bde37f03045bc2ab"
     },
     {
       "file": "dusk-rain-high@1280x720.png",
-      "sha256": "sha256:0e9abf4b90475ae850202fd938ea99b3f18cb5f96e8fcd8765acb2a58da3c66b"
+      "sha256": "sha256:7303db25d47125c93c4932676a5d20ab8cd5590eeebf97eb577b4d7c46e341c6"
     },
     {
       "file": "dusk-rain-high@390x844.png",
-      "sha256": "sha256:5142ad3eedaa31b7fd311e2c1147d225e1bc054da0202b23c331bf2ed2dbff39"
+      "sha256": "sha256:da20ca12997cc236e90372e917aaa4823bffb58f8a51092e46ab4f415e45e1ab"
     },
     {
       "file": "dusk-rain@1536x864.png",
-      "sha256": "sha256:8bab045368ba6fe0f55d735152be8084f36c8d21faaaa688113244a3376a0b7c"
+      "sha256": "sha256:1562b833ca8bdbc6cc21a72c667816a25fb0448978567d0c322924b1e74f90e8"
     },
     {
       "file": "dusk-rain@1280x720.png",
-      "sha256": "sha256:0c0c7f18966f73b8aefd53437a3278875689a1044ccbf1b88f7ae06b5ab25840"
+      "sha256": "sha256:87baba62a69f7ff1111d986719c7f19fa78e648696a2fe6b267b242364dce04c"
     },
     {
       "file": "dusk-rain@390x844.png",
-      "sha256": "sha256:91ab1db0a40cf13d2dd8360574aadd4a7e7b8077a84f58209830505471e833f7"
+      "sha256": "sha256:c367495380e6260c3e61a200277acf8b1bb1dc034bdf8ff253c345f8d82dfdc6"
     },
     {
       "file": "night-rain-low@1536x864.png",
-      "sha256": "sha256:c62fcc14771785cc1c32cae1c21f974010c88944def38845c05004c53148d065"
+      "sha256": "sha256:8dacf0e4220c5b04971327b62580120e2ce769265f09e1f3a34c83f563e7dc80"
     },
     {
       "file": "night-rain-low@1280x720.png",
-      "sha256": "sha256:43c6d63d249b46d7d3bfd56b4ebc34499a56c00a0dcabba245ac6368189cac11"
+      "sha256": "sha256:44ee59c8d6d359f63ae122b3037785aadb394632d2ae9dc530d68805b395bcc2"
     },
     {
       "file": "night-rain-low@390x844.png",
-      "sha256": "sha256:7d3c8c818a4e1c2067ac62cae65ded44494f21c5bff904f78e4e8d5d3f6d1877"
+      "sha256": "sha256:3580818f88f9dc8086bf972ea660509787da304d273d681bee941812daff577a"
     },
     {
       "file": "night-rain-medium@1536x864.png",
-      "sha256": "sha256:dff434b5ef5cfbab4afca02b83aed5ab3e1644636eea0cdc4d6b3f7980e366d4"
+      "sha256": "sha256:17492a05aa4aa2140edd772eae4895847cf700d334a3f3d0cb3ed904c1156a8e"
     },
     {
       "file": "night-rain-medium@1280x720.png",
-      "sha256": "sha256:c0032ef86b060bbbb58382091eba388ad813cdd8dbb0f13f415cbcded935b689"
+      "sha256": "sha256:8e56268100a0f6061fede9c45ee97bad89f134825a608c6c0d70a5b587258d4d"
     },
     {
       "file": "night-rain-medium@390x844.png",
-      "sha256": "sha256:147ba991685ed730f4453e0533b70284e9008da2c00dacadb4cbfb9a6b88ba42"
+      "sha256": "sha256:8ea08914b1efc4388a35d6e86310921f76ac65e41faac49e1a4b308583523c9d"
     },
     {
       "file": "night-rain-high@1536x864.png",
-      "sha256": "sha256:59e930f81748eab3829123c3692b5b33de07f2aff024c5c0ef8217a7dedb4a5b"
+      "sha256": "sha256:7c9daa128781ddc3ecedd744918f420614b0ea6352bed4a2b9f97133e092128a"
     },
     {
       "file": "night-rain-high@1280x720.png",
-      "sha256": "sha256:fff6583e2e24f2fd65d4b7535e08429790a3a52b1b4f1f5b5d0f71a711f21d2c"
+      "sha256": "sha256:a0f50ddbbc67443abcda04cd644a3251ec63384a9669a93aaae21811be6e11f0"
     },
     {
       "file": "night-rain-high@390x844.png",
-      "sha256": "sha256:6a7ceb4503be4deaa614788994a70faa49326750d901f3b561682d6816d5d1a2"
+      "sha256": "sha256:198ee3774b7e9c7de4f9035db01ff15160a448f750d1051539c490d32e13763e"
     },
     {
       "file": "selected-actor-rail@1536x864.png",
-      "sha256": "sha256:20f4248105630158d4652a3beee61e0a82512e4a26bd8c42d593d0d82c6698cd"
+      "sha256": "sha256:2be15f2db09ca826b742ead4460434508dc30855cf1867f96b49b5152a789d5f"
     },
     {
       "file": "selected-actor-rail@1280x720.png",
-      "sha256": "sha256:66b38333744ea3897bc0a3e4772d65fee9d3339837263473af87977e74b81d74"
+      "sha256": "sha256:019fc0f5d3e40c6cf1bb229e99c61b9e7dc980be2bf80b349b364d55c49890f7"
     },
     {
       "file": "selected-actor-rail@390x844.png",
-      "sha256": "sha256:77025be94fadd5dc711b61c691ba33d3f14d6017701eb88f5847082258a5ca4a"
+      "sha256": "sha256:fb13d905419c94a5ed5fe36f1dbd517d411392f80826c7aa677b32c3453c8289"
     },
     {
       "file": "event-why-inspector@1536x864.png",
-      "sha256": "sha256:dcb510e07e385fe071db4770865e1224197b05e7f02b2120fe09b290dd171cae"
+      "sha256": "sha256:e7f4d61e69d749fcd3ff359927df24064ef5454e3548d144584e839bac8f6fb0"
     },
     {
       "file": "event-why-inspector@1280x720.png",
-      "sha256": "sha256:19e8c80753ae3d057c8530f1a8a7ff58cdd853ae2a481fa5579b3a4f54f97798"
+      "sha256": "sha256:ca2055af2e43f75b0804b84a7a97c4363ef998a9d98ea1d822d5a5b0dba6fc51"
     },
     {
       "file": "event-why-inspector@390x844.png",
-      "sha256": "sha256:c12cc45534514ae0109d3c4f080827ff0c09c807826b4c79b4088564fb9eccff"
+      "sha256": "sha256:677940b5438f0f4095969e84ea944c5a37df9be68e964b97ef846cbe2c3dfce4"
     },
     {
       "file": "selected-inspectable-object@1536x864.png",
-      "sha256": "sha256:7eb2996d9116047dc57e806eb828ec079bcca01debd9cdfc1ee604543020b39c"
+      "sha256": "sha256:2793c36e47c141c5dacb4a4916ed35ecd2cccd66d25ec0e460c9649699e267dd"
     },
     {
       "file": "selected-inspectable-object@1280x720.png",
-      "sha256": "sha256:b1b4f8b53b9b9090889ef59b2d61377ecc4b8e4bb05437e784e6b85fbf576496"
+      "sha256": "sha256:f57d6d0634f3e88dd9881ca8eb0d7aa1e9665392601e11f196b611f85f1ee437"
     },
     {
       "file": "selected-inspectable-object@390x844.png",
-      "sha256": "sha256:377e476768156fdc0bd191f3ca223f8a09744e7a533f7644cbf998159ae01c96"
+      "sha256": "sha256:5f57d8249abd9881006f65875d8cf90a56faf3bcd0d5ebdbe2aa30a1bb2f3586"
     },
     {
       "file": "disconnected-recovering@1536x864.png",
-      "sha256": "sha256:ea6ad6c345bdd542fcf3af714d230dada5854cb63209e1f6a0f5eaf72526248d"
+      "sha256": "sha256:c30efd751c80d5a6b919275ea761be104d74abd61280d5bea22c265e8afd6a63"
     },
     {
       "file": "disconnected-recovering@1280x720.png",
-      "sha256": "sha256:5df28fb16c86db68e7fdee42befb1de0f9bf131d555c26e4b57edde3c1d540d5"
+      "sha256": "sha256:b154a65e424f7f7dc0de4a8a1aa5b1d8b4ca25fa69a59c9c0bbd08584aaa8152"
     },
     {
       "file": "disconnected-recovering@390x844.png",
-      "sha256": "sha256:695c537e02abe1c4cda841295844d07b72abb346878f814173727359801894a4"
+      "sha256": "sha256:784a906c80e71d4349b1e797ca64448c6b7d615bf1fdc782e6e1a829359b430e"
     },
     {
       "file": "text-access@1536x864.png",
-      "sha256": "sha256:ea37ef8902467208486dcc8594714d649c60177439f8a7ba247044c679b30746"
+      "sha256": "sha256:80b0ed476fe58848b822c57488887d50b3561e04a7ae711f491cb1238c5af99c"
     },
     {
       "file": "text-access@1280x720.png",
-      "sha256": "sha256:fadad4b45e65aee7c144dd83a80923ed30a03c4d4d9b7d61991abc1d075beb3e"
+      "sha256": "sha256:b7a2f9a1524a30635ec8afa232b79f6a9d58495bd93483184032843de0504e0c"
     },
     {
       "file": "text-access@390x844.png",
-      "sha256": "sha256:4f1c6f126e70deebca6e34284b246f6344f45d8e616d00ec4ede46f201ef2615"
+      "sha256": "sha256:392cc8bc3db3b21bac2fcb854c66eceb867a1f92263a2480bfbf27020f4e6ffb"
     },
     {
       "file": "webgl2/daylight-dry@1536x864.png",
-      "sha256": "sha256:a16b7db51061dc93a93175733e7c54790a97707c347d06753965e51278451047"
+      "sha256": "sha256:ecd79a2f63e657149b24dbc7d63fc8a9dfe9d803dccc57be94a2b0929bd9b411"
     },
     {
       "file": "webgl2/daylight-dry@1280x720.png",
-      "sha256": "sha256:7bfc9967c8a38a3f50c8001d9a73ad6205392c03fac2bbc0935a3cf382786599"
+      "sha256": "sha256:15e9a47c22a3024679822254b344dd147d070ac76900e9f9995bad19490b5dcb"
     },
     {
       "file": "webgl2/daylight-dry@390x844.png",
-      "sha256": "sha256:0803c3fe1a6af2e702589c3ffe8fb5329a56fc21db56eab2a44cf0648a19948e"
+      "sha256": "sha256:8b782fa35293d5459fed6bbdbedb039b880a7c67aabf5e8a2076e31b538965ca"
     },
     {
       "file": "webgl2/dusk-rain-low@1536x864.png",
-      "sha256": "sha256:97488f26a532c156601681343d740f000c466477e1c42fc2fb08605462262b3a"
+      "sha256": "sha256:131876019c90265cb1ba71689db69a164b286e8928b6ce4da2b1e3efd266cfc8"
     },
     {
       "file": "webgl2/dusk-rain-low@1280x720.png",
-      "sha256": "sha256:c68d5b5ddb042e35dbfa8051be1e3680424bd65ad31131bba0297185e96a46cf"
+      "sha256": "sha256:3bf96ad63c667818465700b4e2f97368f5ca702f5f7d796afb8d61c89fb9163a"
     },
     {
       "file": "webgl2/dusk-rain-low@390x844.png",
-      "sha256": "sha256:267eacfb76fcb1c00c1d01446de9a9c44656462d10d09c21a853a60f1f154926"
+      "sha256": "sha256:af3d43d8af226dc7a7430f652a639cf2bbd375acd235c1c9e5b674dc35656eb7"
     },
     {
       "file": "webgl2/dusk-rain-medium@1536x864.png",
-      "sha256": "sha256:254fb6f0fd947b580aba061f5c6bfd125a39be053b6a649b9b7fb29b9efd2b7e"
+      "sha256": "sha256:b276f436296bd456f25aeab25e0263999dca882616ee0d3e3e8b4a4151689e5d"
     },
     {
       "file": "webgl2/dusk-rain-medium@1280x720.png",
-      "sha256": "sha256:e87d72b6de2d16f6c53698462bddeae19a59a0fee171f440611fb61134b08656"
+      "sha256": "sha256:031d16568d2e919253bacea1eec33f8a7bc88ce4b52b1287718862346f564b27"
     },
     {
       "file": "webgl2/dusk-rain-medium@390x844.png",
-      "sha256": "sha256:e587738f15510c46f1b0e899a13d772b41dd11ea6dfc93bc968010d06e468db1"
+      "sha256": "sha256:f786a164061fe457157ceded01271eebdaf55056d41cb73f373a370ee878aa37"
     },
     {
       "file": "webgl2/dusk-rain-high@1536x864.png",
-      "sha256": "sha256:68bded4f076f4f4e7f15fdb8d650424da563f869f691500c582800195dfec86d"
+      "sha256": "sha256:32f1d6f8cad94ddce7d9a6d4849fc92f8277bbc4324244f6f0099ae427497903"
     },
     {
       "file": "webgl2/dusk-rain-high@1280x720.png",
-      "sha256": "sha256:350770181db8b17185e7f67645975a4627aa6f34203ce9dfe60e879d6e0e4cc4"
+      "sha256": "sha256:3eda418a08875018afe7d6cacd407d2e10df88020e28ba634d8b0f1f241d0707"
     },
     {
       "file": "webgl2/dusk-rain-high@390x844.png",
-      "sha256": "sha256:58957424589278e9879f286abea277f45254cbeb4b0a23f988057c749e979c41"
+      "sha256": "sha256:a8d225cd99367fc6733435e584f2e1c349309b4b84ed4773b0a76be26f08b6c6"
     },
     {
       "file": "webgl2/dusk-rain@1536x864.png",
-      "sha256": "sha256:efebb7accfc1b9fa2a08014a4012396d294df2b8a4a3f246df7fa766ef7a530d"
+      "sha256": "sha256:54e149447b5751a0c6259011cb66841832f0afdc3c2f6bf93065e07315dd633d"
     },
     {
       "file": "webgl2/dusk-rain@1280x720.png",
-      "sha256": "sha256:7319311e0773142c22be6239d2652b24258445caf294e354088bea70d6f31330"
+      "sha256": "sha256:d989b7c2dff65736108dce02377ea8ba6ed64bf084269b78a11fac83446b88e1"
     },
     {
       "file": "webgl2/dusk-rain@390x844.png",
-      "sha256": "sha256:aef06165722d74229aa84c25ad804607e1bb7581f443529fb47da7fd072a6468"
+      "sha256": "sha256:96c10c1335cc51b21d4f85562a6f8fe9a9d3d993a5c5b3837c3211d825fb4ef7"
     },
     {
       "file": "webgl2/night-rain-low@1536x864.png",
-      "sha256": "sha256:c918b2c7bceef9ca7f85eebe133f2536d200eb179365d2cd3ce13def753e2115"
+      "sha256": "sha256:afe3c3cd2c9e334215d7d935387e63eeb751bf7940edfd5419ae977f29d3e052"
     },
     {
       "file": "webgl2/night-rain-low@1280x720.png",
-      "sha256": "sha256:63fe26f5f88138bb7485dcb893969610ee889ab686173c57e3e915ef1b473a74"
+      "sha256": "sha256:23489cbd47ee2eee560d4cc0d68aeb06556a86866c8de6f63db8521a06b633ea"
     },
     {
       "file": "webgl2/night-rain-low@390x844.png",
-      "sha256": "sha256:65e6525542dfbe870dbda33b2bb7a2bbe989bf4d466bd53de816a7d7bc6a90c1"
+      "sha256": "sha256:cd45597ceed630e9a1323def45fc7e48f30512029ba7d82ea052dcc1d00c9a9e"
     },
     {
       "file": "webgl2/night-rain-medium@1536x864.png",
-      "sha256": "sha256:3c0cef70a1f83396ed5a7f4648288d0477a8d07facfac23e943f07908b59b771"
+      "sha256": "sha256:1a6cc7234c9e68e8218f4cd662f96afc1ee586664d6aa3bc2f592ea814d34cec"
     },
     {
       "file": "webgl2/night-rain-medium@1280x720.png",
-      "sha256": "sha256:5da06436a7083eb83beb3b7d02295795a9a4ab0119f2eb1f498f29f6a9fa2c75"
+      "sha256": "sha256:f217bffc51df572e7cfee9accf3663541875e0cf26e44d13754fa77c139e9d17"
     },
     {
       "file": "webgl2/night-rain-medium@390x844.png",
-      "sha256": "sha256:2984d4cb5264a18fb9edb3b5133e562a8fad29b7eb34daea6125c4948384fdb3"
+      "sha256": "sha256:ddf55f7548fa3a3f0013c5884aa57e49028eedbc63d7e27017e4018ea5b67469"
     },
     {
       "file": "webgl2/night-rain-high@1536x864.png",
-      "sha256": "sha256:60d23179bdb6e9bf166abbfb9224a88129b89e7556e6d4318d8d698a60b726e7"
+      "sha256": "sha256:b618d186a9d2cf5d7b10ed362f5fe98773432b046e59a2bee13177c27c139387"
     },
     {
       "file": "webgl2/night-rain-high@1280x720.png",
-      "sha256": "sha256:68fc2194ecdd54eebbe1ab6a7051cd33b761df2470d37cbf936b33f6b326bcb5"
+      "sha256": "sha256:765b60428b27c98479b772af2485281035270397096653982a2574edead9489f"
     },
     {
       "file": "webgl2/night-rain-high@390x844.png",
-      "sha256": "sha256:2eead3fb71d513319e89c7a50c138437c45726712e4580dbb843ad6b16a80101"
+      "sha256": "sha256:e1bd3b194c089020dd923ebf77ffcef2b2b63cdc8c756a62fe6897d6b88544d9"
     },
     {
       "file": "webgl2/selected-actor-rail@1536x864.png",
-      "sha256": "sha256:8f6ec3603ce3aaba83227b9f603a3132a9aadd9ddc20689ece9147fb36d07138"
+      "sha256": "sha256:78bacf848018d572fb9061be9daff492a3f6221d6e6a53613bc12240f5538640"
     },
     {
       "file": "webgl2/selected-actor-rail@1280x720.png",
-      "sha256": "sha256:ea4543ea8b6388f5ebb959d9b27ae460eeda17be4bb66f16310f487a1b4f3c8a"
+      "sha256": "sha256:7d7cb2f2dc7eb8d110cd15d5d0c07226cb760faa5f46efa6dffbf2e23aee9fa2"
     },
     {
       "file": "webgl2/selected-actor-rail@390x844.png",
-      "sha256": "sha256:77025be94fadd5dc711b61c691ba33d3f14d6017701eb88f5847082258a5ca4a"
+      "sha256": "sha256:fb13d905419c94a5ed5fe36f1dbd517d411392f80826c7aa677b32c3453c8289"
     },
     {
       "file": "webgl2/event-why-inspector@1536x864.png",
-      "sha256": "sha256:dcb510e07e385fe071db4770865e1224197b05e7f02b2120fe09b290dd171cae"
+      "sha256": "sha256:e7f4d61e69d749fcd3ff359927df24064ef5454e3548d144584e839bac8f6fb0"
     },
     {
       "file": "webgl2/event-why-inspector@1280x720.png",
-      "sha256": "sha256:19e8c80753ae3d057c8530f1a8a7ff58cdd853ae2a481fa5579b3a4f54f97798"
+      "sha256": "sha256:ca2055af2e43f75b0804b84a7a97c4363ef998a9d98ea1d822d5a5b0dba6fc51"
     },
     {
       "file": "webgl2/event-why-inspector@390x844.png",
-      "sha256": "sha256:c12cc45534514ae0109d3c4f080827ff0c09c807826b4c79b4088564fb9eccff"
+      "sha256": "sha256:677940b5438f0f4095969e84ea944c5a37df9be68e964b97ef846cbe2c3dfce4"
     },
     {
       "file": "webgl2/selected-inspectable-object@1536x864.png",
-      "sha256": "sha256:2deac638576e2941c5f7b844076a1c1a9d1e884a2c9a85d8f7888d93397189d5"
+      "sha256": "sha256:cfe815a80293575431f285ebd301f30aca95aa3c3704ddfaee3389013880c1f0"
     },
     {
       "file": "webgl2/selected-inspectable-object@1280x720.png",
-      "sha256": "sha256:2f57ac509cca49c351d7ad1f35a8fdc4a665559e3927437894e0a81f2c06ff29"
+      "sha256": "sha256:515229874e55b1db83af18ed41ab36eb0552d42e66f5386298fee70769f944fb"
     },
     {
       "file": "webgl2/selected-inspectable-object@390x844.png",
-      "sha256": "sha256:377e476768156fdc0bd191f3ca223f8a09744e7a533f7644cbf998159ae01c96"
+      "sha256": "sha256:5f57d8249abd9881006f65875d8cf90a56faf3bcd0d5ebdbe2aa30a1bb2f3586"
     },
     {
       "file": "webgl2/disconnected-recovering@1536x864.png",
-      "sha256": "sha256:4104d5014ab3d551752233029fd893402c8742a6c34e03ffff54a705905aeb91"
+      "sha256": "sha256:ea31e49747b531a25a19e0efcd0fd32bbb4c93d7cf701573fc3de36427a4b083"
     },
     {
       "file": "webgl2/disconnected-recovering@1280x720.png",
-      "sha256": "sha256:d9294a4dd755b7e972a596a7aae33771d1bd9833f37ff48023b177fe330605b4"
+      "sha256": "sha256:10bea8b727f99a3ab65f6000486f14d1e6f3a67dc9bf1f62e8e957675ef1acb0"
     },
     {
       "file": "webgl2/disconnected-recovering@390x844.png",
-      "sha256": "sha256:695c537e02abe1c4cda841295844d07b72abb346878f814173727359801894a4"
+      "sha256": "sha256:784a906c80e71d4349b1e797ca64448c6b7d615bf1fdc782e6e1a829359b430e"
     },
     {
       "file": "webgl2/text-access@1536x864.png",
-      "sha256": "sha256:ea37ef8902467208486dcc8594714d649c60177439f8a7ba247044c679b30746"
+      "sha256": "sha256:80b0ed476fe58848b822c57488887d50b3561e04a7ae711f491cb1238c5af99c"
     },
     {
       "file": "webgl2/text-access@1280x720.png",
-      "sha256": "sha256:fadad4b45e65aee7c144dd83a80923ed30a03c4d4d9b7d61991abc1d075beb3e"
+      "sha256": "sha256:b7a2f9a1524a30635ec8afa232b79f6a9d58495bd93483184032843de0504e0c"
     },
     {
       "file": "webgl2/text-access@390x844.png",
-      "sha256": "sha256:4f1c6f126e70deebca6e34284b246f6344f45d8e616d00ec4ede46f201ef2615"
+      "sha256": "sha256:392cc8bc3db3b21bac2fcb854c66eceb867a1f92263a2480bfbf27020f4e6ffb"
     }
   ],
   "review": {
-    "objective": "#267, #273, #364, #375, #396 and #464 (and the pack and renderer changes since c703023)",
+    "objective": "#28 (the fixture world from its Assetgrove hand-off, #31) and the client split since the last approvals (#22, #23)",
     "approver": {
       "kind": "agent",
-      "agent": "Claude agent (Clockgrove owner session)",
+      "agent": "Claude agent (client owner session)",
       "delegation": "kirk-2026-11-16-fixture-goldens"
     },
-    "scope": "All 78 captures from Wave 4 qualification runs 45752846752 and 45752857784 on main 175bf754, which agree on every digest. All 78 differ from the previous approvals (c703023, runs 44239785990/44239805102).",
-    "findings": "Every file was inspected at its viewport and backend and pixel-diffed against the previous approved capture: three per-viewport reviews of the scene changes on 96e64f48, then a direct check of the event feed on a7dae70d and 175bf754. Every change traces to one of five causes. First, the world id in the World select, heading and title, which follows from the fixture pack moving to clockgrove.fixture-hall@1.6.0 (#359, #375, #364); the HUD shifts a few px with it. Second, the graded surface patch drawn on the ground (#267). Third, grounded characters, soft contact shadows in place of the flat ellipses, depth-true occlusion behind the den and shelter, and the porch lamp's light at dusk and night (#266 parts 1 to 4, with #364's cover rule). Fourth, the keeper's rail heading, which now reads \"Actor's subjective perspective\" (#396). Fifth, the Flashback controls (#273); #464 corrected their event-feed layout, so event text wraps by whole words and each card keeps its time and its Flashback button in separate space. Entity positions in every capture's announced text are unchanged. Rendering is clean, WebGL2 matches WebGPU as in the previous approvals, and the phone layout is unchanged between a7dae70d and 175bf754."
+    "scope": "All 78 captures from a local run of scripts/capture-world.vitest.config.ts on main 3622f60 plus this change, both backends. All 78 differ from the previous approvals.",
+    "findings": "Representative captures were inspected at each viewport against the previous approvals (daylight, dusk, night high, phone actor rail). Every change has one of three causes. First, the art: the fixture placeholders are the flat hand-off sprites (one grey per frame) instead of checkerboards, with Assetgrove anchors. Second, lighting: the scene always projects its lighting, so the sky and sun shade the daylight scene, and the lantern and window light at dusk as well as at night (the tier assertion now expects 2 lights at dusk). Third, the shell after the client split: the owner tools moved to the console (no Capabilities button, MCP access link or operator approvals; a Mute sound button instead), and Talk is enabled for the keeper, whose rail reads \"Actor's subjective perspective\". Rendering is clean, WebGL2 matches WebGPU, and entity positions in the announced text are unchanged."
   }
 }
