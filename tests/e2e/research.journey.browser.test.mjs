@@ -86,6 +86,9 @@ it("shows queued research waiting for its tool, signed in with a token from the 
         // bearer: no cookie, and no token in any URL.
         const sent = [];
         page.on("request", (request) => sent.push(request));
+        // WebSocket upgrades are not reported as requests: their URLs are collected on their own.
+        const sockets = [];
+        page.on("websocket", (socket) => sockets.push(socket.url()));
         const tokenField = page.getByLabel("Local session credential");
         const openResearch = async () => {
           await page.goto(`${shell.url}${worldRoute(world.scope)}`);
@@ -136,6 +139,8 @@ it("shows queued research waiting for its tool, signed in with a token from the 
         const toWorld = sent.filter((request) => new URL(request.url()).origin === world.origin);
         expect(toWorld.length).toBeGreaterThan(0);
         for (const request of sent) expect(request.url()).not.toContain(world.owner.credential);
+        expect(sockets.some((url) => new URL(url).pathname === "/v1/projection")).toBe(true);
+        for (const url of sockets) expect(url).not.toContain(world.owner.credential);
         expect(
           toWorld
             .filter(

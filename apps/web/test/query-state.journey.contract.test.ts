@@ -418,6 +418,20 @@ it("signs the player out when the scene reports authorization_lost, keeping no s
   expect(fixture.sockets).toHaveLength(1);
 });
 
+it("drops the token when the player signs out, keeping no scene", async () => {
+  const fixture = await observing();
+  const { session, signIn } = fixture;
+  expect(signIn.signedIn()).toBe(true);
+  session.signOut();
+  await vi.advanceTimersByTimeAsync(0);
+  expect([session.getSnapshot().scene, signIn.signedIn()]).toEqual([undefined, false]);
+  // The provider gives no token any more: nothing is sent to the world.
+  const sent = vi.mocked(fetch).mock.calls.length;
+  expect(await session.say(first.objectId, "hello")).toEqual({ refused: "not_signed_in" });
+  expect(vi.mocked(fetch).mock.calls).toHaveLength(sent);
+  expect(fixture.sockets).toHaveLength(1);
+});
+
 it("words refusals from the SDK's result codes and shows the server's own codes as sent", async () => {
   const fixture = await observing();
   const { session, signIn } = fixture;
