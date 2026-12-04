@@ -1,0 +1,76 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join, sep } from "node:path";
+import { expect, test } from "vitest";
+import {
+  type AudioManifest,
+  ContractDecodeError,
+  decodeAudioManifest,
+  decodePackPresentation,
+  decodeSpriteAtlas,
+  decodeSpriteManifest,
+  type SpriteManifest,
+} from "../src/index.js";
+
+// Only the hand-off's JSON is read: its PNG and audio media are Git LFS objects a checkout may lack.
+const handoff = join(import.meta.dirname, "../../../worlds/fixture/handoff");
+const json = (path: string): unknown => JSON.parse(readFileSync(path, "utf8"));
+const manifestFiles = readdirSync(join(handoff, "manifests"), { recursive: true, encoding: "utf8" })
+  .filter((file) => file.endsWith(".json"))
+  .sort();
+
+function decodeAll() {
+  const sprites = new Map<string, SpriteManifest>();
+  const sounds = new Map<string, AudioManifest>();
+  for (const file of manifestFiles) {
+    const [assetId, name] = file.split(sep);
+    const value = json(join(handoff, "manifests", file));
+    if (name === "audio.json") {
+      const manifest = decodeAudioManifest(value, file);
+      expect(manifest.assetId, file).toBe(assetId);
+      sounds.set(manifest.assetId, manifest);
+    } else {
+      const manifest = decodeSpriteManifest(value, file);
+      expect(`${manifest.assetId}/${manifest.animationFamily}.json`, file).toBe(
+        file.split(sep).join("/"),
+      );
+      sprites.set(`${manifest.assetId}-${manifest.animationFamily}`, manifest);
+    }
+  }
+  return { sprites, sounds };
+}
+
+test("every committed hand-off manifest and the atlas index decode, and the atlas names only manifested sprites", () => {
+  const { sprites, sounds } = decodeAll();
+  expect(sprites.size + sounds.size).toBe(manifestFiles.length);
+  expect(sounds.size).toBeGreaterThan(0);
+
+  const atlas = decodeSpriteAtlas(json(join(handoff, "atlas/sprites.json")), "atlas/sprites.json");
+  expect(Object.keys(atlas.meta.sprites).sort()).toEqual([...sprites.keys()].sort());
+  for (const [key, { assetId, animationFamily }] of Object.entries(atlas.meta.sprites)) {
+    const manifest = sprites.get(key);
+    expect(manifest?.assetId, key).toBe(assetId);
+    expect(manifest?.animationFamily, key).toBe(animationFamily);
+    expect(atlas.animations[key]?.length ?? 1, key).toBe(manifest?.frames.count);
+  }
+
+  const { presentations } = json(join(handoff, "../reference/presentations.json")) as {
+    presentations: { presentation: unknown }[];
+  };
+  for (const { presentation } of presentations) {
+    const audio = decodePackPresentation(presentation).audio;
+    const named = [
+      ...(audio?.soundtrack ? [audio.soundtrack.assetId] : []),
+      ...Object.values(audio?.variantSets ?? {}).flat(),
+      ...(audio?.events ?? []).flatMap((event) => (event.assetId ? [event.assetId] : [])),
+    ];
+    for (const assetId of named) expect(sounds.has(assetId), assetId).toBe(true);
+  }
+});
+
+test("a manifest with a key Assetgrove does not write is refused", () => {
+  const file = manifestFiles.find((name) => !name.endsWith("audio.json"))!;
+  const value = json(join(handoff, "manifests", file)) as Record<string, unknown>;
+  expect(() => decodeSpriteManifest({ ...value, material: {} }, "sprite")).toThrow(
+    new ContractDecodeError("sprite.material", "unknown field"),
+  );
+});

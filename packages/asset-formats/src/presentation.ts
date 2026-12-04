@@ -18,12 +18,11 @@ import {
   ASSET_MANIFEST_VERSION,
   type AssetAnimationFamily,
 } from "./asset-manifest.js";
-import { decodeMaterialChannels, type MaterialChannels } from "./material.js";
 
 /**
  * A world pack's presentation file (`presentation.json`) and its reader: how a client draws the
- * pack's objects, effects, graded surfaces and sounds. World tooling, not the engine (issue 648):
- * the asset pipeline reads it to build a world's assets and the web client validates it on load.
+ * pack's objects, effects, graded surfaces and sounds, by the asset ids of the world's Assetgrove
+ * hand-off. World data, not the engine's (issue 648): the web client validates it on load.
  * Browser-safe; it imports only the engine's public contracts and this package.
  */
 
@@ -47,202 +46,6 @@ function positiveInteger(value: unknown, path: string): number {
 
 /** The pack presentation-metadata version. */
 export const PACK_PRESENTATION_VERSION = 1;
-
-/**
- * Material delivery version. Version 2 delivers compressed pages as KTX2 (`ktx2-uastc`); version 1
- * delivered BC3 DDS and is refused as a decode error naming `materialVersion`.
- */
-export const SCENE_MATERIAL_VERSION = 2;
-export interface SceneMaterialTexture {
-  readonly encoding?: "srgb" | "linear";
-  readonly pages?: readonly {
-    readonly atlasId: string;
-    readonly image: SceneMaterialTexture["image"];
-    readonly compressed: SceneMaterialTexture["compressed"];
-  }[];
-  readonly image: {
-    readonly sha256: string;
-    readonly width: number;
-    readonly height: number;
-    readonly bytes: number;
-  };
-  readonly compressed: {
-    readonly sha256: string;
-    readonly format: "ktx2-uastc";
-    readonly bytes: number;
-  };
-  readonly frames: readonly {
-    readonly atlasId?: string;
-    readonly x: number;
-    readonly y: number;
-    readonly width: number;
-    readonly height: number;
-  }[];
-}
-export interface SceneMaterialDelivery {
-  readonly materialVersion: typeof SCENE_MATERIAL_VERSION;
-  readonly renditions: readonly {
-    readonly density: 1 | 2 | 4;
-    readonly channels: MaterialChannels<SceneMaterialTexture>;
-  }[];
-}
-export function decodeSceneMaterialDelivery(
-  value: unknown,
-  path = "material",
-): SceneMaterialDelivery {
-  const atlasId = (value: unknown, p: string): string => {
-    const id = string(value, p);
-    if (!/^[a-z0-9-]+$/u.test(id)) throw new ContractDecodeError(p, "expected atlas basename");
-    return id;
-  };
-  const v = record(value, path);
-  // Checked before shape, so another version is named as such rather than as a field it lacks.
-  if ("materialVersion" in v && v.materialVersion !== SCENE_MATERIAL_VERSION)
-    throw new ContractDecodeError(
-      `${path}.materialVersion`,
-      `unsupported material version ${String(v.materialVersion)}; expected ${SCENE_MATERIAL_VERSION}`,
-    );
-  exactKeys(v, ["materialVersion", "renditions"], [], path);
-  const renditions = array(v.renditions, `${path}.renditions`, (value, p) => {
-    const r = record(value, p);
-    exactKeys(r, ["density", "channels"], [], p);
-    const density = integer(r.density, `${p}.density`);
-    if (density !== 1 && density !== 2 && density !== 4)
-      throw new ContractDecodeError(`${p}.density`, "expected density 1, 2 or 4");
-    const channels = decodeMaterialChannels(
-      r.channels,
-      `${p}.channels`,
-      (value, p): SceneMaterialTexture => {
-        const t = record(value, p);
-        exactKeys(t, ["image", "compressed", "frames"], ["pages", "encoding"], p);
-        const image = record(t.image, `${p}.image`),
-          compressed = record(t.compressed, `${p}.compressed`);
-        exactKeys(image, ["sha256", "width", "height", "bytes"], [], `${p}.image`);
-        exactKeys(compressed, ["sha256", "format", "bytes"], [], `${p}.compressed`);
-        const hash = (value: unknown, p: string): string => {
-          const h = string(value, p);
-          if (!/^[0-9a-f]{64}$/u.test(h)) throw new ContractDecodeError(p, "expected SHA-256");
-          return h;
-        };
-        const positive = (value: unknown, p: string): number => {
-          const n = nonNegativeInteger(value, p);
-          if (n === 0) throw new ContractDecodeError(p, "expected positive integer");
-          return n;
-        };
-        const width = positive(image.width, `${p}.image.width`),
-          height = positive(image.height, `${p}.image.height`);
-        const pages =
-          t.pages === undefined
-            ? undefined
-            : array(t.pages, `${p}.pages`, (value, p) => {
-                const page = record(value, p);
-                exactKeys(page, ["atlasId", "image", "compressed"], [], p);
-                const image = record(page.image, `${p}.image`),
-                  compressed = record(page.compressed, `${p}.compressed`);
-                exactKeys(image, ["sha256", "width", "height", "bytes"], [], `${p}.image`);
-                exactKeys(compressed, ["sha256", "format", "bytes"], [], `${p}.compressed`);
-                return {
-                  atlasId: atlasId(page.atlasId, `${p}.atlasId`),
-                  image: {
-                    sha256: hash(image.sha256, `${p}.image.sha256`),
-                    width: positive(image.width, `${p}.image.width`),
-                    height: positive(image.height, `${p}.image.height`),
-                    bytes: positive(image.bytes, `${p}.image.bytes`),
-                  },
-                  compressed: {
-                    sha256: hash(compressed.sha256, `${p}.compressed.sha256`),
-                    format: literal(compressed.format, ["ktx2-uastc"], `${p}.compressed.format`),
-                    bytes: positive(compressed.bytes, `${p}.compressed.bytes`),
-                  },
-                };
-              });
-        if (pages && new Set(pages.map((page) => page.atlasId)).size !== pages.length)
-          throw new ContractDecodeError(p, "duplicate texture page");
-        return {
-          ...(pages === undefined ? {} : { pages }),
-          ...(t.encoding === undefined
-            ? {}
-            : { encoding: literal(t.encoding, ["srgb", "linear"], `${p}.encoding`) }),
-          image: {
-            sha256: hash(image.sha256, `${p}.image.sha256`),
-            width,
-            height,
-            bytes: positive(image.bytes, `${p}.image.bytes`),
-          },
-          compressed: {
-            sha256: hash(compressed.sha256, `${p}.compressed.sha256`),
-            format: literal(compressed.format, ["ktx2-uastc"], `${p}.compressed.format`),
-            bytes: positive(compressed.bytes, `${p}.compressed.bytes`),
-          },
-          frames: array(t.frames, `${p}.frames`, (value, p) => {
-            const f = record(value, p);
-            exactKeys(f, ["x", "y", "width", "height"], ["atlasId"], p);
-            const x = nonNegativeInteger(f.x, `${p}.x`),
-              y = nonNegativeInteger(f.y, `${p}.y`);
-            const fw = positive(f.width, `${p}.width`),
-              fh = positive(f.height, `${p}.height`);
-            if (t.pages === undefined && (x + fw > width || y + fh > height))
-              throw new ContractDecodeError(p, "frame exceeds texture bounds");
-            return {
-              x,
-              y,
-              width: fw,
-              height: fh,
-              ...(f.atlasId === undefined ? {} : { atlasId: atlasId(f.atlasId, `${p}.atlasId`) }),
-            };
-          }),
-        };
-      },
-    );
-    return { density: density as 1 | 2 | 4, channels };
-  });
-  if (
-    renditions[0]?.density !== 1 ||
-    renditions[1]?.density !== 2 ||
-    renditions.some((r, i) => i > 0 && r.density <= renditions[i - 1]!.density)
-  )
-    throw new ContractDecodeError(path, "expected sorted unique densities 1, 2 and optional 4");
-  for (const rendition of renditions)
-    for (const texture of Object.values(rendition.channels)) {
-      if (!texture.pages) continue;
-      for (const frame of texture.frames) {
-        const page = texture.pages.find((page) => page.atlasId === frame.atlasId);
-        if (
-          !page ||
-          frame.x + frame.width > page.image.width ||
-          frame.y + frame.height > page.image.height
-        )
-          throw new ContractDecodeError(path, "frame exceeds texture page bounds");
-      }
-    }
-  const keys = Object.keys(renditions[0]!.channels).join(",");
-  const count = renditions[0]!.channels.albedo.frames.length;
-  if (
-    !count ||
-    renditions.some(
-      (r) =>
-        Object.keys(r.channels).join(",") !== keys ||
-        Object.values(r.channels).some((t) => t.frames.length !== count),
-    )
-  )
-    throw new ContractDecodeError(path, "expected matching channels and frame counts");
-  for (const rendition of renditions) {
-    const albedo = rendition.channels.albedo;
-    for (const texture of Object.values(rendition.channels))
-      texture.frames.forEach((frame, index) => {
-        const reference = albedo.frames[index]!;
-        if (frame.width !== reference.width || frame.height !== reference.height)
-          throw new ContractDecodeError(path, "channels must share frame dimensions");
-        const base = renditions[0]!.channels.albedo.frames[index]!;
-        if (
-          frame.width !== base.width * rendition.density ||
-          frame.height !== base.height * rendition.density
-        )
-          throw new ContractDecodeError(path, "rendition frame dimensions must scale by density");
-      });
-  }
-  return { materialVersion: SCENE_MATERIAL_VERSION, renditions };
-}
 
 /**
  * Surface presentation (issue 267): how a world draws the graded surface state its pack declares.
@@ -414,6 +217,8 @@ export interface PackAudioEvent {
 /** A pack presentation's audio: its soundtrack and the sounds its actor events make. */
 export interface PackAudioPresentation {
   readonly soundtrack?: { readonly assetId: string };
+  /** Each variant set's interchangeable sounds, by asset id; an event's `variantSet` names one. */
+  readonly variantSets?: Readonly<Record<string, readonly string[]>>;
   readonly events: readonly PackAudioEvent[];
 }
 /**
@@ -427,7 +232,7 @@ export const MIN_AUDIO_EVENT_EVERY_MS = 50;
 
 export function decodePackAudioPresentation(value: unknown, path = "audio"): PackAudioPresentation {
   const v = record(value, path);
-  exactKeys(v, ["events"], ["soundtrack"], path);
+  exactKeys(v, ["events"], ["soundtrack", "variantSets"], path);
   const soundtrack = optional(
     v,
     "soundtrack",
@@ -435,6 +240,27 @@ export function decodePackAudioPresentation(value: unknown, path = "audio"): Pac
       const track = record(value, p);
       exactKeys(track, ["assetId"], [], p);
       return Object.freeze({ assetId: kebabId(track.assetId, `${p}.assetId`) });
+    },
+    path,
+  );
+  const variantSets = optional(
+    v,
+    "variantSets",
+    (value, p) => {
+      const sets = record(value, p);
+      return Object.freeze(
+        Object.fromEntries(
+          Object.entries(sets).map(([name, members]) => {
+            const q = `${p}.${name}`;
+            kebabId(name, q);
+            const ids = array(members, q, kebabId);
+            if (ids.length === 0) throw new ContractDecodeError(q, "expected at least one asset");
+            if (new Set(ids).size !== ids.length)
+              throw new ContractDecodeError(q, "duplicate asset");
+            return [name, ids];
+          }),
+        ),
+      );
     },
     path,
   );
@@ -476,6 +302,8 @@ export function decodePackAudioPresentation(value: unknown, path = "audio"): Pac
       );
     const assetId = optional(e, "assetId", kebabId, p);
     const variantSet = optional(e, "variantSet", kebabId, p);
+    if (variantSet !== undefined && !(variantSets !== undefined && variantSet in variantSets))
+      throw new ContractDecodeError(`${p}.variantSet`, "names no declared variant set");
     return Object.freeze({
       event,
       on,
@@ -486,7 +314,11 @@ export function decodePackAudioPresentation(value: unknown, path = "audio"): Pac
       priority,
     });
   });
-  return Object.freeze({ ...(soundtrack === undefined ? {} : { soundtrack }), events });
+  return Object.freeze({
+    ...(soundtrack === undefined ? {} : { soundtrack }),
+    ...(variantSets === undefined ? {} : { variantSets }),
+    events,
+  });
 }
 
 export type PackPresentationEffectRole =
@@ -511,8 +343,6 @@ export interface PackPresentationBinding {
   readonly accessibilityLabel: string;
   /** The pack declares that this object sways in the wind; absent, it stands still. */
   readonly sway?: true;
-  /** The default family's material. */
-  readonly material?: SceneMaterialDelivery;
 }
 /** A world pack's versioned presentation metadata: its stable IDs bound to asset manifests. */
 export interface PackPresentation {
@@ -543,12 +373,7 @@ export function decodePackPresentation(value: unknown, path = "presentation"): P
   const seen = new Set<string>();
   const bindings = array(v.bindings, `${path}.bindings`, (item, p) => {
     const v = record(item, p);
-    exactKeys(
-      v,
-      ["objectId", "assetId", "animationFamily", "accessibilityLabel"],
-      ["sway", "material"],
-      p,
-    );
+    exactKeys(v, ["objectId", "assetId", "animationFamily", "accessibilityLabel"], ["sway"], p);
     if (v.sway !== undefined && v.sway !== true)
       throw new ContractDecodeError(`${p}.sway`, "expected true when present");
     const binding: PackPresentationBinding = {
@@ -557,9 +382,6 @@ export function decodePackPresentation(value: unknown, path = "presentation"): P
       animationFamily: string(v.animationFamily, `${p}.animationFamily`),
       accessibilityLabel: string(v.accessibilityLabel, `${p}.accessibilityLabel`),
       ...(v.sway === true ? { sway: true as const } : {}),
-      ...(v.material === undefined
-        ? {}
-        : { material: decodeSceneMaterialDelivery(v.material, `${p}.material`) }),
     };
     if (seen.has(binding.objectId)) throw new ContractDecodeError(p, "duplicate object");
     seen.add(binding.objectId);
