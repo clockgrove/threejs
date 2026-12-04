@@ -5,7 +5,7 @@ import {
   decodeOpaqueId,
   decodeSceneProjection,
   encodeObserverSceneMessage,
-} from "@clockgrove/contracts";
+} from "@clockgrove/client";
 import { afterEach, expect, it, vi } from "vitest";
 import { decodeWorldPresentations } from "../src/scene-look.js";
 import { followEmphasis, useEntityFocus, useSceneView } from "../src/scene-state.js";

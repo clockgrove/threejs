@@ -20,14 +20,20 @@ Search the existing issues first. Each issue has a native issue type (`Feature`,
 - Run `pnpm format`, then `pnpm check` and `pnpm test`, and `CI=true pnpm test:browser` when the change affects what a browser journey covers. Report the commands you ran and their results.
 - Never include credentials, secrets, personal data or private source in an issue, a pull request or a commit.
 
-## Moving the engine pin
+## The engine: its SDK and its local world
 
-`CLOCKGROVE_COMMIT` holds one full engine commit SHA. Everything that needs the engine (`pnpm install`, the tests, CI) uses that commit, fetched into `.clockgrove/` by `scripts/clockgrove.sh`. To move to a newer engine:
+The client uses the engine in two ways, pinned separately:
+
+- **The SDK**, `@clockgrove/client` from npm, at the exact version in `package.json` (`apps/web` and `packages/asset-formats` too). It is all the client builds against: the scene protocol's types and decoders come from it. `pnpm install`, `pnpm check` and `pnpm test` need nothing else, so a fresh clone runs them without fetching the engine.
+- **The local world**, the engine checkout at the commit in `CLOCKGROVE_COMMIT`, which `bash scripts/clockgrove.sh fetch` puts in `.clockgrove/`. Only the steps that start a world need it: `pnpm dev:world`, the browser journeys (`CI=true pnpm test:browser`) and the visual captures (`pnpm capture:world`). Nothing imports from it.
+
+To move the SDK, set the new exact version of `@clockgrove/client` in each `package.json` that names it, run `pnpm install`, then `pnpm check` and `pnpm test`, and fix what changed. The scene-protocol examples the client's tests start from (`apps/web/test/fixtures/scene-*.json`) are copies of the engine's protocol examples, decoded with the SDK's decoder; when the protocol changes, copy the new ones from the engine's `packages/contracts/test/fixtures/realtime-projection/` at the commit that version was published from.
+
+To move the local world's engine:
 
 1. Put the new full SHA in `CLOCKGROVE_COMMIT` and run `bash scripts/clockgrove.sh fetch`. If the engine's `package.json` pins another Node.js, the fetch says so: update `mise.toml`, `package.json` `engines` and the `node-version` in `.github/workflows/` to match.
-2. Run `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm check`, `pnpm test` and `CI=true pnpm test:browser`.
-3. Fix what the engine changed. The scene-protocol examples the client's tests start from (`apps/web/test/fixtures/scene-*.json`) are copies of the engine's protocol examples, decoded with the pinned decoder; when the protocol changes, copy the new ones from the engine's `packages/contracts/test/fixtures/realtime-projection/`.
-4. Open one pull request with the pin and its fixes.
+2. Run `CI=true pnpm test:browser`, and `pnpm check` and `pnpm test`.
+3. Open one pull request with the pin and its fixes.
 
 ## Security
 

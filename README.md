@@ -33,11 +33,13 @@ You need Linux, [Node.js 24.21.0](https://nodejs.org/) with Corepack, and, to ru
 git clone https://github.com/clockgrove/threejs.git
 cd threejs
 corepack enable
-bash scripts/clockgrove.sh fetch                     # the engine, at the commit this client is built against
-pnpm install --frozen-lockfile --ignore-scripts
+pnpm install --frozen-lockfile --ignore-scripts      # the engine's SDK comes from npm: @clockgrove/client
+bash scripts/clockgrove.sh fetch                     # the engine's local world, at the commit in CLOCKGROVE_COMMIT
 bash scripts/clockgrove.sh toolchain postgresql pgvector
 pnpm dev:world
 ```
+
+The client installs the engine's SDK from npm as `@clockgrove/client` and builds only against what it publishes, so `pnpm install`, `pnpm check` and `pnpm test` need no engine checkout. `scripts/clockgrove.sh fetch` checks out the engine into `.clockgrove/` only to start a local world: `pnpm dev:world`, the browser journeys (`pnpm test:browser`) and the visual captures (`pnpm capture:world`) need it.
 
 `pnpm dev:world` starts the engine's local world (its fixture world, in a disposable database: a den, a porch, a cedar and three inhabitants) and serves this client against it. It serves the client from its own origin, which the world names (`--client-origin`), and prints the address to open and an owner and a player token to paste into the sign-in field; they are new every run, and the client keeps them in memory only. Ctrl-C stops everything and cleans up after itself. No account, API key or cloud resource is involved. `--pack`, `--shell` and `--assets` run another world's pack with its shell and art, and `--seed` makes its start repeatable.
 
@@ -65,7 +67,7 @@ pnpm test                   # unit and contract tests
 CI=true pnpm test:browser   # browser journeys in headless Chromium, against a local world
 ```
 
-Pull requests run `pnpm check` and `pnpm test`. The browser journeys run nightly, and on any pull request labelled `browser`. The client builds against one engine commit, named in [`CLOCKGROVE_COMMIT`](CLOCKGROVE_COMMIT); [CONTRIBUTING.md](CONTRIBUTING.md) says how to move it. [AGENTS.md](AGENTS.md) has the rules for human and agent contributors alike.
+Pull requests run `pnpm check` and `pnpm test`. The browser journeys run nightly, and on any pull request labelled `browser`. The client builds against the published `@clockgrove/client` version in `package.json`; its local world runs the engine commit named in [`CLOCKGROVE_COMMIT`](CLOCKGROVE_COMMIT), which only `pnpm dev:world`, `pnpm test:browser` and `pnpm capture:world` need fetched. [CONTRIBUTING.md](CONTRIBUTING.md) says how to move either. [AGENTS.md](AGENTS.md) has the rules for human and agent contributors alike.
 
 ## Help, security and licence
 

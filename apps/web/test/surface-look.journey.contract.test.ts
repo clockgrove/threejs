@@ -1,4 +1,4 @@
-import { ContractDecodeError, decodeScenePatch, decodeSceneSurfaces } from "@clockgrove/contracts";
+import { ContractDecodeError, decodeScenePatch, decodeSceneSurfaces } from "@clockgrove/client";
 import { expect, it } from "vitest";
 import { decodeWorldPresentations } from "../src/scene-look.js";
 import {

@@ -1,8 +1,8 @@
-import { ContractDecodeError, string } from "@clockgrove/contracts";
+import { ContractDecodeError, string } from "@clockgrove/client";
 
-// The decoding helpers the asset formats share: the engine's public ones, and the one it does not
-// export (utcTimestamp), copied here. The formats belong to this repository and never import an
-// engine-internal module.
+// The decoding helpers the asset formats share: the ones the engine's client SDK publishes, and the
+// one it does not export (utcTimestamp), copied here. The formats belong to this repository and never
+// import an engine-internal module.
 export {
   array,
   ContractDecodeError,
@@ -14,7 +14,7 @@ export {
   optional,
   record,
   string,
-} from "@clockgrove/contracts";
+} from "@clockgrove/client";
 
 export function utcTimestamp(value: unknown, path: string): string {
   const text = string(value, path);

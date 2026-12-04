@@ -12,7 +12,7 @@ import {
   optional,
   record,
   string,
-} from "@clockgrove/contracts";
+} from "@clockgrove/client";
 import {
   ASSET_ANIMATION_FAMILIES,
   ASSET_MANIFEST_VERSION,

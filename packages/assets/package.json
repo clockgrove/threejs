@@ -17,7 +17,6 @@
   },
   "dependencies": {
     "@clockgrove/asset-formats": "workspace:*",
-    "@clockgrove/contracts": "link:../../.clockgrove/packages/contracts",
     "@gltf-transform/core": "4.5.1",
     "@gltf-transform/extensions": "4.5.1",
     "ktx2-encoder": "0.6.0",

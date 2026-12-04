@@ -2,7 +2,7 @@ import {
   SCENE_CLIENT_VERSION,
   SCENE_PROJECTION_VERSION,
   SCENE_PROTOCOL_VERSION,
-} from "@clockgrove/contracts";
+} from "@clockgrove/client";
 
 /**
  * The browser client measurements (Wave 4 plan §17), each with its closed category list. Points

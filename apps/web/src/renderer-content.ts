@@ -1,4 +1,4 @@
-import type { SceneProjection } from "@clockgrove/contracts";
+import type { SceneProjection } from "@clockgrove/client";
 import * as TSL from "three/tsl";
 import * as THREE from "three/webgpu";
 import type { QualityTier } from "./renderer.js";

@@ -1,5 +1,5 @@
+import type { ClientViewTrace, LivingScene, SceneProjection, SpaceId } from "@clockgrove/client";
 import { sameSceneScope, sceneSocket } from "@clockgrove/client";
-import type { ClientViewTrace, LivingScene, SceneProjection, SpaceId } from "@clockgrove/contracts";
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import type { TokenSignIn } from "./credentials.js";
 import { FlashbackPanel } from "./flashback.js";

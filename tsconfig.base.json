@@ -21,8 +21,6 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "paths": {
-      "@clockgrove/client": ["./.clockgrove/packages/client/src/index.ts"],
-      "@clockgrove/contracts": ["./.clockgrove/packages/contracts/src/index.ts"],
       "@clockgrove/asset-formats": ["./packages/asset-formats/src/index.ts"],
       "@clockgrove/assets": ["./packages/assets/src/index.ts"]
     },

@@ -15,21 +15,22 @@ These rules apply to human and agent contributors alike. [README.md](README.md) 
 
 ## Pin the engine by commit
 
-- `CLOCKGROVE_COMMIT` holds the one engine commit this repository builds against; `scripts/clockgrove.sh fetch` checks it out into `.clockgrove/`. Never point at a branch, a tag or a local engine clone.
-- Move the pin in its own pull request, with the fixes it needs ([CONTRIBUTING.md](CONTRIBUTING.md), "Moving the engine pin").
+- The client builds only against the engine's published SDK, `@clockgrove/client` from npm, at one exact version (`package.json`, `apps/web` and `packages/asset-formats`). `pnpm install`, `pnpm check` and `pnpm test` need no engine checkout.
+- `CLOCKGROVE_COMMIT` holds the one engine commit whose local world the browser journeys, the visual captures and `pnpm dev:world` run; `scripts/clockgrove.sh fetch` checks it out into `.clockgrove/`. Never point at a branch, a tag or a local engine clone.
+- Move the SDK version or the pin in its own pull request, with the fixes it needs ([CONTRIBUTING.md](CONTRIBUTING.md), "The engine: its SDK and its local world").
 - Node.js and pnpm versions follow the pinned engine: `mise.toml`, `package.json` `engines` and the workflows' `node-version` match its `engines.node`.
 
 ## Talk to the engine only through its client SDK and the protocol
 
-- Application code imports the engine only as `@clockgrove/client` and `@clockgrove/contracts` (the pinned checkout's `packages/client` and `packages/contracts`), and talks to a running world only over the scene protocol and the HTTP routes the client SDK wraps. `tools/web-boundaries.mjs`, run by `pnpm check`, enforces the shell's and renderer's import boundaries.
-- Never import engine source outside those two packages: not `apps/runtime`, not `packages/application`, `persistence`, `kernel` or test helpers, and no path under `.clockgrove/`. A world for the browser journeys, the visual captures and `pnpm dev:world` is started the way any client starts one: run the engine's local world command, `node .clockgrove/scripts/dev-world.mjs --port 0 --seed <text>` (`tests/support/local-world.mjs`), read its ready line from stdout, use its owner's or player's credential over the protocol, and stop it with SIGTERM (it exits 0). State the protocol cannot create is not seeded by any other way.
+- Application code imports the engine only as `@clockgrove/client`, the npm package, which carries the protocol's types and decoders, and talks to a running world only over the scene protocol and the HTTP routes the client SDK wraps. When the client needs a protocol type or decoder the SDK does not export, ask the engine's owner to add it; never copy it here. `tools/web-boundaries.mjs`, run by `pnpm check`, enforces the shell's and renderer's import boundaries.
+- Never import engine source: not `packages/contracts`, `apps/runtime`, not `packages/application`, `persistence`, `kernel` or test helpers, and no path under `.clockgrove/`. A world for the browser journeys, the visual captures and `pnpm dev:world` is started the way any client starts one: run the engine's local world command, `node .clockgrove/scripts/dev-world.mjs --port 0 --seed <text>` (`tests/support/local-world.mjs`), read its ready line from stdout, use its owner's or player's credential over the protocol, and stop it with SIGTERM (it exits 0). State the protocol cannot create is not seeded by any other way.
 - Read the engine's fixture world (`.clockgrove/worlds/fixture/...`: packs, `runtime.json`, `local-scenarios`) from the pinned checkout; never copy it here. Its art and presentation (`worlds/fixture/assets`, `worlds/fixture/renderer`, `worlds/fixture/tools`, the reference style, audio and presentation files and the presentation records `worlds/fixture/reference/presentations.json`) belong to this repository: the engine's feed names no assets.
 - The shell takes every token from one credential provider, the game's sign-in, and hands it to `@clockgrove/client`; it never signs anyone in, sends cookies or reads a token from the URL. It is served from its own origin, which the world names with `--client-origin`; nothing proxies the world.
 
 ## Copy formats, never import them
 
-- A file format this client reads or writes is owned here, in `packages/asset-formats`, even when the engine has a copy. Never import a format from `@clockgrove/contracts`: the engine refers to assets by opaque id and may drop or change its copies at any commit.
-- When a format needs a decoding helper the engine exports publicly from `@clockgrove/contracts`, use it; when the helper is engine-internal, copy it into `packages/asset-formats`.
+- A file format this client reads or writes is owned here, in `packages/asset-formats`, even when the engine has a copy: the engine refers to assets by opaque id and may drop or change its copies at any commit.
+- When a format needs a decoding helper `@clockgrove/client` exports, use it; when the SDK does not export it, copy it into `packages/asset-formats`.
 - No backward compatibility before 1.0: change a format, schema or contract in place, with no migration code, compatibility shim or old-version test.
 
 ## Tests

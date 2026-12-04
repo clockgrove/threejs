@@ -1,4 +1,4 @@
-import { type BrowserScope, ContractDecodeError, decodeBrowserScope } from "@clockgrove/contracts";
+import { type BrowserScope, ContractDecodeError, decodeBrowserScope } from "@clockgrove/client";
 
 /** A shareable world route names one viewed space and never a credential. */
 export type WorldRoute =

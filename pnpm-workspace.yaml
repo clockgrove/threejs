@@ -6,3 +6,10 @@ packages:
 allowBuilds:
   esbuild: true
   sharp: true
+
+# The org's own packages (the engine owner's SDK, @clockgrove/client, and later Assetgrove) are
+# published with provenance from Clockgrove's CI, and this client adopts each new SDK version the
+# day it ships, so they skip pnpm's minimumReleaseAge. console#22 uses the same rule. Third-party
+# packages keep the default one-day minimum release age.
+minimumReleaseAgeExclude:
+  - "@clockgrove/*"

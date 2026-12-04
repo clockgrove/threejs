@@ -1,4 +1,4 @@
-import type { ObjectId } from "@clockgrove/contracts";
+import type { ObjectId } from "@clockgrove/client";
 import { float, texture, uniform, uv } from "three/tsl";
 import * as THREE from "three/webgpu";
 import type { RendererContentOccluder } from "./renderer-content.js";

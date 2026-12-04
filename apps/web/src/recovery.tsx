@@ -1,4 +1,4 @@
-import type { SceneCompatibilityCode } from "@clockgrove/contracts";
+import type { SceneCompatibilityCode } from "@clockgrove/client";
 import { Component, type ReactNode, useEffect, useId, useRef } from "react";
 import { measure } from "./measurements.js";
 import { incompatibilityNames } from "./scene-projection.js";

@@ -1,4 +1,4 @@
-import type { Flashback, SceneProjection } from "@clockgrove/contracts";
+import type { Flashback, SceneProjection } from "@clockgrove/client";
 import { useEffect, useRef, useState } from "react";
 import {
   FLASHBACK_FRAME_MS,

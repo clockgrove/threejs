@@ -1,9 +1,9 @@
-import type { SceneStateProjection } from "@clockgrove/client";
 import type {
   ObjectId,
   PlaceholderPresentation,
   SceneCompatibilityCode,
-} from "@clockgrove/contracts";
+  SceneStateProjection,
+} from "@clockgrove/client";
 import type { LookedScene } from "./scene-look.js";
 
 /** Renderer-neutral resource choices; object IDs remain the lookup identity. */

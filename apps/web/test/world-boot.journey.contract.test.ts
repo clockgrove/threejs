@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { type BrowserScope, decodeObserverSceneMessage } from "@clockgrove/contracts";
 import { expect, it } from "vitest";
 import {
   bootStatusText,
@@ -7,25 +5,9 @@ import {
   routeResolving,
   type WorldBootEvent,
 } from "../src/world-boot.js";
+import { snapshot as first, scope } from "./scene-socket-fixture.js";
 
-// The first snapshot the native runtime sent on the fixture world, as the pinned engine's client
-// conformance suite publishes it for any client (packages/client/conformance/README.md).
-const conformance = JSON.parse(
-  readFileSync(
-    new URL("../../../.clockgrove/packages/client/conformance/scenarios.json", import.meta.url),
-    "utf8",
-  ),
-);
-const message = decodeObserverSceneMessage(JSON.parse(conformance.frames["snapshot-0"]));
-if (message.type !== "snapshot") throw new Error("recording must end in a snapshot");
-const first = message;
-const scope: BrowserScope = {
-  tenantId: first.tenantId,
-  worldId: first.worldId,
-  timelineId: first.timelineId,
-  spaceId: first.spaceId,
-};
-
+// The scene protocol's snapshot example (test/fixtures/scene-snapshot.json), decoded by the client SDK.
 it("arrives through every milestone, never scene_ready before assets, and reports the text path", () => {
   const revision = first.payload.revision;
   const steps: WorldBootEvent[] = [

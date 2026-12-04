@@ -1,9 +1,3 @@
-import {
-  ApiRefusal,
-  emptyScene,
-  type SceneStateProjection,
-  sameSceneScope,
-} from "@clockgrove/client";
 import type {
   BrowserScope,
   ClientViewTrace,
@@ -20,7 +14,13 @@ import type {
   WorldDirectoryEntry,
   WorldReadiness,
   WorldStatus,
-} from "@clockgrove/contracts";
+} from "@clockgrove/client";
+import {
+  ApiRefusal,
+  emptyScene,
+  type SceneStateProjection,
+  sameSceneScope,
+} from "@clockgrove/client";
 import { type QueryKey, type QueryState, skipToken, useQuery } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
 import type { SceneSession } from "./scene-api.js";

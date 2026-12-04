@@ -7,7 +7,7 @@ import {
   type InteractionSummary,
   type ObjectId,
   type PublicSpeech,
-} from "@clockgrove/contracts";
+} from "@clockgrove/client";
 import { useId, useState } from "react";
 import { ConversationPanel } from "./conversations/conversation-panel.js";
 import { refusalText } from "./refusals.js";

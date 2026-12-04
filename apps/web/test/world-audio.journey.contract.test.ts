@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
-import { applyScenePatch } from "@clockgrove/client";
 import {
+  applyScenePatch,
   decodeScenePatch,
   decodeSceneProjection,
   type SceneProjection,
-} from "@clockgrove/contracts";
+} from "@clockgrove/client";
 import { expect, it } from "vitest";
 import { decodeWorldPresentations, type LookedScene, lookScene } from "../src/scene-look.js";
 import {

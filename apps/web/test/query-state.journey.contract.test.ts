@@ -1,12 +1,12 @@
-import { emptyScene } from "@clockgrove/client";
 import {
   decodeBrowserScope,
   decodeEntitySelection,
   decodeFlashbackMarks,
   decodeLivingScene,
   decodeRecordedWhy,
+  emptyScene,
   type ObjectId,
-} from "@clockgrove/contracts";
+} from "@clockgrove/client";
 import { QueryObserver } from "@tanstack/react-query";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";

@@ -1,12 +1,4 @@
 import type { SurfaceTier } from "@clockgrove/asset-formats";
-import {
-  applyScenePatch,
-  emptyScene,
-  livingSceneOf,
-  reduceSceneState,
-  type SceneStateProjection,
-  sameSceneScope,
-} from "@clockgrove/client";
 import type {
   LivingScene,
   LivingSpatialFrame,
@@ -15,7 +7,15 @@ import type {
   ScenePatch,
   SceneProjection,
   SceneTransientCue,
-} from "@clockgrove/contracts";
+} from "@clockgrove/client";
+import {
+  applyScenePatch,
+  emptyScene,
+  livingSceneOf,
+  reduceSceneState,
+  type SceneStateProjection,
+  sameSceneScope,
+} from "@clockgrove/client";
 import { type LookedScene, lookScene, type WorldPresentation } from "../src/scene-look.js";
 import { type SceneMaterial, scenePresentations } from "../src/scene-projection.js";
 import {

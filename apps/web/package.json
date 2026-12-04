@@ -12,8 +12,7 @@
   },
   "dependencies": {
     "@clockgrove/asset-formats": "workspace:*",
-    "@clockgrove/client": "link:../../.clockgrove/packages/client",
-    "@clockgrove/contracts": "link:../../.clockgrove/packages/contracts",
+    "@clockgrove/client": "0.1.0",
     "@tanstack/react-query": "5.108.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",

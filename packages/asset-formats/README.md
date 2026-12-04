@@ -7,7 +7,7 @@ model and audio target profiles, and pack presentation. The asset pipeline
 the web client reads pack presentation and the reviewed delivery records when it loads a world.
 
 Every decoder is in `src/` and exported from `src/index.ts`. The package is browser-safe: it
-imports only the engine's public `@clockgrove/contracts` (its decoding helpers,
+imports only the engine's published client SDK, `@clockgrove/client` (its decoding helpers,
 `ContractDecodeError`, `SceneCompatibilityError` and opaque ids) and has no filesystem, network or
 renderer dependency. Decoders refuse unknown fields, missing fields, unsupported versions and
 invalid values with a `ContractDecodeError` carrying the exact field path, and freeze what they

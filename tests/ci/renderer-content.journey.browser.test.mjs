@@ -1,10 +1,10 @@
 // The product renderer under software rendering (SwiftShader), the only GPU this CI host has, on both
 // backends. These are correctness checks, never hardware timing claims.
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { decodeSceneProjection } from "@clockgrove/contracts";
+import { decodeSceneProjection } from "@clockgrove/client";
 import { chromium } from "playwright";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { createServer } from "../../apps/web/node_modules/vite/dist/node/index.js";
@@ -94,6 +94,14 @@ beforeAll(async () => {
       await writeFile(path.join(world, file), source.replaceAll("../../../", pinned));
     }),
   );
+  // The external world has the client SDK installed as any game does: here, the npm package this
+  // workspace installed.
+  await mkdir(path.join(world, "node_modules/@clockgrove"), { recursive: true });
+  await symlink(
+    path.resolve(fileURLToPath(import.meta.resolve("@clockgrove/client")), "../.."),
+    path.join(world, "node_modules/@clockgrove/client"),
+    "dir",
+  );
   // The same page filling the viewport, for the output-sizing proof on a phone profile.
   await writeFile(
     path.join(world, "viewport.html"),
@@ -104,16 +112,6 @@ beforeAll(async () => {
   );
   server = await createServer({
     root: world,
-    // The external world has no node_modules of its own: its bare engine import resolves to the
-    // package this repository links from the pinned checkout.
-    resolve: {
-      alias: [
-        {
-          find: /^@clockgrove\/contracts$/u,
-          replacement: fileURLToPath(import.meta.resolve("@clockgrove/contracts")),
-        },
-      ],
-    },
     define: { __WORLD_SHELL__: JSON.stringify(neutralShell) },
     configFile: path.join(root, "apps/web/vite.config.ts"),
     server: { host: "127.0.0.1", port: 0, fs: { allow: [root, world] } },
