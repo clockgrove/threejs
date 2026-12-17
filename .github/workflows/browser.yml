@@ -53,13 +53,13 @@ jobs:
       - name: Install the locked dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
 
-      # The pinned engine's toolchain script: PostgreSQL 18.6, pgvector 0.8.7 and the system packages
-      # its Playwright Chromium needs.
-      - name: Install PostgreSQL, pgvector and the browser's system packages
-        run: bash scripts/clockgrove.sh toolchain postgresql pgvector browser-deps
+      # The pinned engine's toolchain script: PostgreSQL 18.6 and pgvector 0.8.7. The engine no longer
+      # installs browser packages (clockgrove/clockgrove#702); Playwright installs Chromium's below.
+      - name: Install PostgreSQL and pgvector
+        run: bash scripts/clockgrove.sh toolchain postgresql pgvector
 
-      - name: Install the pinned Chromium
-        run: pnpm exec playwright install chromium
+      - name: Install the pinned Chromium and its system packages
+        run: pnpm exec playwright install --with-deps chromium
 
       - name: Run the browser journeys
         env:
