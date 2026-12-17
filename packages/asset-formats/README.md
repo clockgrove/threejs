@@ -92,3 +92,8 @@ them ([world audio](../../docs/protocols/world-presentation.md#world-audio-474))
 validates the presentation when it loads a world and refuses a malformed one naming the field
 ([presentation records](../../docs/protocols/world-presentation.md#presentation-records)). Pack
 conformance does not read it.
+
+Its optional `environment` (issue 97) gives the pack's environment bands their look: `lightBands`,
+each `{band, daylight}` with a daylight from 0 (night) to 1 (full day), and `temperatureBands`,
+each `{band, tint}` with an RGB hex grade tint; band names are unique per list
+([environment bands](../../docs/protocols/world-presentation.md#environment-bands-97)).

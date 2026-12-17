@@ -24,6 +24,8 @@ export default defineConfig({
       "tests/accessibility/text-path.journey.browser.test.mjs",
       // World content drawn by the product renderer on both backends, under SwiftShader.
       "tests/ci/renderer-content.journey.browser.test.mjs",
+      // A short-day copy of the fixture pack, drawn through its phases, light bands and rain.
+      "tests/ci/day-cycle.journey.browser.test.mjs",
     ],
     // Journeys run one at a time, so neither one's measured deadline shares the host with the other.
     fileParallelism: false,

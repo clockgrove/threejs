@@ -124,6 +124,71 @@ it("derives effects and lighting from the feed's facts and the world's presentat
   expect(unknown.looked?.lighting).toBeUndefined();
 });
 
+it("lights the scene from the feed's environment against the pack's day and its band looks (issue 97)", () => {
+  const [fixture] = decodeWorldPresentations(fixtureRuntime());
+  if (!fixture) throw new Error("missing fixture presentation");
+  const lit = (
+    environment: Record<string, string>,
+    rainIntensity: number,
+    simulationTime = 0n,
+    record = fixture,
+  ) =>
+    lookScene(
+      { ...snapshot.payload, simulationTime, weather: { rainIntensity, environment } } as never,
+      [record],
+    ).lighting;
+  const near = (actual: readonly number[] | undefined, expected: readonly number[]) =>
+    expect(actual?.map((v, i) => Math.abs(v - expected[i]!) < 1e-9)).toEqual([true, true, true]);
+  // Dusk, dim, cool, three quarters through a 24-second day, in rain: the pack's dim daylight, the
+  // phase's grade tinted by the cool look, the sun setting in the west.
+  const dusk = {
+    phase: "dusk",
+    lightBand: "dim",
+    temperatureBand: "cool",
+    dayLengthMs: "24000",
+    timeOfDayMs: "18000",
+  };
+  const cool = lit(dusk, 9000);
+  expect(cool?.gradingKey).toBe("dusk");
+  expect(cool?.weatherIntensity).toBe(0.9);
+  near(cool?.directional[0]?.direction, [-1, 0, 0]);
+  // Untinted grade at daylight 0.35 is #fdd8b7; times #dde8ff per channel, rounded.
+  expect(cool?.environment).toMatchObject({
+    daylight: 0.35,
+    temperatureTint: "#dde8ff",
+    gradeColour: "#dbc5b7",
+  });
+  const untinted = lit(dusk, 9000, 0n, {
+    ...fixture,
+    presentation: {
+      ...fixture.presentation,
+      environment: { ...fixture.presentation.environment!, temperatureBands: [] },
+    },
+  });
+  expect(untinted?.environment?.gradeColour).toBe("#fdd8b7");
+  expect(untinted?.environment).not.toHaveProperty("temperatureTint");
+  // The pack's day rules: a quarter of its day puts the sun due east, where a 24-hour reading of
+  // the same simulation time (midnight) would put it below the horizon.
+  const morning = { ...dusk, phase: "dawn", lightBand: "rose", timeOfDayMs: "6000" };
+  near(lit(morning, 0)?.directional[0]?.direction, [1, 0, 0]);
+  near(
+    lit({ ...morning, dayLengthMs: "86400000", timeOfDayMs: "0" }, 0)?.directional[0]?.direction,
+    [0, 0, 1],
+  );
+  // A light band with no look falls back to the sun curve: half daylight at sunrise.
+  expect(lit(morning, 0)?.environment?.daylight).toBe(0.5);
+  expect(lit(morning, 0)?.gradingKey).toBe("dawn");
+  // Full day in rain is overcast; a temperature band with no look leaves the grade untinted.
+  const wet = lit(
+    { ...dusk, phase: "day", lightBand: "bright", temperatureBand: "warm", timeOfDayMs: "12000" },
+    500,
+  );
+  expect(wet?.gradingKey).toBe("overcast");
+  expect(wet?.environment?.daylight).toBe(1);
+  expect(wet?.environment?.gradeColour).toBe("#ffffff");
+  expect(wet?.environment).not.toHaveProperty("temperatureTint");
+});
+
 it("draws each actor in its activity's family when the pack draws it, and refuses a malformed record naming the field", () => {
   const runtime = fixtureRuntime();
   const [fixture] = decodeWorldPresentations(runtime);

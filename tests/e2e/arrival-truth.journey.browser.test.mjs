@@ -176,7 +176,8 @@ ThreeWorldSceneAdapter.prototype.loadSnapshot = function (...args) {
             globalThis.fixtureAdapter?.metrics.firstRenderMs !== undefined &&
             globalThis.fixtureAdapter.metrics.frameMs.length > 0,
         );
-        expect(await page.evaluate(() => globalThis.fixtureAdapter.metrics.entityCount)).toBe(4);
+        // The pack's five actors: master, lamp, cistern, larder and the pilot.
+        expect(await page.evaluate(() => globalThis.fixtureAdapter.metrics.entityCount)).toBe(5);
         const canvas = page.locator("canvas").first();
         const before = await canvas.screenshot();
         const point = await page.evaluate(() => {

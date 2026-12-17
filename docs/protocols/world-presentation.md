@@ -411,6 +411,21 @@ falls between two committed projections it applied, so a replay of the same proj
 same sounds at the same simulated moments, whatever patches carried them. A world whose presentations
 name no sound plays nothing and shows no mute control. The text path is unchanged.
 
+## Environment bands (#97)
+
+A scene's weather may carry the world's environment: its `phase`, `lightBand` and
+`temperatureBand`, names the world pack chooses, with its day length and time of day. Their look is
+presentation data, bound through the presentation's optional `environment` field:
+
+| Field | Contract |
+| --- | --- |
+| `lightBands` | `[{band, daylight}]`: each light band the world draws, unique names, with its daylight from 0 (night) to 1 (full day) |
+| `temperatureBands` | `[{band, tint}]`: each temperature band the world draws, unique names, with its RGB hex grade tint |
+
+Omitting the field, or a band, keeps the presentation's encoding and gives that band no look of its
+own. The engine never reads these records. The fixture hall draws its light bands `dark` (0), `dim`
+(0.35) and `bright` (1) and its temperature bands `mild` (`#ffffff`) and `cool` (`#dde8ff`).
+
 ## Presentation records
 
 A world's presentation records are a JSON array, the `presentations` of its `runtime.json`. Each

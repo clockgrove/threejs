@@ -55,11 +55,14 @@ it("shows deferred and stale turns, each turn state, an unbacked offer and cross
     let browser;
     try {
       browser = await chromium.launch({ headless: true, args: ARGS });
-      const openTalk = async (page, credential, entity = "fixture.keeper") => {
+      const select = async (page, credential, entity) => {
         await page.goto(`${shell.url}${worldRoute(world.scope)}`);
         await page.getByLabel("Local session credential").fill(credential);
         await page.getByRole("button", { name: "Sign in", exact: true }).click();
         await page.getByRole("button", { name: entity, exact: true }).press("Enter");
+      };
+      const openTalk = async (page, credential, entity = "fixture.keeper") => {
+        await select(page, credential, entity);
         await page.getByRole("button", { name: "Talk", exact: true }).click();
       };
 
@@ -330,9 +333,11 @@ it("shows deferred and stale turns, each turn state, an unbacked offer and cross
       // 8. The open conversation panel has no accessibility violations.
       expect(await scanAxe("Private conversation")).toEqual([]);
 
-      // 9. Each voice mode's disclosure shows in the browser: Keeper cognitive, the cedar interpreted, the gate canonical.
+      // 9. Each voice mode's disclosure shows in the browser: Keeper cognitive and the cedar
+      // interpreted in their conversations. The gate is canonical: the engine offers it Why, never
+      // Talk, so its card discloses the canonical voice.
       const disclosures = {};
-      for (const entity of ["fixture.keeper", "fixture.cedar", "fixture.fence-gate"]) {
+      for (const entity of ["fixture.keeper", "fixture.cedar"]) {
         await openTalk(page, world.player.credential, entity);
         await page.getByRole("button", { name: "New conversation", exact: true }).click();
         await panel.getByText("Manage conversation", { exact: true }).click();
@@ -341,8 +346,15 @@ it("shows deferred and stale turns, each turn state, an unbacked offer and cross
       expect(disclosures).toEqual({
         "fixture.keeper": "Actor's subjective communication",
         "fixture.cedar": "Narrated interpretation of modeled state; the object is not sentient",
-        "fixture.fence-gate": "Authorized explanation from world evidence",
       });
+      await select(page, world.player.credential, "fixture.fence-gate");
+      const gateCard = page.getByRole("region", { name: "Interactions", exact: true });
+      await gateCard
+        .locator(":scope > .rw-disclosure")
+        .getByText("Authorized explanation from world evidence", { exact: true })
+        .waitFor();
+      await gateCard.getByRole("button", { name: "Why", exact: true }).waitFor();
+      expect(await page.getByRole("button", { name: "Talk", exact: true }).count()).toBe(0);
     } finally {
       await browser?.close();
       await shell.close();
