@@ -1,6 +1,7 @@
 import {
   decodePackPresentation,
   type PackCueBinding,
+  type PackEnvironmentPresentation,
   type PackPresentation,
   type PackPresentationBinding,
   type PackSurfacePresentation,
@@ -10,6 +11,7 @@ import {
 } from "@clockgrove/asset-formats";
 import {
   ContractDecodeError,
+  type LivingEnvironment,
   type LivingPose,
   type ObjectId,
   type SceneActivity,
@@ -117,22 +119,36 @@ export interface SceneLighting {
     readonly backgroundColour: string;
     readonly fogColour: string;
     readonly gradeColour: string;
+    /** The pack's tint, `#rrggbb`, for the feed's temperature band; already multiplied into `gradeColour`. */
+    readonly temperatureTint?: string;
   };
 }
-/** Default presentation policy for #184: a canonical 24-hour cycle with two-hour
- * dawn/dusk transitions centred on 06:00/18:00. No wall-clock time enters the rig. */
+/** Default presentation policy for #184 and issue 97. With the feed's environment the sun follows
+ * its time of day against the pack's day length, daylight is the pack's look for the light band
+ * (else the sun curve), the grade is keyed by the phase and tinted by the temperature band's look.
+ * Without one: a canonical 24-hour cycle with two-hour dawn/dusk transitions centred on
+ * 06:00/18:00. No wall-clock time enters the rig. */
 export function defaultSceneLighting(
   simulationTime: bigint,
-  weather: { readonly rainIntensity: number },
+  weather: { readonly rainIntensity: number; readonly environment?: LivingEnvironment },
   effects: readonly SceneEffect[],
+  looks?: PackEnvironmentPresentation,
 ): SceneLighting {
+  const environment = weather.environment;
   const day = 86_400_000n;
-  const phase = Number(((simulationTime % day) + day) % day) / Number(day);
+  const phase =
+    environment === undefined
+      ? Number(((simulationTime % day) + day) % day) / Number(day)
+      : Number(BigInt(environment.timeOfDayMs)) / Number(BigInt(environment.dayLengthMs));
   const angle = phase * Math.PI * 2 - Math.PI / 2;
   const direction: [number, number, number] = [Math.cos(angle), 0, -Math.sin(angle)];
   const horizon = Math.sin(Math.PI / 12);
   const t = Math.max(0, Math.min(1, (Math.sin(angle) + horizon) / (2 * horizon)));
-  const daylight = t * t * (3 - 2 * t);
+  const banded = looks?.lightBands.find((look) => look.band === environment?.lightBand);
+  const daylight = banded?.daylight ?? t * t * (3 - 2 * t);
+  const tint = looks?.temperatureBands.find(
+    (look) => look.band === environment?.temperatureBand,
+  )?.tint;
   const twilight = 4 * daylight * (1 - daylight);
   const mix = (from: string, to: string, amount: number): string => {
     const channels = [1, 3, 5].map((offset) => {
@@ -144,6 +160,19 @@ export function defaultSceneLighting(
     });
     return `#${channels.join("")}`;
   };
+  const multiply = (from: string, by: string): string =>
+    `#${[1, 3, 5]
+      .map((offset) =>
+        Math.round(
+          (Number.parseInt(from.slice(offset, offset + 2), 16) *
+            Number.parseInt(by.slice(offset, offset + 2), 16)) /
+            255,
+        )
+          .toString(16)
+          .padStart(2, "0"),
+      )
+      .join("")}`;
+  const grade = mix(mix("#d6dfff", "#ffffff", daylight), "#ffd6b0", twilight);
   return {
     directional: [
       {
@@ -174,22 +203,27 @@ export function defaultSceneLighting(
     ),
     weatherIntensity: weather.rainIntensity / 10_000,
     gradingKey:
-      daylight === 0
-        ? "night"
-        : daylight === 1
-          ? weather.rainIntensity > 0
-            ? "overcast"
-            : "day"
-          : phase < 0.5
-            ? "dawn"
-            : "dusk",
+      environment !== undefined
+        ? weather.rainIntensity > 0 && daylight === 1
+          ? "overcast"
+          : environment.phase
+        : daylight === 0
+          ? "night"
+          : daylight === 1
+            ? weather.rainIntensity > 0
+              ? "overcast"
+              : "day"
+            : phase < 0.5
+              ? "dawn"
+              : "dusk",
     environment: {
       daylight,
       ambientColour: mix("#9caeca", "#ffffff", daylight),
       ambientIntensity: Math.PI * (0.4 + 0.6 * daylight),
       backgroundColour: mix("#192b20", "#3f6b3a", daylight),
       fogColour: mix("#25334c", "#43534b", daylight),
-      gradeColour: mix(mix("#d6dfff", "#ffffff", daylight), "#ffd6b0", twilight),
+      gradeColour: tint === undefined ? grade : multiply(grade, tint),
+      ...(tint === undefined ? {} : { temperatureTint: tint }),
     },
   };
 }
@@ -459,6 +493,11 @@ export function lookScene(
     ...(record.presentation.cues === undefined ? {} : { cueBindings: record.presentation.cues }),
     ...(looked === undefined ? {} : { surfaces: looked }),
     ...(effects.length === 0 ? {} : { effects }),
-    lighting: defaultSceneLighting(projection.simulationTime, projection.weather, effects),
+    lighting: defaultSceneLighting(
+      projection.simulationTime,
+      projection.weather,
+      effects,
+      record.presentation.environment,
+    ),
   };
 }

@@ -104,6 +104,56 @@ test("the fixture's cue bindings decode and name only hand-off assets, and a mal
   );
 });
 
+function fixtureHall(): Record<string, unknown> {
+  const { presentations } = json(join(handoff, "../reference/presentations.json")) as {
+    presentations: { presentation: { pack: { id: string } } & Record<string, unknown> }[];
+  };
+  const record = presentations.find((r) => r.presentation.pack.id === "clockgrove.fixture-hall");
+  expect(record).toBeDefined();
+  return record!.presentation;
+}
+
+test("the fixture hall's presentation draws its light and temperature bands", () => {
+  expect(decodePackPresentation(fixtureHall()).environment).toEqual({
+    lightBands: [
+      { band: "dark", daylight: 0 },
+      { band: "dim", daylight: 0.35 },
+      { band: "bright", daylight: 1 },
+    ],
+    temperatureBands: [
+      { band: "mild", tint: "#ffffff" },
+      { band: "cool", tint: "#dde8ff" },
+    ],
+  });
+});
+
+test("a malformed environment look is refused naming its field", () => {
+  const presentation = fixtureHall();
+  const environment = presentation.environment as {
+    lightBands: { band: string; daylight: number }[];
+    temperatureBands: { band: string; tint: string }[];
+  };
+  const decode = (change: Partial<typeof environment>) => () =>
+    decodePackPresentation({ ...presentation, environment: { ...environment, ...change } });
+  expect(
+    decode({ lightBands: [...environment.lightBands, { band: "dim", daylight: 0.5 }] }),
+  ).toThrow(
+    new ContractDecodeError("presentation.environment.lightBands[3].band", "duplicate band"),
+  );
+  expect(decode({ lightBands: [{ band: "dark", daylight: 1.5 }] })).toThrow(
+    new ContractDecodeError(
+      "presentation.environment.lightBands[0].daylight",
+      "expected a number from 0 to 1",
+    ),
+  );
+  expect(decode({ temperatureBands: [{ band: "mild", tint: "blue" }] })).toThrow(
+    new ContractDecodeError(
+      "presentation.environment.temperatureBands[0].tint",
+      "expected RGB hex colour",
+    ),
+  );
+});
+
 test("a manifest with a key Assetgrove does not write is refused", () => {
   const file = manifestFiles.find((name) => !name.endsWith("audio.json"))!;
   const value = json(join(handoff, "manifests", file)) as Record<string, unknown>;

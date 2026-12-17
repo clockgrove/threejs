@@ -29,13 +29,17 @@ const scope = decodeBrowserScope({
 });
 const first = decodeEntitySelection(
   JSON.parse(
-    '{"tenantId":"tenant-q","worldId":"world-q","timelineId":"timeline-q","spaceId":"space-q","grounding":{"mode":"inspectable","groundedRevision":"10","citations":[],"uncertainty":"none","sessionScope":{"scope":{"tenantId":"tenant-q","worldId":"world-q","timelineId":"timeline-q","spaceId":"space-q"},"sessionId":null}},"version":1,"privacyClass":"public_scene","evidence":{"entity":"canonical","physical":"canonical","derived":"derived","history":"canonical"},"objectId":"a","revision":"10","simulationTime":"20","entity":{"objectId":"a","archetypeId":"resident","pose":{"frameId":"f","frameVersion":1,"coordinates":["1","2"]},"presentation":{"kind":"placeholder","label":"A"}},"physical":{"needs":null,"wellbeing":null,"plant":null,"resource":null,"shelter":null,"locationId":null,"selectedAction":null,"lifecycle":null},"derived":{"canonical":false,"simulationTime":"20","needs":null,"wellbeing":null,"plant":null},"history":{"observedRevision":"10","beforeSequence":"8","actions":[{"eventId":"e","actionId":"a","commandId":"c","type":"routine","partitionSequence":"9","simulationTime":"20","recordedAt":"2026-10-31T00:00:00.000Z"}]}}',
+    '{"tenantId":"tenant-q","worldId":"world-q","timelineId":"timeline-q","spaceId":"space-q","version":1,"privacyClass":"public_scene","grounding":{"mode":"inspectable","groundedRevision":"10","citations":[{"kind":"state_fact","privacyClass":"public_scene","objectId":"a","path":"entity","revision":"10"}],"uncertainty":"none","sessionScope":{"scope":{"tenantId":"tenant-q","worldId":"world-q","timelineId":"timeline-q","spaceId":"space-q"},"sessionId":null}},"evidence":{"entity":"canonical","physical":"canonical","derived":"derived","history":"canonical"},"objectId":"a","revision":"10","simulationTime":"20","entity":{"objectId":"a","archetypeId":"resident","pose":{"frameId":"f","frameVersion":1,"coordinates":["1","2"]},"presentation":{"kind":"placeholder","label":"A"}},"physical":{"needs":null,"wellbeing":null,"plant":null,"resource":null,"shelter":null,"locationId":null,"selectedAction":null,"lifecycle":null},"derived":{"canonical":false,"simulationTime":"20","needs":null,"wellbeing":null,"plant":null},"history":{"observedRevision":"10","beforeSequence":"8","actions":[{"eventId":"e","actionId":"a","commandId":"c","type":"routine","partitionSequence":"9","simulationTime":"20","recordedAt":"2026-10-31T00:00:00.000Z"}]}}',
   ),
 );
 const second = decodeEntitySelection({
   ...first,
   objectId: "b",
   entity: { ...first.entity, objectId: "b" },
+  grounding: {
+    ...first.grounding,
+    citations: first.grounding.citations.map((citation) => ({ ...citation, objectId: "b" })),
+  },
 });
 const scene = decodeLivingScene({
   ...scope,
@@ -51,7 +55,7 @@ const scene = decodeLivingScene({
 });
 const why = decodeRecordedWhy(
   JSON.parse(
-    '{"tenantId":"tenant-q","worldId":"world-q","timelineId":"timeline-q","spaceId":"space-q","grounding":{"mode":"canonical","groundedRevision":"10","citations":[],"uncertainty":"none","sessionScope":{"scope":{"tenantId":"tenant-q","worldId":"world-q","timelineId":"timeline-q","spaceId":"space-q"},"sessionId":null}},"version":1,"privacyClass":"public_scene","evidence":{"receipt":"canonical","traces":"canonical","schedules":"canonical","links":"derived"},"entry":{"kind":"command"},"commandId":"c","actionId":"a","receiptStatus":"committed","traces":{"status":"redacted","drafts":[]},"schedules":[],"links":{"parents":["parent"],"children":["child"]}}',
+    '{"tenantId":"tenant-q","worldId":"world-q","timelineId":"timeline-q","spaceId":"space-q","version":1,"privacyClass":"public_scene","grounding":{"mode":"canonical","groundedRevision":"10","citations":[],"uncertainty":"none","sessionScope":{"scope":{"tenantId":"tenant-q","worldId":"world-q","timelineId":"timeline-q","spaceId":"space-q"},"sessionId":null}},"evidence":{"receipt":"canonical","traces":"canonical","schedules":"canonical","links":"derived"},"entry":{"kind":"command"},"commandId":"c","actionId":"a","receiptStatus":"committed","traces":{"status":"redacted","drafts":[]},"schedules":[],"links":{"parents":["parent"],"children":["child"]}}',
   ),
 );
 afterEach(() => {
@@ -63,31 +67,16 @@ afterEach(() => {
  * token before each request, so the request is sent a turn after `action`; it is awaited here, so
  * each reply goes to the request its action sent.
  */
-/** A JSON response as the wire carries it: decoded bigints (a grounding's revision) as decimals. */
-const wireJson = (value: unknown) =>
-  new Response(
-    JSON.stringify(value, (_key, field) => (typeof field === "bigint" ? field.toString() : field)),
-    { headers: { "content-type": "application/json" } },
-  );
-/** A grounded read moved to another space, its grounding's session scope with it. */
-const inSpace = <T extends { readonly grounding: AnswerGrounding }>(read: T, spaceId: string) => ({
-  ...read,
-  spaceId,
-  grounding: {
-    ...read.grounding,
-    sessionScope: {
-      ...read.grounding.sessionScope,
-      scope: { ...read.grounding.sessionScope.scope, spaceId },
-    },
-  },
-});
+/** A decoded value back on the wire, where its bigints (such as grounding revisions) are decimal strings. */
+const wire = (value: unknown): unknown =>
+  JSON.parse(JSON.stringify(value, (_k, v) => (typeof v === "bigint" ? v.toString() : v)));
 async function beginReply(action: () => void) {
   const pending = Promise.withResolvers<Response>();
   vi.mocked(fetch).mockReturnValueOnce(pending.promise);
   action();
   await vi.advanceTimersByTimeAsync(0);
   return async (value: unknown) => {
-    pending.resolve(value instanceof Response ? value : wireJson(value));
+    pending.resolve(value instanceof Response ? value : Response.json(wire(value)));
     await vi.advanceTimersByTimeAsync(0);
   };
 }
@@ -123,8 +112,12 @@ it("makes committed projection and entity query state authoritative, refreshing 
   expect(session.getSelectionSnapshot()).toEqual(selectionOf(first));
   const refreshed = decodeEntitySelection({
     ...first,
-    grounding: { ...first.grounding, groundedRevision: "11" },
     revision: "11",
+    grounding: {
+      ...first.grounding,
+      groundedRevision: 11n,
+      citations: first.grounding.citations.map((citation) => ({ ...citation, revision: 11n })),
+    },
     history: { ...first.history, observedRevision: "11" },
   });
   queries.setQueryData(session.getSelectionKey(), refreshed);
@@ -189,6 +182,19 @@ it("keeps Why query evidence and failures authoritative across close and history
   session.replace(undefined);
 });
 
+/** A read answered in another space, its grounding scoped to that space. */
+const inSpace = <T extends { readonly grounding: AnswerGrounding }>(value: T, spaceId: string) => {
+  const { sessionScope } = value.grounding;
+  return {
+    ...value,
+    spaceId,
+    grounding: {
+      ...value.grounding,
+      sessionScope: { ...sessionScope, scope: { ...sessionScope.scope, spaceId } },
+    },
+  };
+};
+
 it("retires scope and credential lifetimes, refusal and sign-out without late interference", async () => {
   const fixture = await observing();
   const { session } = fixture;
@@ -233,7 +239,7 @@ it("retires scope and credential lifetimes, refusal and sign-out without late in
     await fixture.deliver(nextScene);
     const next = decodeEntitySelection(inSpace(second, spaceId));
     await reply(next, () => session.select(second.objectId));
-    late.resolve(status === 401 ? wireJson(first) : new Response(null, { status: 403 }));
+    late.resolve(status === 401 ? Response.json(wire(first)) : new Response(null, { status: 403 }));
     current.deny();
     await vi.advanceTimersByTimeAsync(0);
     expect([session.getSnapshot().scene, session.getSelectionSnapshot()]).toEqual([

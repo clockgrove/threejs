@@ -393,6 +393,46 @@ export function decodePackCueBindings(value: unknown, path = "cues"): readonly P
   });
 }
 
+/** How a world pack's environment bands look (issue 97): the bands are names the pack chooses. */
+export interface PackEnvironmentPresentation {
+  /** The daylight, 0 (night) to 1 (full day), each light band is drawn with. */
+  readonly lightBands: readonly { readonly band: string; readonly daylight: number }[];
+  /** The grade tint, `#rrggbb`, each temperature band is drawn with. */
+  readonly temperatureBands: readonly { readonly band: string; readonly tint: string }[];
+}
+
+export function decodePackEnvironmentPresentation(
+  value: unknown,
+  path = "environment",
+): PackEnvironmentPresentation {
+  const v = record(value, path);
+  exactKeys(v, ["lightBands", "temperatureBands"], [], path);
+  const bandOf = (seen: Set<string>, entry: Record<string, unknown>, p: string): string => {
+    const band = text(entry.band, `${p}.band`);
+    if (seen.has(band)) throw new ContractDecodeError(`${p}.band`, "duplicate band");
+    seen.add(band);
+    return band;
+  };
+  const lights = new Set<string>();
+  const lightBands = array(v.lightBands, `${path}.lightBands`, (item, p) => {
+    const entry = record(item, p);
+    exactKeys(entry, ["band", "daylight"], [], p);
+    const band = bandOf(lights, entry, p);
+    const daylight = entry.daylight;
+    if (typeof daylight !== "number" || !Number.isFinite(daylight) || daylight < 0 || daylight > 1)
+      throw new ContractDecodeError(`${p}.daylight`, "expected a number from 0 to 1");
+    return Object.freeze({ band, daylight });
+  });
+  const temperatures = new Set<string>();
+  const temperatureBands = array(v.temperatureBands, `${path}.temperatureBands`, (item, p) => {
+    const entry = record(item, p);
+    exactKeys(entry, ["band", "tint"], [], p);
+    const band = bandOf(temperatures, entry, p);
+    return Object.freeze({ band, tint: tint(entry.tint, `${p}.tint`) });
+  });
+  return Object.freeze({ lightBands, temperatureBands });
+}
+
 export type PackPresentationEffectRole =
   | "path"
   | "rain"
@@ -430,6 +470,8 @@ export interface PackPresentation {
   readonly audio?: PackAudioPresentation;
   /** How the engine's transient cues look and sound; absent when the pack binds none. */
   readonly cues?: readonly PackCueBinding[];
+  /** How the pack's environment bands look (issue 97); absent when the pack gives them none. */
+  readonly environment?: PackEnvironmentPresentation;
 }
 
 export function decodePackPresentation(value: unknown, path = "presentation"): PackPresentation {
@@ -437,7 +479,7 @@ export function decodePackPresentation(value: unknown, path = "presentation"): P
   exactKeys(
     v,
     ["presentationVersion", "assetManifestVersion", "pack", "bindings", "effects"],
-    ["surfaces", "audio", "cues"],
+    ["surfaces", "audio", "cues", "environment"],
     path,
   );
   literalVersion(v.presentationVersion, PACK_PRESENTATION_VERSION, `${path}.presentationVersion`);
@@ -499,6 +541,11 @@ export function decodePackPresentation(value: unknown, path = "presentation"): P
       ? {}
       : { audio: decodePackAudioPresentation(v.audio, `${path}.audio`) }),
     ...(v.cues === undefined ? {} : { cues: decodePackCueBindings(v.cues, `${path}.cues`) }),
+    ...(v.environment === undefined
+      ? {}
+      : {
+          environment: decodePackEnvironmentPresentation(v.environment, `${path}.environment`),
+        }),
   });
 }
 
