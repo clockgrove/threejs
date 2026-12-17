@@ -88,7 +88,14 @@ export function WorldClockHud({
  * A world whose presentations name no sound, or whose hand-off lacks a sound's manifest, shows no
  * control.
  */
-export function SoundControl({ projection }: { readonly projection: LookedScene | undefined }) {
+export function SoundControl({
+  projection,
+  cues,
+}: {
+  readonly projection: LookedScene | undefined;
+  /** Subscribes to the observation's transient cues; each bound sound plays at the cue's position. */
+  readonly cues: SceneSession["subscribeCues"];
+}) {
   const [audio, setAudio] = useState<WorldAudio | undefined>(undefined);
   const [muted, setMuted] = useState(false);
   const tier = useLiveTier((live) => live.tier);
@@ -116,6 +123,7 @@ export function SoundControl({ projection }: { readonly projection: LookedScene 
   useEffect(() => {
     if (audio && projection) audio.present(projection);
   }, [audio, projection]);
+  useEffect(() => (audio ? cues((cue) => audio.playCue(cue)) : undefined), [audio, cues]);
   if (!audio) return null;
   return (
     <button

@@ -527,3 +527,62 @@ it("plays each cue's bound effect once at the cue's position, and nothing for a 
   });
   expect(adapter.cues).toEqual(played);
 });
+
+it("hands each transient cue from the scene socket to cue subscribers once, until they unsubscribe", async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("fetch", vi.fn());
+  const { session, deliver } = sceneSession();
+  const heard: SceneTransientCue[] = [];
+  const stop = session.subscribeCues((cue) => heard.push(cue));
+  // A throwing subscriber neither silences the others nor fails the stream.
+  const stopFaulty = session.subscribeCues(() => {
+    throw new Error("faulty subscriber");
+  });
+  const faults: unknown[] = [];
+  const microtask = vi.spyOn(globalThis, "queueMicrotask").mockImplementation((task) => {
+    try {
+      task();
+    } catch (error) {
+      faults.push(error);
+    }
+  });
+  session.replace(scope);
+  const socket = await deliver(scene);
+  const cue: SceneTransientCue = {
+    kind: "particle",
+    objectId: decodeOpaqueId("object-resident", "ObjectId"),
+    reference: "cue/resident-sparkle",
+    expiresAt: "2026-10-31T00:01:00.000Z",
+    dedupeKey: "resident-sparkle",
+  };
+  const send = (payload: SceneTransientCue, messageId: string) =>
+    socket.deliver(
+      encodeObserverSceneMessage({
+        protocolVersion: 1,
+        messageId,
+        sentAt: "2026-10-31T00:00:00.000Z",
+        ...scope,
+        projectionRevision: BigInt(scene.revision),
+        lane: "transient",
+        type: "cue",
+        payload,
+      }),
+    );
+  send(cue, "cue-1");
+  send(cue, "cue-2");
+  expect(heard).toEqual([cue]);
+  expect(faults).toHaveLength(1);
+  expect(session.getSnapshot().status).toBe("ready");
+  expect(
+    session.queries
+      .getQueryCache()
+      .findAll()
+      .map((query) => query.state.data),
+  ).not.toContainEqual(cue);
+  stop();
+  stopFaulty();
+  microtask.mockRestore();
+  send({ ...cue, dedupeKey: "resident-sparkle-again" }, "cue-3");
+  expect(heard).toEqual([cue]);
+  session.replace(undefined);
+});
