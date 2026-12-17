@@ -24,6 +24,8 @@ export default defineConfig({
       "tests/accessibility/text-path.journey.browser.test.mjs",
       // World content drawn by the product renderer on both backends, under SwiftShader.
       "tests/ci/renderer-content.journey.browser.test.mjs",
+      // A short-day copy of the fixture pack, drawn through its phases, light bands and rain.
+      "tests/ci/day-cycle.journey.browser.test.mjs",
       // Inhabitants walk their committed routes, replan and stop where they are (issue 98).
       "tests/ci/inhabitant-route-walk.journey.browser.test.mjs",
     ],

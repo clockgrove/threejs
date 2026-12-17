@@ -305,6 +305,32 @@
               "priority": 20
             }
           ]
+        },
+        "environment": {
+          "lightBands": [
+            {
+              "band": "dark",
+              "daylight": 0
+            },
+            {
+              "band": "dim",
+              "daylight": 0.35
+            },
+            {
+              "band": "bright",
+              "daylight": 1
+            }
+          ],
+          "temperatureBands": [
+            {
+              "band": "mild",
+              "tint": "#ffffff"
+            },
+            {
+              "band": "cool",
+              "tint": "#dde8ff"
+            }
+          ]
         }
       },
       "drawable": [
