@@ -121,6 +121,8 @@ export interface SceneMetrics {
   readonly frameMs: number[];
   entityCount: number;
   effectCount: number;
+  /** Rain drops drawn: the tier's budget scaled by the weather's rain intensity. */
+  rainDrops: number;
   /** Every texture except the world's atlas pages: render targets, generated and content textures. */
   textureBytes: number;
   /** The atlas page textures: each page the hand-off's atlas index lists, once. */
@@ -428,6 +430,7 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
     frameMs: [],
     entityCount: 0,
     effectCount: 0,
+    rainDrops: 0,
     textureBytes: 0,
     atlasTextureBytes: 0,
     contentStatus: "none",
@@ -1683,7 +1686,7 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
       this.scene.fog.color.set(environment?.fogColour ?? (this.night ? 0x25334c : 0x43534b));
     if (this.ground.material instanceof THREE.MeshStandardNodeMaterial)
       this.ground.material.roughness = projection.weather.rainIntensity > 0 ? 0.45 : 1;
-    this.rain.visible = projection.weather.rainIntensity > 0;
+    this.applyRainIntensity();
     if (projection.lighting) {
       projection.lighting.directional.forEach((source, index) => {
         let light = this.sky[index];
@@ -2253,8 +2256,18 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
     this.rain.name = "rain";
     this.rain.renderOrder = 30000;
     this.rain.frustumCulled = false;
-    this.rain.visible = (this.projection?.weather.rainIntensity ?? 0) > 0;
+    this.applyRainIntensity();
     this.scene.add(this.rain);
+  }
+  /** Draws a share of the tier's rain buffer: intensity is basis points, 0..10000. */
+  private applyRainIntensity(): void {
+    const intensity = this.projection?.weather.rainIntensity ?? 0;
+    const drops = Math.round(
+      SCENE_QUALITY[this.tier].rain * Math.min(1, Math.max(0, intensity / 10000)),
+    );
+    this.rain.geometry.setDrawRange(0, drops * 2);
+    this.rain.visible = drops > 0;
+    this.metrics.rainDrops = drops;
   }
   private rebuildReflections(): void {
     for (const mirror of this.reflections) this.remove(mirror);
@@ -2544,11 +2557,11 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
           sprite.userData.playing ? Math.floor(t / (animation?.durationMs ?? 250)) % count : 0,
         ) || changed;
     }
-    if (this.rain?.visible && SCENE_QUALITY[this.tier].rain > 0) {
+    if (this.rain?.visible && this.metrics.rainDrops > 0) {
       const array = this.rain.geometry.getAttribute("position").array as Float32Array;
       const width = this.viewWidth / this.camera.zoom,
         height = this.viewHeight / this.camera.zoom;
-      for (let i = 0; i < array.length / 6; i++) {
+      for (let i = 0; i < this.metrics.rainDrops; i++) {
         const x = this.camera.position.x + (((i * 73.17) % width) - width / 2);
         const y = this.camera.position.y + height / 2 - ((i * 41.71 + t * 0.2) % height);
         array.set([x, y, floorDepth(y) + 50, x - 2, y + 9, floorDepth(y + 9) + 50], i * 6);
