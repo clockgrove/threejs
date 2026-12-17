@@ -122,11 +122,18 @@ lighting never depends on the art, which carries no material maps.
   within 12 px, and the entity list in the shell is in the same order. A touch tap uses a 24 px
   radius (§4.4). A repeated tap within 8 px on the same candidate set picks the next candidate and
   wraps around.
-- **Movement.** A committed move is drawn walking, interpolated over 400 ms whatever its length,
-  when the entity's committed movement carried it: the projection's `movements` entry for the
-  entity is active, or differs from the previous projection's (a new segment, or the one that just
-  completed or was interrupted). Any other pose change is a cut, however short: a teleport, a
-  respawn, a pose set outside movement, or a change of frame. There is no physics engine.
+- **Movement.** A committed move is drawn walking when the entity's committed movement carried it:
+  the projection's `movements` entry for the entity is active, or differs from the previous
+  projection's (a new segment, or the one that just completed or was interrupted). The movement
+  carries its route (`waypoints`, from start to `destination`) and `unitsPerSecond`, and the walker
+  stands where the scene protocol's legs put it at the projection's `simulationTime`: each leg lasts
+  `ceil(floor(distance) × 1000 / unitsPerSecond)` simulated milliseconds, and the walk stops at
+  `endedAt`. While the movement is active its committed pose is still the route's start, so a client
+  joining mid-route draws the walker where its route has taken it. Between two committed clocks the
+  drawing follows the route, through its waypoints, over 400 ms (`INTERPOLATION_MS`), playing the
+  actor's walk family. A replan starts the new segment from wherever the walker is drawn, and an
+  interruption stops it where the movement ended. Any other pose change is a cut, however short: a
+  teleport, a respawn, a pose set outside movement, or a change of frame. There is no physics engine.
 - **Environment.** Lighting and weather derive only from the committed projection, never painted
   highlights in the art. With no lighting environment derived, night is before 06:00 or from 18:00 on the
   HUD's 24-hour face: the first and last quarter of the pack's day length (`setDayLength`), or of the

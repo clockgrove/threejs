@@ -4,6 +4,7 @@ import {
   type LivingSpatialFrame,
   metresPerUnit,
   type ObjectId,
+  type SceneMovement,
   type ScenePatch,
   type SceneProjection,
   type SceneSurfaceHost,
@@ -74,7 +75,11 @@ export function framePosition(frame: LivingSpatialFrame, coordinates: readonly s
   const scale = 10 ** frame.unit.fractionalDigits;
   return coordinates.map((value) => Number(value) / scale);
 }
-/** How long one committed move is interpolated, in milliseconds (decision, docs/scene.md). */
+/**
+ * How long the drawing takes to catch up with one committed change, in milliseconds (decision,
+ * docs/scene.md): a walk covers the stretch of its route between the two committed clock readings
+ * in this time.
+ */
 export const INTERPOLATION_MS = 400;
 /** Occlusion groups, drawn in this order: later groups always cover earlier ones. */
 export const OCCLUSION_GROUPS = ["ground", "standing", "weather", "emphasis"] as const;
@@ -89,8 +94,107 @@ export interface ScenePlacement {
   readonly occlusionGroup: OcclusionGroup;
   /** The entity's committed movement record (segment start and end), absent without one. */
   readonly movement?: string;
+  /** The route the entity's movement walks, absent without a movement in the entity's frame. */
+  readonly walk?: PlacedWalk;
   /** Occlusion group, nearness to the viewer (x − y), elevation, then object id. */
   readonly depthKey: readonly [number, number, number, ObjectId];
+}
+/** A movement's route as drawn: where the mover stands along it at any simulation time. */
+export interface PlacedWalk {
+  /** The route segment's identity (start time and waypoints); a replan starts another. */
+  readonly segment: string;
+  /** Simulation milliseconds at which the segment started. */
+  readonly startedAt: number;
+  /** Simulation milliseconds the placement stands at: the projection's clock, stopped at `endedAt`. */
+  readonly at: number;
+  /** The mover's position in metres of its frame at simulation milliseconds `at`. */
+  position(at: number): { x: number; y: number; elevation: number };
+}
+/**
+ * The scene protocol's movement legs (docs/protocols/scene-protocol.md, "Movements"): each leg lasts
+ * ceil(floor(Euclidean distance) × 1000 / unitsPerSecond) simulated milliseconds, in fixed-point
+ * units. Undefined when the record's numbers are not the protocol's integers.
+ */
+function walkLegs(movement: SceneMovement) {
+  const integer = /^-?\d+$/u;
+  if (
+    !/^[1-9]\d*$/u.test(movement.unitsPerSecond) ||
+    movement.waypoints.length === 0 ||
+    movement.waypoints.some((point) => point.some((value) => !integer.test(value)))
+  )
+    return undefined;
+  const speed = BigInt(movement.unitsPerSecond);
+  const points = movement.waypoints.map((point) => point.map(BigInt));
+  const legs: { from: number; duration: number }[] = [];
+  let cursor = 0;
+  for (let index = 0; index + 1 < points.length; index++) {
+    const from = points[index] as bigint[];
+    const to = points[index + 1] as bigint[];
+    const squared = from.reduce(
+      (sum, value, axis) => sum + ((to[axis] ?? value) - value) ** 2n,
+      0n,
+    );
+    const length = integerSqrt(squared);
+    const duration = length === 0n ? 0 : Number((length * 1000n + speed - 1n) / speed);
+    legs.push({ from: cursor, duration });
+    cursor += duration;
+  }
+  return legs;
+}
+function integerSqrt(value: bigint): bigint {
+  if (value < 2n) return value;
+  let x = BigInt(Math.floor(Math.sqrt(Number(value))));
+  while (x * x > value) x--;
+  while ((x + 1n) * (x + 1n) <= value) x++;
+  return x;
+}
+/**
+ * Fixed-point coordinates along a movement's route at simulation milliseconds `at`, linear within
+ * each leg, held at the first waypoint before the start and at `endedAt` once the movement ended.
+ */
+export function walkCoordinates(
+  movement: SceneMovement,
+  at: number,
+): readonly number[] | undefined {
+  const legs = walkLegs(movement);
+  if (!legs) return undefined;
+  const waypoints = movement.waypoints.map((point) => point.map(Number));
+  const ended = movement.endedAt === undefined ? Infinity : Number(movement.endedAt);
+  const elapsed = Math.min(at, ended) - Number(movement.startedAt);
+  if (elapsed <= 0) return waypoints[0];
+  for (const [index, leg] of legs.entries()) {
+    if (elapsed >= leg.from + leg.duration) continue;
+    const from = waypoints[index] as number[];
+    const to = waypoints[index + 1] as number[];
+    const t = (elapsed - leg.from) / leg.duration;
+    return from.map((value, axis) => value + ((to[axis] ?? value) - value) * t);
+  }
+  return waypoints.at(-1);
+}
+/** The walk an entity's movement draws in the entity's pose frame, at the projection's clock. */
+function placedWalk(
+  frames: ReadonlyMap<string, LivingSpatialFrame>,
+  pose: LivingPose,
+  movement: SceneMovement,
+  simulationTime: bigint,
+): PlacedWalk | undefined {
+  const frame = frames.get(pose.frameId);
+  const metres = frame && metresPerUnit(frame.unit.name);
+  if (!frame || frame.version !== pose.frameVersion || metres === undefined) return undefined;
+  if (!walkLegs(movement)) return undefined;
+  const scale = metres / 10 ** frame.unit.fractionalDigits;
+  const ended = movement.endedAt ?? simulationTime;
+  return {
+    segment: `${movement.startedAt}:${movement.unitsPerSecond}:${movement.waypoints.join(";")}`,
+    startedAt: Number(movement.startedAt),
+    at: Number(ended < simulationTime ? ended : simulationTime),
+    position(at) {
+      const [x = 0, y = 0, z = 0] = (walkCoordinates(movement, at) ?? []).map(
+        (value) => value * scale,
+      );
+      return { x, y, elevation: frame.dimensions === 3 ? z : 0 };
+    },
+  };
 }
 /** Larger depth keys are nearer the viewer; the camera looks from the south-east. */
 function compareDepth(a: ScenePlacement, b: ScenePlacement): number {
@@ -104,22 +208,31 @@ function compareDepth(a: ScenePlacement, b: ScenePlacement): number {
  */
 export function pickOrder(
   projection: Pick<SceneProjection, "frames" | "entities"> &
-    Partial<Pick<SceneProjection, "movements">>,
+    Partial<Pick<SceneProjection, "movements">> & {
+      /** The clock movements are placed at; a decimal string as the living scene carries it. */
+      readonly simulationTime?: bigint | string;
+    },
 ) {
   const frames = new Map(projection.frames.map((frame) => [frame.frameId, frame]));
   const movements = new Map(
-    (projection.movements ?? []).map((movement) => [
-      movement.objectId,
-      `${movement.startedAt}:${movement.endedAt ?? "active"}`,
-    ]),
+    (projection.movements ?? []).map((movement) => [movement.objectId, movement]),
   );
+  const clock =
+    projection.simulationTime === undefined ? undefined : BigInt(projection.simulationTime);
   const placed: ScenePlacement[] = [];
   for (const entity of projection.entities) {
-    const at = poseMetres(frames, entity.pose);
-    if (!at) continue;
-    const movement = movements.get(entity.objectId);
+    const pose = poseMetres(frames, entity.pose);
+    if (!pose) continue;
+    const record = movements.get(entity.objectId);
+    const movement = record && `${record.startedAt}:${record.endedAt ?? "active"}`;
+    const walk =
+      record && clock !== undefined ? placedWalk(frames, entity.pose, record, clock) : undefined;
+    // An active movement's pose is still its start: it stands where its route has taken it by now.
+    const along = record?.status === "active" && walk ? walk.position(walk.at) : undefined;
+    const at = along ? { ...pose, ...along, z: along.elevation } : pose;
     placed.push({
       ...(movement === undefined ? {} : { movement }),
+      ...(walk === undefined ? {} : { walk }),
       objectId: entity.objectId,
       frame: at.frame,
       x: at.x,

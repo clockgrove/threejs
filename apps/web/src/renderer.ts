@@ -64,6 +64,7 @@ import {
   movement,
   objectSurfacePoint,
   type PickCycle,
+  type PlacedWalk,
   pickOrder,
   poseMetres,
   type SceneIntent,
@@ -411,6 +412,27 @@ interface Motion {
   readonly start: number;
   /** Depth above the floor under the mesh; z follows the floor as the mesh moves. */
   readonly lift?: number;
+  /**
+   * A walk follows its route from simulation time `fromAt` to `toAt` instead of the straight line;
+   * the mesh's offset from the route where it started (a replan, an interruption) fades out on the way.
+   */
+  readonly walk?: { readonly route: PlacedWalk; readonly fromAt: number; readonly toAt: number };
+}
+/** Where a motion has the mesh at `progress` (0 to 1) of its way, in scene units. */
+function motionAt(motion: Motion, progress: number): [number, number] {
+  if (!motion.walk) {
+    return [
+      motion.fromX + (motion.x - motion.fromX) * progress,
+      motion.fromY + (motion.y - motion.fromY) * progress,
+    ];
+  }
+  const { route, fromAt, toAt } = motion.walk;
+  const [x, y] = iso(route.position(fromAt + (toAt - fromAt) * progress));
+  const [startX, startY] = iso(route.position(fromAt));
+  return [
+    x + (motion.fromX - startX) * (1 - progress),
+    -y + (motion.fromY + startY) * (1 - progress),
+  ];
 }
 interface Cue {
   readonly mesh: Native;
@@ -1600,6 +1622,8 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
         this.drawn.set(placement.objectId, drawn);
       } else {
         const move = movement(drawn.visual.placement, placement);
+        const route = placement.walk;
+        const now = performance.now();
         for (const mesh of [drawn.body, drawn.shadow]) {
           const motion = this.motions.get(mesh);
           const lift = depth - floorDepth(-y) + (mesh === drawn.body ? 0 : FLOOR_DECAL_LIFT);
@@ -1611,13 +1635,28 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
             this.motions.delete(mesh);
             mesh.position.set(x, -y, floorDepth(-y) + lift);
           } else if (motion?.x !== x || motion.y !== -y || motion.lift !== lift) {
+            // A walk goes on along its route from the time it is drawn at; a new segment (a replan)
+            // starts at its own start, from wherever the mesh is now.
+            const shown = motion?.walk;
+            const progress = motion && Math.min(1, (now - motion.start) / INTERPOLATION_MS);
+            const fromAt =
+              route === undefined
+                ? undefined
+                : shown?.route.segment === route.segment && progress !== undefined
+                  ? shown.fromAt + (shown.toAt - shown.fromAt) * progress
+                  : !shown && drawn.visual.placement.walk?.segment === route.segment
+                    ? drawn.visual.placement.walk.at
+                    : route.startedAt;
             this.motions.set(mesh, {
               fromX: mesh.position.x,
               fromY: mesh.position.y,
               x,
               y: -y,
-              start: performance.now(),
+              start: now,
               lift,
+              ...(route === undefined || fromAt === undefined
+                ? {}
+                : { walk: { route, fromAt, toAt: route.at } }),
             });
           }
         }
@@ -2621,8 +2660,7 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
     let changed = this.dirty;
     for (const [mesh, motion] of this.motions) {
       const progress = Math.min(1, (time - motion.start) / INTERPOLATION_MS);
-      mesh.position.x = motion.fromX + (motion.x - motion.fromX) * progress;
-      mesh.position.y = motion.fromY + (motion.y - motion.fromY) * progress;
+      [mesh.position.x, mesh.position.y] = motionAt(motion, progress);
       mesh.position.z = floorDepth(mesh.position.y) + (motion.lift ?? 0);
       if (progress >= 1) this.motions.delete(mesh);
       changed = true;
