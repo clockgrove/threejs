@@ -87,6 +87,7 @@ const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 function SceneCanvas({
   projection,
   dayLengthMs,
+  clockRate,
   content,
   availability,
   retry,
@@ -95,6 +96,8 @@ function SceneCanvas({
   readonly projection: SceneProjection;
   /** The pack's day length from the world clock, which the HUD shows; undefined until read or when none. */
   readonly dayLengthMs: bigint | undefined;
+  /** #98: simulation ms per wall ms the world clock runs at (0 paused); undefined until read. */
+  readonly clockRate: number | undefined;
   readonly content?: RendererContent;
   readonly availability: (ready: boolean) => void;
   readonly retry: () => void;
@@ -109,6 +112,8 @@ function SceneCanvas({
   latest.current = projection;
   const dayLength = useRef(dayLengthMs);
   dayLength.current = dayLengthMs;
+  const rate = useRef(clockRate);
+  rate.current = clockRate;
   const [unavailable, setUnavailable] = useState(false);
   const select = useSceneView((state) => state.select);
   const advance = useWorldBoot((state) => state.advance);
@@ -149,6 +154,7 @@ function SceneCanvas({
             adapter.current = renderer;
             stops.push(cues((cue) => renderer.emitCue(cue)));
             renderer.setDayLength(dayLength.current);
+            renderer.setClockRate?.(rate.current);
             advance({ type: "assets", requestId });
             const ready = presentScene(adapter, latest.current, requestId);
             setUnavailable(!ready);
@@ -202,6 +208,9 @@ function SceneCanvas({
   useEffect(() => {
     adapter.current?.setDayLength(dayLengthMs);
   }, [dayLengthMs]);
+  useEffect(() => {
+    adapter.current?.setClockRate?.(clockRate);
+  }, [clockRate]);
   useEffect(() => {
     if (!presentScene(adapter, projection, request.current)) {
       setUnavailable(true);
@@ -434,6 +443,12 @@ export function WorldApp({
   );
   const clockDay = typeof status === "object" ? status.clock.dayLengthMs : null;
   const dayLengthMs = clockDay === null ? undefined : BigInt(clockDay);
+  const clockRate =
+    typeof status === "object"
+      ? status.clock.runState === "running"
+        ? status.clock.speed
+        : 0
+      : undefined;
   const viewTrace = useViewTraceQuery(session);
   const railOpen = useEntityRail((rail) => rail.open);
   useEffect(() => {
@@ -617,6 +632,7 @@ export function WorldApp({
                 key={canvasAttempt}
                 projection={state.projection}
                 dayLengthMs={dayLengthMs}
+                clockRate={clockRate}
                 {...(content && { content })}
                 availability={setCanvasAvailable}
                 retry={() => retryCanvas((value) => value + 1)}
