@@ -44,7 +44,10 @@ export interface WorldSceneAdapter {
   loadSnapshot(snapshot: SceneProjection): void;
   /** Applies a committed contiguous patch; a stale, duplicate or gapped patch changes nothing. */
   applyPatch(patch: ScenePatch): void;
-  /** Draws a transient cue once per dedupe key until it expires; it never changes the projection. */
+  /**
+   * Plays the cue's bound effect at its position once per dedupe key until it expires; a cue its pack
+   * binds no effect to plays nothing. It never changes the projection.
+   */
   emitCue(cue: SceneTransientCue): void;
   setSelection(id?: WorldObjectId): void;
   /** Draws keyboard focus on an entity and keeps it in view; no id clears the focus affordance. */
@@ -130,6 +133,13 @@ export function pickOrder(
     });
   }
   return placed.sort((a, b) => compareDepth(b, a));
+}
+/** A cue an adapter played: its bound effect's asset, at the cue's pose in metres (`poseMetres`). */
+export interface PlayedCue {
+  readonly dedupeKey: string;
+  readonly kind: SceneTransientCue["kind"];
+  readonly assetId: string;
+  readonly at: { readonly x: number; readonly y: number; readonly elevation: number };
 }
 /** A pose in metres of its frame; undefined when the pose's frame version is not in the projection. */
 export function poseMetres(

@@ -5,6 +5,7 @@ import {
   decodeOpaqueId,
   decodeSceneProjection,
   encodeObserverSceneMessage,
+  type SceneTransientCue,
 } from "@clockgrove/client";
 import { afterEach, expect, it, vi } from "vitest";
 import { decodeWorldPresentations } from "../src/scene-look.js";
@@ -386,6 +387,13 @@ it("observes socket revisions, recovers gaps and supplies renderer-neutral 3D se
   }
   const selection = decodeEntitySelection({
     ...scope,
+    grounding: {
+      mode: "inspectable",
+      groundedRevision: "9007199254740993",
+      citations: [],
+      uncertainty: "none",
+      sessionScope: { scope, sessionId: null },
+    },
     entity: scene.entities[0],
     ...JSON.parse(
       '{"version":1,"privacyClass":"public_scene","evidence":{"entity":"canonical","physical":"canonical","derived":"derived","history":"canonical"},"objectId":"object-resident","revision":"9007199254740993","simulationTime":"9007199254740995","physical":{"needs":null,"wellbeing":null,"plant":null,"resource":null,"shelter":null,"locationId":null,"selectedAction":null,"lifecycle":null},"derived":{"canonical":false,"simulationTime":"9007199254740995","needs":null,"wellbeing":null,"plant":null},"history":{"observedRevision":"9007199254740993","beforeSequence":null,"actions":[{"eventId":"event-hall","actionId":"action-hall","commandId":"command-hall","type":"routine","partitionSequence":"1","simulationTime":"9007199254740995","recordedAt":"2026-10-31T00:00:00.000Z"}]}}',
@@ -461,4 +469,61 @@ it("keeps the renderer fixture page's committed snapshot decodable by the pinned
     ),
   );
   expect(String(decodeSceneProjection(committed).revision)).toBe(committed.revision);
+});
+
+it("plays each cue's bound effect once at the cue's position, and nothing for a cue with no effect", () => {
+  const read = (path: string) =>
+    JSON.parse(readFileSync(new URL(`../../../worlds/fixture/${path}`, import.meta.url), "utf8"));
+  const committed = read("renderer/snapshot.json");
+  const [marker] = committed.entities;
+  const adapter = new Headless3DAdapter(
+    decodeWorldPresentations(read("reference/presentations.json")),
+  );
+  // Frame units are metres at two fractional digits: the marker stands at (2.5, -1, 0.5) m.
+  adapter.loadSnapshot(
+    decodeSceneProjection({
+      ...committed,
+      pack: { id: "clockgrove.fixture-hall", version: "1.6.0" },
+      entities: [{ ...marker, pose: { ...marker.pose, coordinates: ["250", "-100", "50"] } }],
+    }),
+  );
+  const frameId = decodeOpaqueId("frame-fixture", "SpatialFrameId");
+  const cue = (
+    kind: SceneTransientCue["kind"],
+    dedupeKey: string,
+    coordinates?: string[],
+  ): SceneTransientCue => ({
+    kind,
+    objectId: decodeOpaqueId("object-fixture", "ObjectId"),
+    ...(coordinates ? { pose: { frameId, frameVersion: 1, coordinates } } : {}),
+    reference: `cue/${dedupeKey}`,
+    expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    dedupeKey,
+  });
+  adapter.emitCue(cue("particle", "cue-particle", ["125", "300", "0"]));
+  adapter.emitCue(cue("splash", "cue-splash"));
+  const played = [
+    {
+      dedupeKey: "cue-particle",
+      kind: "particle",
+      assetId: "rain",
+      at: { x: 1.25, y: 3, elevation: 0 },
+    },
+    {
+      dedupeKey: "cue-splash",
+      kind: "splash",
+      assetId: "puddle",
+      at: { x: 2.5, y: -1, elevation: 0.5 },
+    },
+  ];
+  expect(adapter.cues).toEqual(played);
+  // An unbound cue and a sound-only cue draw nothing; a repeated key and an expired cue never replay.
+  adapter.emitCue(cue("emote", "cue-emote"));
+  adapter.emitCue(cue("footstep", "cue-footstep"));
+  adapter.emitCue(cue("particle", "cue-particle", ["0", "0", "0"]));
+  adapter.emitCue({
+    ...cue("splash", "cue-expired"),
+    expiresAt: new Date(Date.now() - 1).toISOString(),
+  });
+  expect(adapter.cues).toEqual(played);
 });
