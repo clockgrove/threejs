@@ -173,8 +173,8 @@ importers:
         specifier: 0.3.6
         version: 0.3.6
       '@clockgrove/client':
-        specifier: 0.2.0
-        version: 0.2.0
+        specifier: 0.3.0
+        version: 0.3.0
       '@google/design.md':
         specifier: 0.4.0
         version: 0.4.0
@@ -212,8 +212,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/asset-formats
       '@clockgrove/client':
-        specifier: 0.2.0
-        version: 0.2.0
+        specifier: 0.3.0
+        version: 0.3.0
       '@tanstack/react-query':
         specifier: 5.108.4
         version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
@@ -249,8 +249,8 @@ importers:
   packages/asset-formats:
     dependencies:
       '@clockgrove/client':
-        specifier: 0.2.0
-        version: 0.2.0
+        specifier: 0.3.0
+        version: 0.3.0
     devDependencies:
       vitest:
         specifier: 5.1.2
@@ -433,8 +433,8 @@ packages:
     engines: {node: '>=24'}
     hasBin: true
 
-  '@clockgrove/client@0.2.0':
-    resolution: {integrity: sha512-+8NhR7euMtJNlePVUUXcQOJf+2jxXsgjZbo6q6NHo8OOsRoKzoSRKJSs46UcCbAa0W2idfsfMhVmVzLaGNt3yA==}
+  '@clockgrove/client@0.3.0':
+    resolution: {integrity: sha512-ydhezwUVLhZ6g4fmk/4OBOgs2+YaCl9Q+kcQstq530VHDQaTAxDCVz0rVGkx9fRAPy6Nu4W60RFVy+RjLx5N1g==}
     engines: {node: '>=22'}
 
   '@contentauth/c2pa-wasm@0.15.2':
@@ -1788,7 +1788,7 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@clockgrove/client@0.2.0': {}
+  '@clockgrove/client@0.3.0': {}
 
   '@contentauth/c2pa-wasm@0.15.2': {}
 
