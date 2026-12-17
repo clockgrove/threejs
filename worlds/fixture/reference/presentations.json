@@ -305,7 +305,37 @@
               "priority": 20
             }
           ]
-        }
+        },
+        "cues": [
+          {
+            "cue": "particle",
+            "effect": {
+              "assetId": "rain",
+              "animationFamily": "loop"
+            }
+          },
+          {
+            "cue": "splash",
+            "effect": {
+              "assetId": "puddle",
+              "animationFamily": "loop"
+            }
+          },
+          {
+            "cue": "footstep",
+            "sound": {
+              "assetId": "fixture-footstep-1",
+              "priority": 10
+            }
+          },
+          {
+            "cue": "sound",
+            "sound": {
+              "assetId": "fixture-eat",
+              "priority": 20
+            }
+          }
+        ]
       },
       "drawable": [
         "den/static",

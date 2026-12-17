@@ -67,6 +67,43 @@ test("every committed hand-off manifest and the atlas index decode, and the atla
   }
 });
 
+test("the fixture's cue bindings decode and name only hand-off assets, and a malformed binding is refused", () => {
+  const { sprites, sounds } = decodeAll();
+  const { presentations } = json(join(handoff, "../reference/presentations.json")) as {
+    presentations: { presentation: Record<string, unknown> }[];
+  };
+  const presentation = presentations[0]!.presentation;
+  const cues = decodePackPresentation(presentation).cues;
+  expect(cues).toEqual([
+    { cue: "particle", effect: { assetId: "rain", animationFamily: "loop" } },
+    { cue: "splash", effect: { assetId: "puddle", animationFamily: "loop" } },
+    { cue: "footstep", sound: { assetId: "fixture-footstep-1", priority: 10 } },
+    { cue: "sound", sound: { assetId: "fixture-eat", priority: 20 } },
+  ]);
+  for (const { cue, effect, sound } of cues ?? []) {
+    if (effect)
+      expect(sprites.get(`${effect.assetId}-${effect.animationFamily}`)?.animationFamily, cue).toBe(
+        effect.animationFamily,
+      );
+    if (sound) expect(sounds.has(sound.assetId), cue).toBe(true);
+  }
+
+  const refused = (cues: unknown[]) => () => decodePackPresentation({ ...presentation, cues });
+  const footstep = { cue: "footstep", sound: { assetId: "fixture-eat", priority: 10 } };
+  expect(refused([footstep, footstep])).toThrow(
+    new ContractDecodeError("presentation.cues[1].cue", "duplicate cue"),
+  );
+  expect(refused([{ ...footstep, cue: "thunder" }])).toThrow(
+    new ContractDecodeError("presentation.cues[0].cue", "unsupported discriminator"),
+  );
+  expect(refused([{ cue: "emote" }])).toThrow(
+    new ContractDecodeError("presentation.cues[0]", "expected an effect or a sound"),
+  );
+  expect(refused([{ cue: "sound", sound: { assetId: "fixture-eat", priority: 101 } }])).toThrow(
+    new ContractDecodeError("presentation.cues[0].sound.priority", "expected at most 100"),
+  );
+});
+
 test("a manifest with a key Assetgrove does not write is refused", () => {
   const file = manifestFiles.find((name) => !name.endsWith("audio.json"))!;
   const value = json(join(handoff, "manifests", file)) as Record<string, unknown>;

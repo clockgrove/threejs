@@ -11,6 +11,7 @@ import {
   type ObjectId,
   optional,
   record,
+  type SceneCueKind,
   string,
 } from "@clockgrove/client";
 import {
@@ -321,6 +322,77 @@ export function decodePackAudioPresentation(value: unknown, path = "audio"): Pac
   });
 }
 
+/** Every transient cue kind the engine sends; a pack binds each at most once. */
+export const PACK_CUE_KINDS = [
+  "footstep",
+  "splash",
+  "particle",
+  "sound",
+  "emote",
+  "hover_hint",
+  "animation_transition",
+] as const satisfies readonly SceneCueKind[];
+/**
+ * How one kind of the engine's transient cues looks and sounds: the engine's pack names the cue
+ * (`CueBinding {cue, effect?, sound?}`), the client says which effect and which sound play it.
+ */
+export interface PackCueBinding {
+  readonly cue: SceneCueKind;
+  readonly effect?: { readonly assetId: string; readonly animationFamily: AssetAnimationFamily };
+  readonly sound?: { readonly assetId: string; readonly priority: number };
+}
+
+export function decodePackCueBindings(value: unknown, path = "cues"): readonly PackCueBinding[] {
+  const seen = new Set<SceneCueKind>();
+  return array(value, path, (item, p) => {
+    const v = record(item, p);
+    exactKeys(v, ["cue"], ["effect", "sound"], p);
+    const cue: SceneCueKind = literal(v.cue, PACK_CUE_KINDS, `${p}.cue`);
+    if (seen.has(cue)) throw new ContractDecodeError(`${p}.cue`, "duplicate cue");
+    seen.add(cue);
+    if (v.effect === undefined && v.sound === undefined)
+      throw new ContractDecodeError(p, "expected an effect or a sound");
+    const effect = optional(
+      v,
+      "effect",
+      (value, q) => {
+        const e = record(value, q);
+        exactKeys(e, ["assetId", "animationFamily"], [], q);
+        return Object.freeze({
+          assetId: kebabId(e.assetId, `${q}.assetId`),
+          animationFamily: literal(
+            e.animationFamily,
+            ASSET_ANIMATION_FAMILIES,
+            `${q}.animationFamily`,
+          ),
+        });
+      },
+      p,
+    );
+    const sound = optional(
+      v,
+      "sound",
+      (value, q) => {
+        const s = record(value, q);
+        exactKeys(s, ["assetId", "priority"], [], q);
+        const priority = nonNegativeInteger(s.priority, `${q}.priority`);
+        if (priority > MAX_AUDIO_EVENT_PRIORITY)
+          throw new ContractDecodeError(
+            `${q}.priority`,
+            `expected at most ${MAX_AUDIO_EVENT_PRIORITY}`,
+          );
+        return Object.freeze({ assetId: kebabId(s.assetId, `${q}.assetId`), priority });
+      },
+      p,
+    );
+    return Object.freeze({
+      cue,
+      ...(effect === undefined ? {} : { effect }),
+      ...(sound === undefined ? {} : { sound }),
+    });
+  });
+}
+
 export type PackPresentationEffectRole =
   | "path"
   | "rain"
@@ -356,6 +428,8 @@ export interface PackPresentation {
   readonly surfaces?: PackSurfacePresentation;
   /** The pack's soundtrack and actor-event sounds (issue 474); absent when the pack plays none. */
   readonly audio?: PackAudioPresentation;
+  /** How the engine's transient cues look and sound; absent when the pack binds none. */
+  readonly cues?: readonly PackCueBinding[];
 }
 
 export function decodePackPresentation(value: unknown, path = "presentation"): PackPresentation {
@@ -363,7 +437,7 @@ export function decodePackPresentation(value: unknown, path = "presentation"): P
   exactKeys(
     v,
     ["presentationVersion", "assetManifestVersion", "pack", "bindings", "effects"],
-    ["surfaces", "audio"],
+    ["surfaces", "audio", "cues"],
     path,
   );
   literalVersion(v.presentationVersion, PACK_PRESENTATION_VERSION, `${path}.presentationVersion`);
@@ -424,6 +498,7 @@ export function decodePackPresentation(value: unknown, path = "presentation"): P
     ...(v.audio === undefined
       ? {}
       : { audio: decodePackAudioPresentation(v.audio, `${path}.audio`) }),
+    ...(v.cues === undefined ? {} : { cues: decodePackCueBindings(v.cues, `${path}.cues`) }),
   });
 }
 
