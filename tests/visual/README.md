@@ -42,9 +42,8 @@ shell's reconnect, which reports `connecting` and clears the scene, cannot run f
 
 ## Fixture caller
 
-After installing the pinned browser and native-runtime toolchain
-(`bash scripts/clockgrove.sh toolchain postgresql pgvector browser-deps browser`), run from this
-repository:
+After installing the native-runtime toolchain (`bash scripts/clockgrove.sh toolchain postgresql pgvector`)
+and the pinned browser (`pnpm exec playwright install --with-deps chromium`), run from this repository:
 
 ```sh
 node node_modules/vitest/vitest.mjs run --config scripts/capture-world.vitest.config.ts
