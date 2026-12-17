@@ -2,9 +2,9 @@
   "version": 2,
   "budgets": {
     "initialJsGzipBytes": {
-      "limit": 512000,
+      "limit": 524288,
       "measured": "build",
-      "reason": "Decision: retain the 512000 B total entry-plus-scene gzip ceiling while replacing Phaser. The Three.js WebGL2 spike measured 201792 B gzip including fixture inputs (renderer ADR); product bytes are measured by tools/scene-budget.mjs, not inferred from the spike."
+      "reason": "Decision: the 512000 B total entry-plus-scene gzip ceiling retained while replacing Phaser, raised to 512 KiB with @clockgrove/client 0.3.0 (issue #100): the SDK's perception feed and description read add about 5 KB gzip to the entry, and the 0.2.0 build already measured about 510.5 KB, so the old ceiling left no room for the feed or the captions, live region and speech it serves. The Three.js WebGL2 spike measured 201792 B gzip including fixture inputs (renderer ADR); product bytes are measured by tools/scene-budget.mjs, not inferred from the spike."
     },
     "assetBytes": {
       "limit": 524288,
