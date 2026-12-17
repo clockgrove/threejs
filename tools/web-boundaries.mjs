@@ -66,6 +66,8 @@ export function assertBrowserSource(source, file) {
             local === path.join(web, "scene-occlusion.js") ||
             // #648: the look the client derives from the feed's facts, free of renderer imports.
             local === path.join(web, "scene-look.js") ||
+            // #99: the cue gate and the cue's binding and pose, free of renderer imports.
+            local === path.join(web, "scene-cues.js") ||
             local === path.join(web, "world-presentation.js")
           : path.resolve(file) === content
             ? target === "three/webgpu" ||

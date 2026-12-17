@@ -93,6 +93,13 @@ validates the presentation when it loads a world and refuses a malformed one nam
 ([presentation records](../../docs/protocols/world-presentation.md#presentation-records)). Pack
 conformance does not read it.
 
+Its optional `cues` bind the engine's transient cue kinds (`PACK_CUE_KINDS`: `footstep`, `splash`,
+`particle`, `sound`, `emote`, `hover_hint`, `animation_transition`), each at most once, as
+`{cue, effect?, sound?}` with at least one of an `effect` `{assetId, animationFamily}` and a
+`sound` `{assetId, priority}` (priority 0 to 100). The web client bursts the effect and plays the
+sound at the cue's position; an unbound kind plays nothing
+([presentation records](../../docs/protocols/world-presentation.md#presentation-records)).
+
 Its optional `environment` (issue 97) gives the pack's environment bands their look: `lightBands`,
 each `{band, daylight}` with a daylight from 0 (night) to 1 (full day), and `temperatureBands`,
 each `{band, tint}` with an RGB hex grade tint; band names are unique per list

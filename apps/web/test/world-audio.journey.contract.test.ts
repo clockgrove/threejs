@@ -4,6 +4,7 @@ import {
   decodeScenePatch,
   decodeSceneProjection,
   type SceneProjection,
+  type SceneTransientCue,
 } from "@clockgrove/client";
 import { expect, it } from "vitest";
 import { decodeWorldPresentations, type LookedScene, lookScene } from "../src/scene-look.js";
@@ -576,4 +577,50 @@ it("cues move sounds from each movement and arrive sounds at a completed movemen
   // Without the world's presentation record there is no look: no bindings, no sounds.
   expect(lookScene(facts, [])).toMatchObject({ presentationBindings: [] });
   expect(lookScene(facts, []).audio).toBeUndefined();
+});
+
+/** A transient cue as the world's transient lane carries one, live for a minute unless given. */
+const cue = (fields: Partial<SceneTransientCue> & Pick<SceneTransientCue, "kind" | "dedupeKey">) =>
+  ({
+    objectId: "keeper",
+    reference: "fixture",
+    expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    ...fields,
+  }) as SceneTransientCue;
+
+it("plays a transient cue's bound sound once at its pose, or at its object without one", async () => {
+  const r = rig();
+  r.audio.present(look(projection(0n)));
+  await r.audio.start();
+  // Where the keeper is at T0 + 400; the projection being presented has it at the origin.
+  const pose = projection(400n).entities[0]?.pose;
+  r.audio.playCue(cue({ kind: "sound", dedupeKey: "eat-1", ...(pose ? { pose } : {}) }));
+  expect(r.heardAssets()).toEqual(["fixture-eat"]);
+  expect(r.at(r.shots()[0] as Fake)).toEqual([1, 0, -2]);
+  expect(r.shots()[0]?.targets[0]?.targets).toEqual([r.gains()[2]]);
+
+  r.audio.playCue(cue({ kind: "sound", dedupeKey: "eat-1", ...(pose ? { pose } : {}) }));
+  r.audio.playCue(
+    cue({ kind: "sound", dedupeKey: "eat-2", expiresAt: new Date(Date.now() - 1).toISOString() }),
+  );
+  expect(() => {
+    r.audio.playCue(cue({ kind: "particle", dedupeKey: "dust-1" }));
+    r.audio.playCue(cue({ kind: "emote", dedupeKey: "wave-1" }));
+  }).not.toThrow();
+  expect(r.heardAssets()).toEqual(["fixture-eat"]);
+
+  // The keeper stands at the origin, 2 m north, at T0.
+  r.audio.playCue(cue({ kind: "footstep", dedupeKey: "step-1" }));
+  expect(r.heardAssets()).toEqual(["fixture-eat", "fixture-footstep-1"]);
+  expect(r.at(r.shots()[1] as Fake)).toEqual([0, 0, -2]);
+  expect(r.audio.droppedSounds).toBe(0);
+});
+
+it("plays no transient cue sound while muted", async () => {
+  const r = rig({ store: new Map([[AUDIO_MUTED_KEY, "1"]]) });
+  r.audio.present(look(projection(0n)));
+  await r.audio.start();
+  r.audio.playCue(cue({ kind: "sound", dedupeKey: "eat-1" }));
+  r.audio.playCue(cue({ kind: "footstep", dedupeKey: "step-1" }));
+  expect(r.shots()).toEqual([]);
 });

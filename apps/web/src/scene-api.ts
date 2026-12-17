@@ -30,6 +30,7 @@ import {
   type SceneSocketFactory,
   type SceneStateProjection,
   type SceneStateProjectionEvent,
+  type SceneTransientCue,
   type SpaceId,
   sameSceneScope,
   sceneSocket,
@@ -121,6 +122,7 @@ export class SceneSession {
   private observation: SceneProjectionClient | undefined;
   private retirement: Promise<void> = Promise.resolve();
   private readonly listeners = new Set<() => void>();
+  private readonly cueListeners = new Set<(cue: SceneTransientCue) => void>();
   private publishing = false;
   readonly queries = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   // Active observers retain only current queries, including for non-React consumers.
@@ -199,6 +201,25 @@ export class SceneSession {
       this.listeners.delete(listener);
     };
   };
+  /** Transient cues of the current observation, as they arrive; never kept in query state. */
+  readonly subscribeCues = (listener: (cue: SceneTransientCue) => void): (() => void) => {
+    this.cueListeners.add(listener);
+    return () => {
+      this.cueListeners.delete(listener);
+    };
+  };
+  private cue(intent: number, cue: SceneTransientCue): void {
+    if (intent !== this.intent) return;
+    for (const listener of this.cueListeners)
+      try {
+        listener(cue);
+      } catch (error) {
+        // The SDK fails the stream on a throwing callback; one listener's fault reaches the page instead.
+        queueMicrotask(() => {
+          throw error;
+        });
+      }
+  }
   private notify(): void {
     if (this.publishing) return;
     for (const listener of this.listeners) listener();
@@ -991,6 +1012,7 @@ export class SceneSession {
           }
         },
         this.telemetry,
+        (cue) => this.cue(intent, cue),
       );
       this.observation = observation;
       await observation.connect();
