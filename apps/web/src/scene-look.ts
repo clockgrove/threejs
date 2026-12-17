@@ -1,5 +1,6 @@
 import {
   decodePackPresentation,
+  type PackCueBinding,
   type PackEnvironmentPresentation,
   type PackPresentation,
   type PackPresentationBinding,
@@ -335,6 +336,8 @@ export type LookedScene = Omit<SceneProjection, "surfaces"> & {
   readonly lighting?: SceneLighting;
   readonly presentationBindings: readonly LookedBinding[];
   readonly audio?: SceneAudio;
+  /** The pack's binding of each transient cue kind it plays; absent when it binds none. */
+  readonly cueBindings?: readonly PackCueBinding[];
 };
 
 /**
@@ -402,8 +405,8 @@ function sceneAudio(
 /**
  * The look of `projection` under the record of its installed pack: each projected object's binding
  * in its activity's family (when the pack draws it), the sound cues, a puddle at the floored
- * midpoint of every route, a lantern or window at its projected object's pose, the lighting and the
- * surfaces' look when it presents surfaces. No record, no look.
+ * midpoint of every route, a lantern or window at its projected object's pose, the lighting, the
+ * surfaces' look when it presents surfaces and its cue bindings when it binds cues. No record, no look.
  */
 export function lookScene(
   projection: SceneProjection,
@@ -414,6 +417,7 @@ export function lookScene(
     lighting: _lighting,
     presentationBindings: _bindings,
     audio: _audio,
+    cueBindings: _cueBindings,
     surfaces,
     ...facts
   } = projection as SceneProjection & Partial<LookedScene>;
@@ -486,6 +490,7 @@ export function lookScene(
     ...facts,
     presentationBindings,
     ...(audio === undefined ? {} : { audio }),
+    ...(record.presentation.cues === undefined ? {} : { cueBindings: record.presentation.cues }),
     ...(looked === undefined ? {} : { surfaces: looked }),
     ...(effects.length === 0 ? {} : { effects }),
     lighting: defaultSceneLighting(

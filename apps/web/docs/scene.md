@@ -17,9 +17,13 @@ client's derived look, `src/scene-look.ts` (`tools/web-boundaries.mjs`).
 - `applyPatch(patch)` applies only the next contiguous patch, through the same `applyScenePatch` the
   reducer uses. A stale, duplicate or gapped patch changes nothing, because recovery belongs to the
   reducer.
-- `emitCue(cue)` draws a short marker once per dedupe key until the cue expires. It remembers at most
-  64 keys and forgets the oldest first. A cue never changes the projection. The socket does not yet
-  forward cues to the shell.
+- `emitCue(cue)` bursts the effect the pack binds to the cue's kind (`cueBindings`) at the cue's
+  pose, else its object's pose: 6 particles on the `low` tier, 10 above, rising and fading over
+  the shorter of the time to `expiresAt` and the cue duration. A kind with no effect draws nothing.
+  A gate admits each dedupe key once; it remembers at most 64 keys and forgets the oldest first. An
+  expired or repeated cue, or one with no position, is dropped (`dropped_cues`). Drawn cues are
+  recorded in `diagnostics.cues`. A cue never changes the projection. The socket forwards each cue
+  to the renderer and to [world audio](#world-audio-474).
 - `setSelection(id?)` and `focus(id?)` draw the selection and keyboard-focus emphasis. `focus` also
   pans the camera when its entity is out of view. With no id, `focus` clears the focus affordance.
   Both the optional id and the pan widen §9.1, which declares `focus(id: WorldObjectId)` only: every
@@ -653,6 +657,10 @@ a missing or malformed manifest means no audio and no control.
   the members other than the actor's previous pick for that event, so it never repeats immediately.
   Picks advance on every applied projection, before the first gesture and while muted too, so a
   replay of the same committed projections picks the same members at the same moments.
+- **Transient cues.** `playCue(cue)` plays the sound the pack binds to a transient cue's kind once
+  per dedupe key, now, on the effects bus through the voice budget and a `PannerNode` at the cue's
+  pose (else its object's). An expired or repeated cue, a kind with no sound, and any cue before the
+  first gesture or while muted play nothing. The decode pass keeps the bound cue sounds by priority.
 - **Flashback.** A [flashback](#flashback-picture-in-picture) is silent: it draws its journaled
   frames only, and `SoundControl` follows the live projection alone. "Replay" here means the same
   committed projections presented again.

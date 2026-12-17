@@ -91,6 +91,7 @@ function SceneCanvas({
   content,
   availability,
   retry,
+  cues,
 }: {
   readonly projection: SceneProjection;
   /** The pack's day length from the world clock, which the HUD shows; undefined until read or when none. */
@@ -100,6 +101,8 @@ function SceneCanvas({
   readonly content?: RendererContent;
   readonly availability: (ready: boolean) => void;
   readonly retry: () => void;
+  /** Subscribes to the observation's transient cues; the ready renderer draws each one. */
+  readonly cues: SceneSession["subscribeCues"];
 }) {
   const element = useRef<HTMLDivElement>(null);
   // Set once the renderer's reviewed assets are ready; only then does it receive projections.
@@ -149,6 +152,7 @@ function SceneCanvas({
           () => {
             if (!active || created !== renderer) return;
             adapter.current = renderer;
+            stops.push(cues((cue) => renderer.emitCue(cue)));
             renderer.setDayLength(dayLength.current);
             renderer.setClockRate?.(rate.current);
             advance({ type: "assets", requestId });
@@ -200,7 +204,7 @@ function SceneCanvas({
       release();
       availability(false);
     };
-  }, [select, advance, availability, content]);
+  }, [select, advance, availability, content, cues]);
   useEffect(() => {
     adapter.current?.setDayLength(dayLengthMs);
   }, [dayLengthMs]);
@@ -530,7 +534,11 @@ export function WorldApp({
         {scene && shown && <WorldClockHud status={status} scene={scene} />}
         <div className="rw-hud-end">
           {scene && shown && entry && (
-            <SoundControl key={worldRoutePath(entry)} projection={looked} />
+            <SoundControl
+              key={worldRoutePath(entry)}
+              projection={looked}
+              cues={session.subscribeCues}
+            />
           )}
           {scene && shown && (
             <button
@@ -628,6 +636,7 @@ export function WorldApp({
                 {...(content && { content })}
                 availability={setCanvasAvailable}
                 retry={() => retryCanvas((value) => value + 1)}
+                cues={session.subscribeCues}
               />
             )}
             <p>Canonical revision: {scene.revision}</p>

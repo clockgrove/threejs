@@ -16,10 +16,13 @@ import {
   type SceneStateProjection,
   sameSceneScope,
 } from "@clockgrove/client";
+import { CueGate, cueBinding, cuePose } from "../src/scene-cues.js";
 import { type LookedScene, lookScene, type WorldPresentation } from "../src/scene-look.js";
 import { type SceneMaterial, scenePresentations } from "../src/scene-projection.js";
 import {
   framePosition,
+  type PlayedCue,
+  poseMetres,
   type SceneEmphasis,
   type SceneIntent,
   type SurfaceLook,
@@ -57,8 +60,9 @@ export class Headless3DAdapter implements WorldSceneAdapter {
   nodes: ReadonlyMap<ObjectId, Headless3DNode> = new Map();
   /** The emphasized nodes: the ring and label of the selected node and the focused node's affordance. */
   emphasized: SceneEmphasis = { selected: undefined, focused: undefined };
-  /** Dedupe keys of the unexpired cues drawn so far, oldest first, at most 64. */
-  cues: string[] = [];
+  /** The last 16 cues played through their bound effect, oldest first, as the renderer records them. */
+  cues: readonly PlayedCue[] = [];
+  private readonly cueGate = new CueGate();
   reducedMotion = false;
   /** The surface quality tier the look is derived at (issue 267). */
   tier: SurfaceTier = "high";
@@ -127,8 +131,24 @@ export class Headless3DAdapter implements WorldSceneAdapter {
       this.loadSnapshot(applyScenePatch(this.committed, patch));
   }
   emitCue(cue: SceneTransientCue): void {
-    if (Date.parse(cue.expiresAt) <= Date.now() || this.cues.includes(cue.dedupeKey)) return;
-    this.cues = [...this.cues, cue.dedupeKey].slice(-64);
+    const scene = this.looked,
+      pose = scene && cuePose(scene, cue),
+      at =
+        scene &&
+        pose &&
+        poseMetres(new Map(scene.frames.map((frame) => [frame.frameId, frame])), pose);
+    if (!scene || !at || this.cueGate.admit(cue)) return;
+    const effect = cueBinding(scene, cue)?.effect;
+    if (!effect) return;
+    this.cues = [
+      ...this.cues,
+      {
+        dedupeKey: cue.dedupeKey,
+        kind: cue.kind,
+        assetId: effect.assetId,
+        at: { x: at.x, y: at.y, elevation: at.elevation },
+      },
+    ].slice(-16);
   }
   setSelection(id?: ObjectId): void {
     this.emphasis = { ...this.emphasis, selected: id };
@@ -159,6 +179,7 @@ export class Headless3DAdapter implements WorldSceneAdapter {
     this.groups = new Map();
     this.nodes = new Map();
     this.cues = [];
+    this.cueGate.clear();
     this.handlers.clear();
     this.setSelection(undefined);
     this.focus(undefined);

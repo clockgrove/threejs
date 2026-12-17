@@ -51,6 +51,7 @@ import {
   validateContent,
   validateContentLighting,
 } from "./renderer-content.js";
+import { CueGate, cueBinding, cuePose } from "./scene-cues.js";
 import { type LookedScene, lookScene, type WorldPresentation } from "./scene-look.js";
 import { clearsSilhouette, type OcclusionMetrics, SceneOcclusion } from "./scene-occlusion.js";
 import { worldShell } from "./shell.js";
@@ -65,6 +66,7 @@ import {
   objectSurfacePoint,
   type PickCycle,
   type PlacedWalk,
+  type PlayedCue,
   pickOrder,
   poseMetres,
   type SceneIntent,
@@ -346,8 +348,8 @@ const ZOOM = {
 const PAN_MARGIN_PX = 160; // Existing Wave 4 camera contract: twice the reviewed kit sprite.
 const DRAG_PX = 4,
   PICK_PX = { mouse: 12, touch: 24 }; // docs/scene.md interaction decisions.
-const CUE_KEYS = 64,
-  CUE_MS = 2 * INTERPOLATION_MS;
+const CUE_MS = 2 * INTERPOLATION_MS,
+  CUE_RECORDS = 16;
 const FRAME_SAMPLES = 120; // #67 uses 120 measured frames; telemetry stays bounded.
 const FRAME_BUDGET_MS = 33.4; // scene-budgets.json's supported 30 fps floor.
 /** Largest minimum target is medium's 32² pixels; 54 B/px bounds all tier targets. */
@@ -458,11 +460,11 @@ function motionAt(
     done: progress >= 1 && (!rate || at >= route.until),
   };
 }
+/** A cue's particle burst: its sprites, each risen from its own resting height `y`. */
 interface Cue {
-  readonly mesh: Native;
+  readonly particles: readonly { readonly mesh: Native; readonly y: number }[];
   readonly end: number;
   readonly start: number;
-  readonly y: number;
 }
 
 /** Lit quads in an orthographic 3D scene; canonical projection data alone determines the light rig. */
@@ -493,6 +495,8 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
     surfaceDecalsWithheld: 0,
     occlusion: this.occlusion.metrics,
   };
+  /** The last 16 cue bursts played, oldest first. */
+  readonly diagnostics: { readonly cues: PlayedCue[] } = { cues: [] };
   private content: RendererContentInstance | undefined;
   private readonly contentAbort = new AbortController();
   private readonly contentLoaderDisposers = new Set<() => void>();
@@ -564,7 +568,7 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
   private reducedMotion = false;
   private cycle: PickCycle | undefined;
   private down: { x: number; y: number; cx: number; cy: number; moved: boolean } | undefined;
-  private cueKeys: string[] = [];
+  private readonly cueGate = new CueGate();
   private cues: Cue[] = [];
   private motions = new Map<Native, Motion>();
   /** #98: the simulation time a mesh's finished walk motion left it at, by route segment. */
@@ -1288,10 +1292,11 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
       if (this.focusMotion)
         this.setCamera({ x: this.focusMotion.x, y: this.focusMotion.y, zoom: this.camera.zoom });
       this.focusMotion = undefined;
-      for (const cue of this.cues) {
-        cue.mesh.position.y = cue.y;
-        cue.mesh.material.opacity = 1;
-      }
+      for (const cue of this.cues)
+        for (const { mesh, y } of cue.particles) {
+          mesh.position.y = y;
+          mesh.material.opacity = 1;
+        }
     }
     this.animate(0);
     this.updateContent(this.contentTime);
@@ -2601,30 +2606,48 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
       );
   }
   emitCue(cue: SceneTransientCue): void {
-    const drawn = this.drawn.get(cue.objectId);
-    if (!drawn || !this.scene)
+    const scene = this.projection,
+      pose = scene && cuePose(scene, cue),
+      at =
+        scene &&
+        pose &&
+        poseMetres(new Map(scene.frames.map((frame) => [frame.frameId, frame])), pose);
+    if (!scene || !at || !this.scene)
       return void this.report({ name: "dropped_cues", category: "unknown_entity", value: 1 });
-    if (this.cueKeys.includes(cue.dedupeKey))
-      return void this.report({ name: "dropped_cues", category: "duplicate", value: 1 });
-    const remaining = Date.parse(cue.expiresAt) - Date.now();
-    if (!(remaining > 0))
-      return void this.report({ name: "dropped_cues", category: "expired", value: 1 });
-    this.cueKeys.push(cue.dedupeKey);
-    if (this.cueKeys.length > CUE_KEYS) this.cueKeys.shift();
-    const mesh = this.ellipse(8, 8, 0xffe9a8, 1, "cue");
-    mesh.position.set(
-      drawn.body.position.x,
-      drawn.body.position.y + drawn.visual.height,
-      drawn.body.position.z + 40,
-    );
+    const dropped = this.cueGate.admit(cue);
+    if (dropped) return void this.report({ name: "dropped_cues", category: dropped, value: 1 });
+    const effect = cueBinding(scene, cue)?.effect;
+    if (!effect) return;
+    const key = `${effect.assetId}/${effect.animationFamily}`,
+      frames = this.atlas.get(key)?.frames.length ?? 1,
+      count = this.tier === "low" ? 6 : 10,
+      [x, y] = iso(at),
+      depth = sceneDepth(at.x, at.y, at.elevation) + 40,
+      particles: Cue["particles"][number][] = [];
+    for (let i = 0; i < count; i++) {
+      const angle = (i / count) * 2 * Math.PI,
+        radius = 6 + (i % 3) * 3,
+        mesh = this.sprite(key, "cue");
+      mesh.scale.setScalar(0.35);
+      this.setFrame(mesh, i % frames);
+      mesh.position.set(x + Math.cos(angle) * radius, -y + Math.sin(angle) * radius * 0.5, depth);
+      mesh.renderOrder = 25000 + i;
+      this.scene.add(mesh);
+      particles.push({ mesh, y: mesh.position.y });
+    }
     const now = performance.now();
     this.cues.push({
-      mesh,
+      particles,
       start: now,
-      end: now + Math.min(remaining, CUE_MS),
-      y: mesh.position.y,
+      end: now + Math.min(Date.parse(cue.expiresAt) - Date.now(), CUE_MS),
     });
-    this.scene.add(mesh);
+    this.diagnostics.cues.push({
+      dedupeKey: cue.dedupeKey,
+      kind: cue.kind,
+      assetId: effect.assetId,
+      at: { x: at.x, y: at.y, elevation: at.elevation },
+    });
+    if (this.diagnostics.cues.length > CUE_RECORDS) this.diagnostics.cues.shift();
     this.updateTextureBytes();
     this.dirty = true;
   }
@@ -2781,12 +2804,14 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
     }
     for (const cue of this.cues) {
       if (time >= cue.end) {
-        this.remove(cue.mesh);
+        for (const { mesh } of cue.particles) this.remove(mesh);
         changed = true;
       } else if (!this.reducedMotion) {
         const progress = (time - cue.start) / (cue.end - cue.start);
-        cue.mesh.position.y = cue.y + progress * 12;
-        cue.mesh.material.opacity = 1 - progress;
+        for (const { mesh, y } of cue.particles) {
+          mesh.position.y = y + progress * 12;
+          mesh.material.opacity = 1 - progress;
+        }
         changed = true;
       }
     }
@@ -2974,7 +2999,8 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
     this.facts = undefined;
     this.projection = undefined;
     this.order = [];
-    this.cueKeys = [];
+    this.cueGate.clear();
+    this.diagnostics.cues.length = 0;
     this.cues = [];
     this.motions.clear();
     this.walked.clear();

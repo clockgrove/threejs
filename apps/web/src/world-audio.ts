@@ -1,8 +1,13 @@
 import { type AudioManifest, decodeAudioManifest } from "@clockgrove/asset-formats";
+import type { SceneTransientCue } from "@clockgrove/client";
+import { CueGate, cueBinding, cuePose } from "./scene-cues.js";
 import type { LookedScene, SceneSoundCue, WorldPresentation } from "./scene-look.js";
 
-/** What the audio reads of a looked scene: its cues, its time and where its entities stand. */
-export type AudibleScene = Pick<LookedScene, "audio" | "simulationTime" | "frames" | "entities">;
+/** What the audio reads of a looked scene: its cues and cue bindings, its time and where its entities stand. */
+export type AudibleScene = Pick<
+  LookedScene,
+  "audio" | "simulationTime" | "frames" | "entities" | "cueBindings"
+>;
 
 import { poseMetres } from "./world-scene-adapter.js";
 
@@ -290,10 +295,17 @@ function spots(projection: AudibleScene): Map<string, Point> {
   const frames = new Map(projection.frames.map((f) => [f.frameId, f]));
   const out = new Map<string, Point>();
   for (const e of projection.entities) {
-    const at = poseMetres(frames, e.pose);
-    if (at) out.set(e.objectId as string, { x: at.x, y: at.elevation, z: -at.y });
+    const at = spot(frames, e.pose);
+    if (at) out.set(e.objectId as string, at);
   }
   return out;
+}
+function spot(
+  frames: Parameters<typeof poseMetres>[0],
+  pose: Parameters<typeof poseMetres>[1],
+): Point | undefined {
+  const at = poseMetres(frames, pose);
+  return at && { x: at.x, y: at.elevation, z: -at.y };
 }
 function mean(points: readonly Point[]): Point {
   if (points.length === 0) return { x: 0, y: 0, z: 0 };
@@ -310,7 +322,10 @@ interface Voice {
   readonly soundtrack: boolean;
 }
 
-/** Web Audio presentation of the scene's sound cues. Audio is presentation only, never state. */
+/**
+ * Web Audio presentation of the scene's sound cues and of the sounds the pack binds to transient
+ * cues. Audio is presentation only, never state.
+ */
 export class WorldAudio {
   droppedSounds = 0;
   private context: AudioContext | undefined;
@@ -332,6 +347,9 @@ export class WorldAudio {
   private decodedBytes = 0;
   private readonly bytesOf = new Map<string, number>();
   private readonly voices = new Set<Voice>();
+  private readonly cueGate = new CueGate();
+  /** The scene the listener was last placed for. */
+  private listenerScene: AudibleScene | undefined;
   private soundtrackId: string | undefined;
   private destroyed = false;
 
@@ -439,6 +457,7 @@ export class WorldAudio {
     const after = spots(projection);
     const listener = mean([...after.values()]);
     this.placeListener(context.listener, listener);
+    this.listenerScene = projection;
     const oldest = projection.simulationTime - CATCH_UP_MS;
     for (const sound of sounds) {
       if (sound.at <= oldest) continue;
@@ -448,6 +467,28 @@ export class WorldAudio {
       const emitter = b ? (a ? lerp(a, b, f) : b) : listener;
       this.play(sound, emitter, now + f * spread);
     }
+  }
+
+  /**
+   * Plays a transient cue's bound sound now at the cue's position, once per dedupe key. An expired
+   * or repeated cue, one whose kind binds no sound, and any cue before the first gesture or while
+   * muted play nothing.
+   */
+  playCue(cue: SceneTransientCue): void {
+    if (this.destroyed || this.cueGate.admit(cue) !== undefined) return;
+    const scene = this.latest;
+    const sound = scene && cueBinding(scene, cue)?.sound;
+    if (!scene || !sound) return;
+    const pose = cuePose(scene, cue);
+    const frames = new Map(scene.frames.map((f) => [f.frameId, f]));
+    const at = pose && spot(frames, pose);
+    const { context } = this;
+    if (!at || !context || this.isMuted) return;
+    if (this.listenerScene !== scene) {
+      this.placeListener(context.listener, mean([...spots(scene).values()]));
+      this.listenerScene = scene;
+    }
+    this.play(sound, at, context.currentTime);
   }
 
   destroy(): void {
@@ -485,6 +526,8 @@ export class WorldAudio {
         : (this.index.variantSets[cue.variantSet ?? ""] ?? []);
       for (const id of ids) want(id, cue.priority);
     }
+    for (const binding of this.latest?.cueBindings ?? [])
+      if (binding.sound) want(binding.sound.assetId, binding.sound.priority);
     if (audio?.soundtrack) {
       this.soundtrackId = audio.soundtrack.assetId;
       want(this.soundtrackId, Infinity);
@@ -574,7 +617,7 @@ export class WorldAudio {
   }
 
   /** Decision: a sound needs a voice; a full budget steals the lowest-priority lower one-shot, else drops. */
-  private play(sound: FiredSound, at: Point, when: number): void {
+  private play(sound: Pick<FiredSound, "assetId" | "priority">, at: Point, when: number): void {
     const { context, effects } = this;
     const buffer = this.buffers.get(sound.assetId);
     const rendition = this.rendition(sound.assetId);

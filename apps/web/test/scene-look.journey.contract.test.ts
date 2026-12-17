@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { CUE_KEYS, CueGate, cueBinding, cuePose } from "../src/scene-cues.js";
 import { decodeWorldPresentations, lookScene } from "../src/scene-look.js";
 import { Headless3DAdapter } from "./headless-3d-adapter.js";
 import { snapshot } from "./scene-socket-fixture.js";
@@ -269,4 +270,51 @@ it("draws each actor in its activity's family when the pack draws it, and refuse
   expect(() => decodeWorldPresentations(malformed)).toThrow(
     "presentations[0].presentation.bindings[0].assetId: expected a non-empty string",
   );
+});
+
+it("plays each transient cue once through the pack's binding for its kind, at its pose or its object's", () => {
+  const presentations = decodeWorldPresentations(fixtureRuntime());
+  const scene = lookScene(snapshot.payload, presentations);
+  // The looked fixture scene carries exactly the fixture's cue bindings; emote, hover hints and
+  // animation transitions are unbound and play nothing.
+  expect(scene.cueBindings).toEqual([
+    { cue: "particle", effect: { assetId: "rain", animationFamily: "loop" } },
+    { cue: "splash", effect: { assetId: "puddle", animationFamily: "loop" } },
+    { cue: "footstep", sound: { assetId: "fixture-footstep-1", priority: 10 } },
+    { cue: "sound", sound: { assetId: "fixture-eat", priority: 20 } },
+  ]);
+  // A previous look's bindings do not survive a projection whose pack has no record.
+  const relooked = lookScene({ ...snapshot.payload, cueBindings: scene.cueBindings } as never, []);
+  expect(relooked.cueBindings).toBeUndefined();
+  const entity = scene.entities[0]!;
+  const now = Date.parse("2026-10-31T00:00:00.000Z");
+  const cue = (dedupeKey: string, kind = "footstep" as const) => ({
+    kind,
+    objectId: entity.objectId,
+    reference: "fixture.step",
+    expiresAt: "2026-10-31T00:00:05.000Z",
+    dedupeKey,
+  });
+  expect(cueBinding(scene, cue("a"))).toEqual({
+    cue: "footstep",
+    sound: { assetId: "fixture-footstep-1", priority: 10 },
+  });
+  expect(cueBinding(scene, { ...cue("a"), kind: "emote" })).toBeUndefined();
+  // Its own pose first, else its object's projected pose, else nowhere.
+  const pose = { ...entity.pose, coordinates: ["9", "9"] };
+  expect(cuePose(scene, { ...cue("a"), pose })).toEqual(pose);
+  expect(cuePose(scene, cue("a"))).toEqual(entity.pose);
+  expect(cuePose(scene, { ...cue("a"), objectId: "fixture.absent" as never })).toBeUndefined();
+  // A fresh cue plays; its key again is a duplicate; one at or past its expiry never plays.
+  const gate = new CueGate();
+  expect(gate.admit(cue("a"), now)).toBeUndefined();
+  expect(gate.admit(cue("a"), now)).toBe("duplicate");
+  expect(gate.admit(cue("b"), Date.parse("2026-10-31T00:00:05.000Z"))).toBe("expired");
+  expect(gate.admit(cue("b"), now)).toBeUndefined();
+  // The gate remembers the last 64 admitted keys: once 64 more are admitted, "a" plays again.
+  for (let i = 0; i < CUE_KEYS - 1; i += 1) expect(gate.admit(cue(`k${i}`), now)).toBeUndefined();
+  expect(gate.admit(cue("b"), now)).toBe("duplicate");
+  expect(gate.admit(cue("a"), now)).toBeUndefined();
+  gate.clear();
+  expect(gate.admit(cue("b"), now)).toBeUndefined();
 });

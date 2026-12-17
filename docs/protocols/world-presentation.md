@@ -452,6 +452,11 @@ The client derives the look in `apps/web/src/scene-look.ts` from the record whos
   ends; an `arrive` event cues an actor whose movement completed at its activity's target. An
   event's `actions` limit it to those activities. Cues follow event order, then the feed's entity
   order.
+- Transient cues: `presentation.cues`, carried as `cueBindings`, bind each engine cue kind to an
+  effect the renderer bursts at the cue's position and a sound world audio plays there. The fixture
+  binds `particle` to `rain`, `splash` to `puddle`, `footstep` to `fixture-footstep-1` and `sound`
+  to `fixture-eat`; `emote`, `hover_hint` and `animation_transition` are unbound. An unbound cue
+  plays nothing.
 - Surfaces: as [above](#surface-treatments-267).
 
 ## Runtime inputs
