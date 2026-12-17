@@ -18,7 +18,7 @@
     "capture:world": "node scripts/capture-world.mjs"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "@clockgrove/assetgrove": "0.3.6",
     "@clockgrove/client": "0.1.0",
     "@google/design.md": "0.4.0",
