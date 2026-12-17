@@ -139,11 +139,15 @@ it("draws each actor in its activity's family when the pack draws it, and refuse
       entities: ["fixture.keeper", "fixture.companion", "fixture.dependent", "fixture.den"].map(
         (objectId) => ({ ...keeper!, objectId }),
       ),
-      movements: movements.map(([objectId, status]) =>
-        status === "active"
-          ? { objectId, status, startedAt: 1n }
-          : { objectId, status, startedAt: 1n, endedAt: 2n },
-      ),
+      movements: movements.map(([objectId, status]) => ({
+        objectId,
+        status,
+        startedAt: 1n,
+        ...(status === "active" ? {} : { endedAt: 2n }),
+        waypoints: [keeper!.pose.coordinates],
+        unitsPerSecond: "1000",
+        destination: keeper!.pose.coordinates,
+      })),
       activities: activities.map(([objectId, action, atTarget]) => ({
         objectId,
         action,

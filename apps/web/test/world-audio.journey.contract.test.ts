@@ -42,6 +42,12 @@ const withIndex = (edit: (index: Mutable<AudioIndex>) => void): AudioIndex => {
 };
 
 const T0 = 10_000n;
+/** A movement's route through `waypoints` at 2.5 mm per ms. */
+const route = (...waypoints: bigint[][]) => ({
+  waypoints,
+  unitsPerSecond: 2500n,
+  destination: waypoints.at(-1),
+});
 const HALL = { frameId: "hall-frame", frameVersion: 1 };
 /** The keeper walks 2.5 mm per ms from the origin to the food at x = 4000 mm, arriving at T0 + 1600. */
 function projection(offsetMs: bigint, guest = false): SceneProjection {
@@ -65,11 +71,22 @@ function projection(offsetMs: bigint, guest = false): SceneProjection {
         pose: { ...HALL, coordinates },
       })),
       movements: [
-        arrived
-          ? { objectId: "keeper", status: "completed", startedAt: T0, endedAt: T0 + 1600n }
-          : { objectId: "keeper", status: "active", startedAt: T0 },
+        {
+          objectId: "keeper",
+          startedAt: T0,
+          ...route([0n, 2000n], [4000n, 2000n]),
+          ...(arrived ? { status: "completed", endedAt: T0 + 1600n } : { status: "active" }),
+        },
         ...(guest
-          ? [{ objectId: "guest", status: "completed", startedAt: T0, endedAt: T0 + 450n }]
+          ? [
+              {
+                objectId: "guest",
+                status: "completed",
+                startedAt: T0,
+                endedAt: T0 + 450n,
+                ...route([0n, 2000n]),
+              },
+            ]
           : []),
       ],
       activities: [
@@ -501,7 +518,7 @@ it("cues move sounds from each movement and arrive sounds at a completed movemen
         { objectId: "fixture.companion", status: "completed", startedAt: 10n, endedAt: 20n },
         { objectId: "fixture.dependent", status: "completed", startedAt: 50n, endedAt: 90n },
         { objectId: "fixture.herb", status: "completed", startedAt: 7n, endedAt: 8n },
-      ],
+      ].map((movement) => ({ ...movement, ...route(keeper.pose.coordinates.map(BigInt)) })),
       activities: [
         { objectId: "fixture.keeper", action: "seek-food" },
         { objectId: "fixture.companion", action: "seek-shelter", atTarget: true },

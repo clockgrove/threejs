@@ -1,4 +1,5 @@
 import {
+  type AnswerGrounding,
   decodeBrowserScope,
   decodeEntitySelection,
   decodeFlashbackMarks,
@@ -28,7 +29,7 @@ const scope = decodeBrowserScope({
 });
 const first = decodeEntitySelection(
   JSON.parse(
-    '{"tenantId":"tenant-q","worldId":"world-q","timelineId":"timeline-q","spaceId":"space-q","version":1,"privacyClass":"public_scene","evidence":{"entity":"canonical","physical":"canonical","derived":"derived","history":"canonical"},"objectId":"a","revision":"10","simulationTime":"20","entity":{"objectId":"a","archetypeId":"resident","pose":{"frameId":"f","frameVersion":1,"coordinates":["1","2"]},"presentation":{"kind":"placeholder","label":"A"}},"physical":{"needs":null,"wellbeing":null,"plant":null,"resource":null,"shelter":null,"locationId":null,"selectedAction":null,"lifecycle":null},"derived":{"canonical":false,"simulationTime":"20","needs":null,"wellbeing":null,"plant":null},"history":{"observedRevision":"10","beforeSequence":"8","actions":[{"eventId":"e","actionId":"a","commandId":"c","type":"routine","partitionSequence":"9","simulationTime":"20","recordedAt":"2026-10-31T00:00:00.000Z"}]}}',
+    '{"tenantId":"tenant-q","worldId":"world-q","timelineId":"timeline-q","spaceId":"space-q","version":1,"privacyClass":"public_scene","grounding":{"mode":"inspectable","groundedRevision":"10","citations":[],"uncertainty":"none","sessionScope":{"scope":{"tenantId":"tenant-q","worldId":"world-q","timelineId":"timeline-q","spaceId":"space-q"},"sessionId":null}},"evidence":{"entity":"canonical","physical":"canonical","derived":"derived","history":"canonical"},"objectId":"a","revision":"10","simulationTime":"20","entity":{"objectId":"a","archetypeId":"resident","pose":{"frameId":"f","frameVersion":1,"coordinates":["1","2"]},"presentation":{"kind":"placeholder","label":"A"}},"physical":{"needs":null,"wellbeing":null,"plant":null,"resource":null,"shelter":null,"locationId":null,"selectedAction":null,"lifecycle":null},"derived":{"canonical":false,"simulationTime":"20","needs":null,"wellbeing":null,"plant":null},"history":{"observedRevision":"10","beforeSequence":"8","actions":[{"eventId":"e","actionId":"a","commandId":"c","type":"routine","partitionSequence":"9","simulationTime":"20","recordedAt":"2026-10-31T00:00:00.000Z"}]}}',
   ),
 );
 const second = decodeEntitySelection({
@@ -50,7 +51,7 @@ const scene = decodeLivingScene({
 });
 const why = decodeRecordedWhy(
   JSON.parse(
-    '{"tenantId":"tenant-q","worldId":"world-q","timelineId":"timeline-q","spaceId":"space-q","version":1,"privacyClass":"public_scene","evidence":{"receipt":"canonical","traces":"canonical","schedules":"canonical","links":"derived"},"entry":{"kind":"command"},"commandId":"c","actionId":"a","receiptStatus":"committed","traces":{"status":"redacted","drafts":[]},"schedules":[],"links":{"parents":["parent"],"children":["child"]}}',
+    '{"tenantId":"tenant-q","worldId":"world-q","timelineId":"timeline-q","spaceId":"space-q","version":1,"privacyClass":"public_scene","grounding":{"mode":"canonical","groundedRevision":"10","citations":[],"uncertainty":"none","sessionScope":{"scope":{"tenantId":"tenant-q","worldId":"world-q","timelineId":"timeline-q","spaceId":"space-q"},"sessionId":null}},"evidence":{"receipt":"canonical","traces":"canonical","schedules":"canonical","links":"derived"},"entry":{"kind":"command"},"commandId":"c","actionId":"a","receiptStatus":"committed","traces":{"status":"redacted","drafts":[]},"schedules":[],"links":{"parents":["parent"],"children":["child"]}}',
   ),
 );
 afterEach(() => {
@@ -68,10 +69,22 @@ async function beginReply(action: () => void) {
   action();
   await vi.advanceTimersByTimeAsync(0);
   return async (value: unknown) => {
-    pending.resolve(value instanceof Response ? value : Response.json(value));
+    pending.resolve(value instanceof Response ? value : answer(value));
     await vi.advanceTimersByTimeAsync(0);
   };
 }
+/** A decoded answer as the wire carries it: its bigints (the grounding's revision) as decimals. */
+const answer = (value: unknown) =>
+  Response.json(JSON.parse(JSON.stringify(value, (_k, v) => (typeof v === "bigint" ? `${v}` : v))));
+/** A grounded answer moved to `spaceId`, its grounding's scope with it. */
+const inSpace = <T extends { readonly grounding: AnswerGrounding }>(value: T, spaceId: string) => ({
+  ...value,
+  spaceId,
+  grounding: {
+    ...value.grounding,
+    sessionScope: { scope: { ...value.grounding.sessionScope.scope, spaceId }, sessionId: null },
+  },
+});
 const reply = async (value: unknown, action: () => void) => (await beginReply(action))(value);
 const Projection = ({ session }: { readonly session: SceneSession }) =>
   createElement("output", null, useSceneStateProjection(session).scene?.revision);
@@ -105,6 +118,7 @@ it("makes committed projection and entity query state authoritative, refreshing 
   const refreshed = decodeEntitySelection({
     ...first,
     revision: "11",
+    grounding: { ...first.grounding, groundedRevision: 11n },
     history: { ...first.history, observedRevision: "11" },
   });
   queries.setQueryData(session.getSelectionKey(), refreshed);
@@ -211,17 +225,17 @@ it("retires scope and credential lifetimes, refusal and sign-out without late in
     await vi.advanceTimersByTimeAsync(0);
     expect(session.getSnapshot().status).toBe("connecting");
     await fixture.deliver(nextScene);
-    const next = decodeEntitySelection({ ...second, spaceId });
+    const next = decodeEntitySelection(inSpace(second, spaceId));
     await reply(next, () => session.select(second.objectId));
-    late.resolve(status === 401 ? Response.json(first) : new Response(null, { status: 403 }));
+    late.resolve(status === 401 ? answer(first) : new Response(null, { status: 403 }));
     current.deny();
     await vi.advanceTimersByTimeAsync(0);
     expect([session.getSnapshot().scene, session.getSelectionSnapshot()]).toEqual([
       nextScene,
       selectionOf(next),
     ]);
-    await reply({ ...first, spaceId }, () => session.select(first.objectId));
-    await reply({ ...why, spaceId }, () => session.explain(why.commandId));
+    await reply(inSpace(first, spaceId), () => session.select(first.objectId));
+    await reply(inSpace(why, spaceId), () => session.explain(why.commandId));
     await reply(new Response(null, { status }), () =>
       status === 401 ? session.refreshSelection() : session.explain(why.commandId),
     );

@@ -387,6 +387,13 @@ it("observes socket revisions, recovers gaps and supplies renderer-neutral 3D se
   const selection = decodeEntitySelection({
     ...scope,
     entity: scene.entities[0],
+    grounding: {
+      mode: "inspectable",
+      groundedRevision: "9007199254740993",
+      citations: [],
+      uncertainty: "none",
+      sessionScope: { scope, sessionId: null },
+    },
     ...JSON.parse(
       '{"version":1,"privacyClass":"public_scene","evidence":{"entity":"canonical","physical":"canonical","derived":"derived","history":"canonical"},"objectId":"object-resident","revision":"9007199254740993","simulationTime":"9007199254740995","physical":{"needs":null,"wellbeing":null,"plant":null,"resource":null,"shelter":null,"locationId":null,"selectedAction":null,"lifecycle":null},"derived":{"canonical":false,"simulationTime":"9007199254740995","needs":null,"wellbeing":null,"plant":null},"history":{"observedRevision":"9007199254740993","beforeSequence":null,"actions":[{"eventId":"event-hall","actionId":"action-hall","commandId":"command-hall","type":"routine","partitionSequence":"1","simulationTime":"9007199254740995","recordedAt":"2026-10-31T00:00:00.000Z"}]}}',
     ),
