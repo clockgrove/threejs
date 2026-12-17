@@ -44,6 +44,20 @@ const withIndex = (edit: (index: Mutable<AudioIndex>) => void): AudioIndex => {
 const T0 = 10_000n;
 const HALL = { frameId: "hall-frame", frameVersion: 1 };
 /** The keeper walks 2.5 mm per ms from the origin to the food at x = 4000 mm, arriving at T0 + 1600. */
+/** The golden snapshot's route, from (2, 4) to (6, 6). */
+const HALL_ROUTE = {
+  waypoints: [
+    ["2", "4"],
+    ["6", "6"],
+  ],
+  unitsPerSecond: "1",
+  destination: ["6", "6"],
+};
+const FOOD_ROUTE = {
+  waypoints: [["4000", "2000"]],
+  unitsPerSecond: "2500",
+  destination: ["4000", "2000"],
+};
 function projection(offsetMs: bigint, guest = false): SceneProjection {
   const t = T0 + offsetMs;
   const arrived = offsetMs >= 1600n;
@@ -65,11 +79,24 @@ function projection(offsetMs: bigint, guest = false): SceneProjection {
         pose: { ...HALL, coordinates },
       })),
       movements: [
-        arrived
-          ? { objectId: "keeper", status: "completed", startedAt: T0, endedAt: T0 + 1600n }
-          : { objectId: "keeper", status: "active", startedAt: T0 },
+        {
+          objectId: "keeper",
+          startedAt: T0,
+          ...(arrived ? { status: "completed", endedAt: T0 + 1600n } : { status: "active" }),
+          ...FOOD_ROUTE,
+        },
         ...(guest
-          ? [{ objectId: "guest", status: "completed", startedAt: T0, endedAt: T0 + 450n }]
+          ? [
+              {
+                objectId: "guest",
+                status: "completed",
+                startedAt: T0,
+                endedAt: T0 + 450n,
+                waypoints: [["0", "2000"]],
+                unitsPerSecond: "2500",
+                destination: ["0", "2000"],
+              },
+            ]
           : []),
       ],
       activities: [
@@ -497,10 +524,28 @@ it("cues move sounds from each movement and arrive sounds at a completed movemen
       entities: ids.map((objectId) => ({ ...keeper, objectId })),
       interactions: [],
       movements: [
-        { objectId: "fixture.keeper", status: "active", startedAt: 100n },
-        { objectId: "fixture.companion", status: "completed", startedAt: 10n, endedAt: 20n },
-        { objectId: "fixture.dependent", status: "completed", startedAt: 50n, endedAt: 90n },
-        { objectId: "fixture.herb", status: "completed", startedAt: 7n, endedAt: 8n },
+        { objectId: "fixture.keeper", status: "active", startedAt: 100n, ...HALL_ROUTE },
+        {
+          objectId: "fixture.companion",
+          status: "completed",
+          startedAt: 10n,
+          endedAt: 20n,
+          ...HALL_ROUTE,
+        },
+        {
+          objectId: "fixture.dependent",
+          status: "completed",
+          startedAt: 50n,
+          endedAt: 90n,
+          ...HALL_ROUTE,
+        },
+        {
+          objectId: "fixture.herb",
+          status: "completed",
+          startedAt: 7n,
+          endedAt: 8n,
+          ...HALL_ROUTE,
+        },
       ],
       activities: [
         { objectId: "fixture.keeper", action: "seek-food" },
