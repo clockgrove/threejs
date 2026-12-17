@@ -754,7 +754,13 @@ legacy 06:00–18:00 binary environment and white grade. Sun/moon directions and
 remain renderer-neutral data; `gradingKey` labels the phase rather than selecting a
 renderer-local preset.
 
-The web client's `defaultSceneLighting` presentation policy (`apps/web/src/scene-look.ts`) uses canonical simulation milliseconds on a
+When the feed's weather carries an environment (issue 97), `defaultSceneLighting` places the sun
+at its `timeOfDayMs` against the pack's `dayLengthMs`, takes daylight from the presentation's
+`environment.lightBands` look for the light band (else the sun curve below), keys the grade by the
+phase (`overcast` in rain at full daylight) and, where `environment.temperatureBands` has a look
+for the temperature band, multiplies the grade by that tint and reports it as `temperatureTint`.
+
+Without an environment, the web client's `defaultSceneLighting` presentation policy (`apps/web/src/scene-look.ts`) uses canonical simulation milliseconds on a
 24-hour periodic cycle. Decision for #184: smoothstep over solar elevation ±15° gives two-hour
 dawn/dusk transitions centred on 06:00/18:00, with warm sunlight and grading at the horizon.
 Midnight/noon retain the existing ambient and directional intensity endpoints; lamps fade with
