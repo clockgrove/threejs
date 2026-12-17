@@ -24,6 +24,8 @@ export default defineConfig({
       "tests/accessibility/text-path.journey.browser.test.mjs",
       // World content drawn by the product renderer on both backends, under SwiftShader.
       "tests/ci/renderer-content.journey.browser.test.mjs",
+      // Inhabitants walk their committed routes, replan and stop where they are (issue 98).
+      "tests/ci/inhabitant-route-walk.journey.browser.test.mjs",
     ],
     // Journeys run one at a time, so neither one's measured deadline shares the host with the other.
     fileParallelism: false,

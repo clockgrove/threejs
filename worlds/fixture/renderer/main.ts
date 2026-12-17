@@ -112,6 +112,17 @@ const api = {
   },
   setContentAnchor(x: number, y: number) { diagnostics.setAnchor(x, y); },
   select(objectId?: string) { adapter.setSelection(objectId as any); },
+  /** Draw a committed wire projection (decoded as the client decodes it) in place of the scene. */
+  load(value: unknown) {
+    snapshot = { ...decodeSceneProjection(value), pack: snapshot.pack };
+    adapter.loadSnapshot(snapshot);
+  },
+  /** Draw a committed wire projection in a fresh renderer, as a client joining the world now does. */
+  join(value: unknown) {
+    snapshot = { ...decodeSceneProjection(value), pack: snapshot.pack };
+    adapter.destroy();
+    adapter = wire(create());
+  },
   /** Move the projected marker to frame metres (x, y), as a committed move would. */
   moveMarker(x: number, y: number) {
     const coordinates = [String(Math.round(x * 100)), String(Math.round(y * 100)), "0"];
