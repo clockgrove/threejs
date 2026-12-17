@@ -99,7 +99,7 @@ it("walks a multi-waypoint route at its speed, replans and stops where it is, an
   const open = async () => {
     const page = await browser.newPage({ viewport: { width: 800, height: 600 } });
     // The renderer's clock (performance.now) is held while `frozenNow` is set, so each check reads the
-    // walk at an exact moment of its 400 ms catch-up.
+    // walk at an exact wall moment.
     await page.addInitScript(() => {
       const real = performance.now.bind(performance);
       globalThis.frozenNow = undefined;
@@ -133,43 +133,69 @@ it("walks a multi-waypoint route at its speed, replans and stops where it is, an
 
   const page = await open();
   try {
+    // The shell gives the renderer the world clock's rate: here one simulated millisecond per wall
+    // millisecond, so the 1 m/s route is walked at one metre per wall second.
+    await page.evaluate(() => globalThis.fixtureRenderer.setClockRate(1));
     // The walk starts at its first waypoint.
     expect(await step(page, projection(T0, ROUTE[0], [movement(T0, ROUTE)]))).toEqual([0, 0]);
-    // Six seconds on, the committed pose is still the route's start; the actor has walked four
-    // metres east and turned north for two. Halfway through catching up it is three metres along
-    // the first leg (a straight slide would have it at [2, 1]), and then it stands at [4, 2].
-    expect(await step(page, projection(T0 + 6000, ROUTE[0], [movement(T0, ROUTE)]), 200)).toEqual([
-      3, 0,
-    ]);
-    expect(await step(page, undefined, 200)).toEqual([4, 2]);
-    // A replan at T0 + 6000 starts from where the actor is: it neither jumps nor goes on north.
+    // With no further commit, it goes on at the movement's speed: one metre a second, east to the
+    // corner, then north (a straight slide to anywhere would leave the route).
+    expect(await step(page, undefined, 1000)).toEqual([1, 0]);
+    expect(await step(page, undefined, 3000)).toEqual([4, 0]);
+    expect(await step(page, undefined, 2000)).toEqual([4, 2]);
+    // The commit at T0 + 6000 agrees with where it is drawn: it neither jumps nor stops.
+    const walking = [movement(T0, ROUTE)];
+    expect(await step(page, projection(T0 + 6000, ROUTE[0], walking))).toEqual([4, 2]);
+    // A replan at T0 + 6000 starts from where the actor is: it neither jumps nor goes on north, and
+    // walks back west along the new route at its speed (the old one would have it at [4, 3]).
     const replanned = [movement(T0 + 6000, REPLAN)];
-    expect(await step(page, projection(T0 + 6000, REPLAN[0], replanned), 400)).toEqual([4, 2]);
-    // Two seconds on, it has walked two metres back west along the new route (the old one would
-    // have it at [4, 4]).
-    expect(await step(page, projection(T0 + 8000, REPLAN[0], replanned), 200)).toEqual([3, 2]);
-    expect(await step(page, undefined, 200)).toEqual([2, 2]);
+    expect(await step(page, projection(T0 + 6000, REPLAN[0], replanned))).toEqual([4, 2]);
+    expect(await step(page, undefined, 1000)).toEqual([3, 2]);
+    expect(await step(page, projection(T0 + 7000, REPLAN[0], replanned), 1000)).toEqual([2, 2]);
     // Interrupted at T0 + 8000, it stays there however far the clock goes on.
     const stopped = [movement(T0 + 6000, REPLAN, T0 + 8000)];
-    expect(await step(page, projection(T0 + 9000, cm(2, 2), stopped), 400)).toEqual([2, 2]);
+    expect(await step(page, projection(T0 + 8000, cm(2, 2), stopped))).toEqual([2, 2]);
+    expect(await step(page, undefined, 1000)).toEqual([2, 2]);
+    expect(await step(page, projection(T0 + 9000, cm(2, 2), stopped), 1000)).toEqual([2, 2]);
   } finally {
     await page.close();
   }
 
+  // Without a known clock rate (or with the clock paused) the drawing goes no further than the
+  // committed clock: a commit six seconds on is caught up along the route, through the corner.
+  const paused = await open();
+  try {
+    await paused.evaluate(() => globalThis.fixtureRenderer.setClockRate(0));
+    expect(await step(paused, projection(T0, ROUTE[0], [movement(T0, ROUTE)]))).toEqual([0, 0]);
+    expect(await step(paused, undefined, 1000)).toEqual([0, 0]);
+    expect(await step(paused, projection(T0 + 6000, ROUTE[0], [movement(T0, ROUTE)]), 400)).toEqual(
+      [4, 2],
+    );
+    expect(await step(paused, undefined, 1000)).toEqual([4, 2]);
+  } finally {
+    await paused.close();
+  }
+
   // A client joining six seconds into the walk draws the actor at [4, 2] at once, not at the
-  // route's start that its committed pose still names.
+  // route's start that its committed pose still names, and it walks on from there.
   const late = await open();
   try {
     await late.evaluate(
-      (value) => globalThis.fixtureRenderer.join(value),
+      (value) => {
+        globalThis.frozenNow = performance.now();
+        globalThis.fixtureRenderer.setClockRate(1);
+        globalThis.fixtureRenderer.join(value);
+      },
       projection(T0 + 6000, ROUTE[0], [movement(T0, ROUTE)]),
     );
     await late.waitForFunction(
       (actor) => globalThis.fixtureRenderer.adapter.drawn?.get(actor) !== undefined,
       ACTOR,
     );
-    expect(await late.evaluate(() => globalThis.fixtureRenderer.adapter.motions.size)).toBe(0);
     expect(await step(late)).toEqual([4, 2]);
+    expect(await step(late, undefined, 1000)).toEqual([4, 3]);
+    // The route ends at [4, 4]; the walker stands there until a commit says otherwise.
+    expect(await step(late, undefined, 5000)).toEqual([4, 4]);
   } finally {
     await late.close();
   }

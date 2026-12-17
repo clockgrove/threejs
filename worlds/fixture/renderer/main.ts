@@ -35,8 +35,11 @@ const content = params.get("content") === "none" ? undefined : fixtureContent({
   workMs: Math.min(50, Math.max(0, Number(params.get("workMs") ?? 0))),
 });
 const unavailable: string[] = [];
+/** #98: the world clock's rate a fresh renderer is given before its first snapshot, as the shell does. */
+let clockRate: number | undefined;
 const create = (): ThreeWorldSceneAdapter => {
   const created: ThreeWorldSceneAdapter = new ThreeWorldSceneAdapter(parent, () => {
+    created.setClockRate(clockRate);
     created.loadSnapshot(snapshot);
     status.textContent = "Scene ready";
     document.body.dataset.ready = "true";
@@ -116,6 +119,11 @@ const api = {
   load(value: unknown) {
     snapshot = { ...decodeSceneProjection(value), pack: snapshot.pack };
     adapter.loadSnapshot(snapshot);
+  },
+  /** Set the world clock's rate (simulation ms per wall ms), as the shell does from the clock read. */
+  setClockRate(rate: number | undefined) {
+    clockRate = rate;
+    adapter.setClockRate(rate);
   },
   /** Draw a committed wire projection in a fresh renderer, as a client joining the world now does. */
   join(value: unknown) {

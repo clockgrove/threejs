@@ -129,10 +129,14 @@ lighting never depends on the art, which carries no material maps.
   stands where the scene protocol's legs put it at the projection's `simulationTime`: each leg lasts
   `ceil(floor(distance) × 1000 / unitsPerSecond)` simulated milliseconds, and the walk stops at
   `endedAt`. While the movement is active its committed pose is still the route's start, so a client
-  joining mid-route draws the walker where its route has taken it. Between two committed clocks the
-  drawing follows the route, through its waypoints, over 400 ms (`INTERPOLATION_MS`), playing the
-  actor's walk family. A replan starts the new segment from wherever the walker is drawn, and an
-  interruption stops it where the movement ended. Any other pose change is a cut, however short: a
+  joining mid-route draws the walker where its route has taken it, and walks it on. The drawing
+  follows the route through its waypoints, playing the actor's walk family: its clock advances at
+  the world clock's rate (`setClockRate`: the clock's `speed`, simulation ms per wall ms, while it
+  runs; 0 while paused), so between commits the walker goes on at the movement's speed, and each
+  commit closes any gap between the drawn and the committed clock over 400 ms (`INTERPOLATION_MS`).
+  It never goes past `endedAt` or the route's end. Without a known rate the drawing reaches the
+  committed clock and waits there. A replan starts the new segment from wherever the walker is
+  drawn, and an interruption stops it where the movement ended. Any other pose change is a cut, however short: a
   teleport, a respawn, a pose set outside movement, or a change of frame. There is no physics engine.
 - **Environment.** Lighting and weather derive only from the committed projection, never painted
   highlights in the art. With no lighting environment derived, night is before 06:00 or from 18:00 on the

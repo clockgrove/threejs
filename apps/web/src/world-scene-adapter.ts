@@ -56,6 +56,13 @@ export interface WorldSceneAdapter {
    * undefined when the pack declares none. Night follows it while no lighting environment is projected.
    */
   setDayLength(dayLengthMs: bigint | undefined): void;
+  /**
+   * #98: how fast the world clock runs, in simulation milliseconds per wall millisecond (the clock's
+   * `speed` while it runs, 0 while it is paused); undefined when unknown. With a rate, an active walk
+   * goes on along its route at that rate between committed clocks. Optional: a renderer without it
+   * draws each walk up to the committed clock only.
+   */
+  setClockRate?(rate: number | undefined): void;
   onIntent(handler: (intent: SceneIntent) => void): Unsubscribe;
   /**
    * #266: reports when the selected character's occlusion reveal starts (after the dwell), changes
@@ -77,8 +84,8 @@ export function framePosition(frame: LivingSpatialFrame, coordinates: readonly s
 }
 /**
  * How long the drawing takes to catch up with one committed change, in milliseconds (decision,
- * docs/scene.md): a walk covers the stretch of its route between the two committed clock readings
- * in this time.
+ * docs/scene.md). A walk's drawn clock closes its gap to the committed clock in this time, while it
+ * also advances at the world clock's rate (`setClockRate`).
  */
 export const INTERPOLATION_MS = 400;
 /** Occlusion groups, drawn in this order: later groups always cover earlier ones. */
@@ -107,6 +114,8 @@ export interface PlacedWalk {
   readonly startedAt: number;
   /** Simulation milliseconds the placement stands at: the projection's clock, stopped at `endedAt`. */
   readonly at: number;
+  /** Simulation milliseconds the walk stops at: `endedAt`, or the end of the route's last leg. */
+  readonly until: number;
   /** The mover's position in metres of its frame at simulation milliseconds `at`. */
   position(at: number): { x: number; y: number; elevation: number };
 }
@@ -181,13 +190,17 @@ function placedWalk(
   const frame = frames.get(pose.frameId);
   const metres = frame && metresPerUnit(frame.unit.name);
   if (!frame || frame.version !== pose.frameVersion || metres === undefined) return undefined;
-  if (!walkLegs(movement)) return undefined;
+  const legs = walkLegs(movement);
+  if (!legs) return undefined;
+  const last = legs.at(-1);
+  const finished = Number(movement.startedAt) + (last ? last.from + last.duration : 0);
   const scale = metres / 10 ** frame.unit.fractionalDigits;
   const ended = movement.endedAt ?? simulationTime;
   return {
     segment: `${movement.startedAt}:${movement.unitsPerSecond}:${movement.waypoints.join(";")}`,
     startedAt: Number(movement.startedAt),
     at: Number(ended < simulationTime ? ended : simulationTime),
+    until: movement.endedAt === undefined ? finished : Math.min(finished, Number(movement.endedAt)),
     position(at) {
       const [x = 0, y = 0, z = 0] = (walkCoordinates(movement, at) ?? []).map(
         (value) => value * scale,
