@@ -27,7 +27,7 @@ The engine has no UI. Clients like this one connect to it through its published 
 
 ## Try it
 
-You need Linux, [Node.js 24.21.0](https://nodejs.org/) with Corepack, and, to run a world locally, PostgreSQL 18.6 with pgvector 0.8.7. [mise](https://mise.jdx.dev/) installs the right Node.js and pnpm from `mise.toml`, and the engine's toolchain script installs the rest on Ubuntu.
+You need Linux, [Node.js 26.15.0](https://nodejs.org/) with Corepack, and, to run a world locally, PostgreSQL 18.6 with pgvector 0.8.7. [mise](https://mise.jdx.dev/) installs the right Node.js and pnpm from `mise.toml`, and the engine's toolchain script installs the rest on Ubuntu.
 
 ```bash
 git clone https://github.com/clockgrove/threejs.git
