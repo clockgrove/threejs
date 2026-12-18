@@ -22,7 +22,7 @@
     "@clockgrove/assetgrove": "0.3.8",
     "@clockgrove/client": "0.2.0",
     "@google/design.md": "0.5.0",
-    "@types/node": "26.6.12",
+    "@types/node": "24.19.5",
     "@typescript/native": "npm:typescript@7.0.2",
     "axe-core": "4.14.1",
     "ktx2-encoder": "0.6.0",
