@@ -571,6 +571,9 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
   private readonly cueGate = new CueGate();
   private cues: Cue[] = [];
   private motions = new Map<Native, Motion>();
+  /** #96: the client's live physics poses, drawn instead of these entities' committed placements. */
+  private livePoses: ReadonlyMap<ObjectId, Pick<ScenePlacement, "x" | "y" | "elevation">> =
+    new Map();
   /** #98: the simulation time a mesh's finished walk motion left it at, by route segment. */
   private walked = new Map<Native, { readonly segment: string; readonly at: number }>();
   /** #98: simulation milliseconds per wall millisecond the world clock runs at; undefined unknown. */
@@ -1283,6 +1286,35 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
     this.clockRate = next;
     this.dirty = true;
   }
+  setLivePoses(poses: ReadonlyMap<ObjectId, Pick<ScenePlacement, "x" | "y" | "elevation">>): void {
+    const previous = this.livePoses;
+    this.livePoses = poses;
+    for (const id of previous.keys()) {
+      const drawn = this.drawn.get(id);
+      if (drawn && !poses.has(id)) this.placeAt(drawn, drawn.visual.placement);
+    }
+    this.placeLive();
+  }
+  private placeLive(): void {
+    for (const [id, at] of this.livePoses) {
+      const drawn = this.drawn.get(id);
+      if (drawn) this.placeAt(drawn, at);
+    }
+  }
+  /** Places an entity's body and contact shadow at `at` at once, as draw() places a placement. */
+  private placeAt(drawn: Drawn, at: Pick<ScenePlacement, "x" | "y" | "elevation">): void {
+    const [x, y] = iso(at),
+      depth = sceneDepth(at.x, at.y, at.elevation);
+    for (const mesh of [drawn.body, drawn.shadow]) {
+      const z = depth + (mesh === drawn.body ? 0 : FLOOR_DECAL_LIFT);
+      const moving = this.motions.delete(mesh);
+      this.walked.delete(mesh);
+      if (!moving && mesh.position.x === x && mesh.position.y === -y && mesh.position.z === z)
+        continue;
+      mesh.position.set(x, -y, z);
+      this.dirty = true;
+    }
+  }
   setReducedMotion(enabled: boolean): void {
     this.reducedMotion = enabled;
     if (enabled) {
@@ -1753,6 +1785,8 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
       drawn.shadow.renderOrder = index;
     });
     this.order = placements.map((at) => at.objectId);
+    // A committed placement never overwrites a live physics pose.
+    this.placeLive();
     this.drawEffects(projection);
     this.drawSurfaces(projection);
     this.drawEnvironment(projection);

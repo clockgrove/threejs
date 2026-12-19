@@ -18,6 +18,8 @@ import {
   type FlashbackRequest,
   type FollowDisposition,
   type InfluenceReceipt,
+  type MoveObjectWithinSpaceInput,
+  type MoveObjectWithinSpaceResult,
   type ObjectId,
   type PendingTurnStore,
   type RecordedWhy,
@@ -586,6 +588,12 @@ export class SceneSession {
     );
     if (!("refused" in receipt) && receipt.status === "committed") this.refreshSelection();
     return receipt;
+  }
+  /** #96: submits a settled pose of an object in the observed space; the world decides it. */
+  async moveObjectWithinSpace(
+    input: MoveObjectWithinSpaceInput,
+  ): Promise<MoveObjectWithinSpaceResult> {
+    return await this.world.moveObjectWithinSpace(this.access(), input);
   }
   /** An explicit public line: the only way an actor speaks aloud. */
   say(actorId: ObjectId, text: string): Promise<SayReceipt | Refused> {
