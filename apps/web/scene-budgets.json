@@ -4,7 +4,7 @@
     "initialJsGzipBytes": {
       "limit": 524288,
       "measured": "build",
-      "reason": "Decision: the total entry-plus-scene gzip ceiling, retained at 512000 B while replacing Phaser (the Three.js WebGL2 spike measured 201792 B gzip including fixture inputs, renderer ADR), raised to 524288 B (512 KiB) by issue #96 when @clockgrove/client 0.6.0 (which carries moveObjectWithinSpace) brought the build from 510851 B to 519185 B gzip. Product bytes are measured by tools/scene-budget.mjs, not inferred from the spike."
+      "reason": "Decision (issue #96): the entry-plus-scene bundle, every built chunk in the first scene, with @clockgrove/client 0.6.0 measured at 519185 B gzip by tools/scene-budget.mjs; 524288 B (512 KiB) holds it. The player-facing limit is firstSceneRenderMs."
     },
     "assetBytes": {
       "limit": 524288,
