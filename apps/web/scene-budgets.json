@@ -4,7 +4,7 @@
     "initialJsGzipBytes": {
       "limit": 524288,
       "measured": "build",
-      "reason": "Decision (issues #96, #100): the entry-plus-scene bundle, every built chunk in the first scene, with @clockgrove/client 0.6.0 measured at 519185 B gzip by tools/scene-budget.mjs; 524288 B (512 KiB) holds it, with room for the SDK's perception feed and description read and the captions, live region and speech they serve. The player-facing limit is firstSceneRenderMs."
+      "reason": "Decision (issue #96): the entry-plus-scene bundle, every built chunk in the first scene, with @clockgrove/client 0.6.0 measured at 519185 B gzip by tools/scene-budget.mjs; 524288 B (512 KiB) holds it. The player-facing limit is firstSceneRenderMs."
     },
     "assetBytes": {
       "limit": 524288,
