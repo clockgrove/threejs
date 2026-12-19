@@ -65,7 +65,7 @@ function instrument() {
 }
 
 // Acceptance 5 (and 1): an inhabitant the owner sets walking reaches the player as a perception
-// through the client SDK; the shell shows it as a caption, announces it in the "Perceptions" log
+// through the client SDK; the shell shows it as a caption, announces it in the "Perceptions" live region
 // and, with speech turned on in the Accessibility settings, asks the synthesizer to speak it.
 it("captions, announces and speaks a perception from a local world", async () => {
   const exitCode = await withLocalWorld({ seed: "perception-captions" }, async (world) => {
@@ -163,7 +163,7 @@ it("captions, announces and speaks a perception from a local world", async () =>
           ),
         )
         .toBe(true);
-      const log = page.getByRole("log", { name: "Perceptions" });
+      const log = page.getByRole("status", { name: "Perceptions" });
       await expect.poll(async () => (await log.textContent()) ?? "").toContain(description);
       await expect
         .poll(() =>
