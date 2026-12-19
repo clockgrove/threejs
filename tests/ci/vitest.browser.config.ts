@@ -29,6 +29,8 @@ export default defineConfig({
       "tests/ci/day-cycle.journey.browser.test.mjs",
       // Inhabitants walk their committed routes, replan and stop where they are (issue 98).
       "tests/ci/inhabitant-route-walk.journey.browser.test.mjs",
+      // A pushed object tumbles into another, and the refused settle returns both (issue 96).
+      "tests/ci/physics-push.journey.browser.test.mjs",
     ],
     // Journeys run one at a time, so neither one's measured deadline shares the host with the other.
     fileParallelism: false,

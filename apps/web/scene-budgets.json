@@ -6,6 +6,11 @@
       "measured": "build",
       "reason": "Decision (issue #96): the entry-plus-scene bundle, every built chunk in the first scene, with @clockgrove/client 0.6.0 measured at 519185 B gzip by tools/scene-budget.mjs; 524288 B (512 KiB) holds it. The player-facing limit is firstSceneRenderMs."
     },
+    "physicsJsGzipBytes": {
+      "limit": 900000,
+      "measured": "build",
+      "reason": "Decision (issue #96): the live physics chunk (apps/web/src/physics.ts with @dimforge/rapier3d-compat 0.12.0, its WebAssembly inlined), every built physics-*.js chunk, measured at 752150 B gzip by tools/scene-budget.mjs; 900000 B holds it. It is loaded lazily only when the scene declares a physical object, never in the first scene, so it counts apart from initialJsGzipBytes."
+    },
     "assetBytes": {
       "limit": 524288,
       "measured": "build",

@@ -1,0 +1,308 @@
+// Issue 96: the client simulates the objects a scene declares physical, live and at frame rate; a
+// participant pushes one, it tumbles into another, and when both come to rest the client submits
+// their settled poses through the engine's command. At the engine pin no local credential holds
+// `runtime:world-move-object`, so the world refuses each move with `runtime-grant-missing`: the pusher
+// is shown the refusal and both objects return to the world's pose, which a second client watching
+// the same world never left.
+import { createHash } from "node:crypto";
+import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { decodeLivingScene } from "@clockgrove/client";
+import { chromium } from "playwright";
+import { expect, it } from "vitest";
+import { root, runtimeRequest, serveShell, withLocalWorld } from "../support/local-world.mjs";
+
+/** A pack file's canonical JSON: compact, record keys sorted, bigints already `{"$bigint"}` records. */
+const canonicalJson = (value) => {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  if (value !== null && typeof value === "object")
+    return `{${Object.keys(value)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`)
+      .join(",")}}`;
+  return JSON.stringify(value);
+};
+
+const PHYSICS = { type: "clockgrove.physics", version: 1 };
+const DECLARED = {
+  "fixture.food-source-kind": {
+    movable: true,
+    mass: 20_000,
+    material: "granite",
+    shape: "sphere",
+    breakable: false,
+  },
+  "fixture.water-source-kind": {
+    movable: true,
+    mass: 5000,
+    material: "wood",
+    shape: "box",
+    breakable: true,
+  },
+  "fixture.cedar-kind": {
+    movable: false,
+    mass: 900_000,
+    material: "wood",
+    shape: "capsule",
+    breakable: false,
+  },
+};
+
+/** The engine's fixture-hall pack, copied to `dir` with the archetypes above declared physical. */
+async function physicalPack(dir) {
+  await cp(path.join(root, ".clockgrove/worlds/fixture/reference"), dir, { recursive: true });
+  const manifestPath = path.join(dir, "manifest.json");
+  const manifestText = await readFile(manifestPath, "utf8");
+  const manifest = JSON.parse(manifestText);
+  // Re-serialising the untouched files reproduces their bytes, so the rewrite changes only physics.
+  expect(canonicalJson(manifest)).toBe(manifestText);
+  for (const [id, state] of Object.entries(DECLARED)) {
+    const entry = manifest.archetypes.find((archetype) => archetype.id === id);
+    const file = path.join(dir, "resources", entry.path);
+    const text = await readFile(file, "utf8");
+    const archetype = JSON.parse(text);
+    expect(canonicalJson(archetype)).toBe(text);
+    archetype.components[PHYSICS.type] = { ...PHYSICS, state };
+    const rewritten = canonicalJson(archetype);
+    await writeFile(file, rewritten);
+    entry.sha256 = createHash("sha256").update(rewritten).digest("hex");
+  }
+  // The world started with --seed recomputes the pack's expected seed projection itself.
+  manifest.components = [...manifest.components, PHYSICS];
+  await writeFile(manifestPath, canonicalJson(manifest));
+}
+
+const at = (entity, x, y) =>
+  entity.pose.coordinates[0] === String(x) && entity.pose.coordinates[1] === String(y);
+
+it("pushes a movable object into another, shows the refused settle and agrees on the world's pose", async () => {
+  const pack = await mkdtemp(path.join(os.tmpdir(), "clockgrove-physics-push-"));
+  try {
+    await physicalPack(pack);
+    const exitCode = await withLocalWorld({ seed: "physics-push", pack }, async (world) => {
+      const { scope } = world;
+      const scene = async () => {
+        const { status, body } = await runtimeRequest(
+          world,
+          "/v1/runtime/scene",
+          { version: 1, ...scope },
+          world.owner.credential,
+        );
+        expect(status, JSON.stringify(body)).toBe(200);
+        return decodeLivingScene(body);
+      };
+      const first = await scene();
+      // The scene names an archetype with its version, as genesis records it: `<id>@<version>`.
+      const find = (archetypeId, x, y) => {
+        const found = first.entities.filter(
+          (entity) => entity.archetypeId === `${archetypeId}@1` && at(entity, x, y),
+        );
+        expect(found, `${archetypeId} at ${x}, ${y}`).toHaveLength(1);
+        return found[0];
+      };
+      const trashCan = find("fixture.food-source-kind", 15_000, 8000);
+      const waterBowl = find("fixture.water-source-kind", 22_000, 8000);
+      const cedar = find("fixture.cedar-kind", 22_000, 20_000);
+      const keeper = find("fixture.resident-kind", 15_000, 8000);
+      expect(trashCan.physics).toEqual(DECLARED["fixture.food-source-kind"]);
+      expect(waterBowl.physics).toEqual(DECLARED["fixture.water-source-kind"]);
+      expect(cedar.physics).toEqual(DECLARED["fixture.cedar-kind"]);
+      expect(keeper.physics).toBeUndefined();
+      const can = trashCan.presentation.label;
+      const bowl = waterBowl.presentation.label;
+
+      process.env.CLOCKGROVE_WORLD_SHELL = path.join(root, "worlds/fixture/reference/shell.json");
+      const shell = await serveShell(world, {
+        plugins: [
+          {
+            name: "expose-live-physics",
+            transform(code, id) {
+              if (id.split("?")[0] === path.join(root, "apps/web/src/live-physics.ts"))
+                return {
+                  code: `${code}\nconst observe = LivePhysics.prototype.observe;\nLivePhysics.prototype.observe = function (...args) { globalThis.livePhysics = this; return observe.apply(this, args); };`,
+                  map: null,
+                };
+            },
+          },
+        ],
+      });
+      const browser = await chromium.launch({
+        headless: true,
+        args: [
+          "--enable-unsafe-webgpu",
+          "--enable-unsafe-swiftshader",
+          "--use-webgpu-adapter=swiftshader",
+          "--use-angle=swiftshader",
+          "--enable-features=Vulkan",
+          "--use-vulkan=swiftshader",
+        ],
+      });
+      try {
+        const open = async (credential) => {
+          const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+          const page = await context.newPage();
+          await page.goto(`${shell.url}/`);
+          await page.getByLabel("Local session credential").fill(credential);
+          await page.getByRole("button", { name: "Sign in", exact: true }).click();
+          await page
+            .getByLabel("World", { exact: true })
+            .selectOption({ label: `${scope.worldId} / ${scope.spaceId}` });
+          await page.getByText(/^Arrival: scene ready at revision /u).waitFor();
+          return page;
+        };
+        // A pusher signed in as the owner, and a watcher signed in as the player.
+        const pusher = await open(world.owner.credential);
+        const watcher = await open(world.player.credential);
+        const poses = (page) =>
+          page.evaluate(() => Object.fromEntries(globalThis.livePhysics?.poses() ?? new Map()));
+        const worldPoses = (live) => {
+          for (const [entity, x, y] of [
+            [trashCan, 15, 8],
+            [waterBowl, 22, 8],
+            [cedar, 22, 20],
+          ]) {
+            const pose = live[entity.objectId];
+            expect(pose, entity.objectId).toBeDefined();
+            expect(pose.x).toBeCloseTo(x, 1);
+            expect(pose.y).toBeCloseTo(y, 1);
+            expect(pose.elevation).toBeCloseTo(0, 1);
+          }
+          // An object the scene does not declare physical is not simulated.
+          expect(live[keeper.objectId]).toBeUndefined();
+          return true;
+        };
+        const atWorldPoses = async (page) => {
+          try {
+            return worldPoses(await poses(page));
+          } catch {
+            return false;
+          }
+        };
+        const panel = (page) => page.getByRole("region", { name: "Live physics" });
+        const item = (page, entity) =>
+          panel(page).locator(`li[data-physics-object="${entity.objectId}"]`);
+        const resting = async (page, entity, label, x, y) => {
+          await expect
+            .poll(() => item(page, entity).getAttribute("data-physics-state"))
+            .toBe("resting");
+          expect(await item(page, entity).getByRole("status").textContent()).toBe(
+            `${label} rests at ${x}, ${y}.`,
+          );
+          expect(await item(page, entity).getAttribute("data-physics-settled")).toBeNull();
+        };
+
+        for (const page of [pusher, watcher]) {
+          await expect.poll(() => atWorldPoses(page), { timeout: 20_000 }).toBe(true);
+          await resting(page, trashCan, can, 15_000, 8000);
+          await resting(page, waterBowl, bowl, 22_000, 8000);
+          expect(await item(page, cedar).getAttribute("data-physics-state")).toBe("fixed");
+          expect(await item(page, cedar).textContent()).toBe(
+            `${cedar.presentation.label} is fixed in place.`,
+          );
+          expect(await item(page, cedar).getByRole("button").count()).toBe(0);
+          expect(await item(page, keeper).count()).toBe(0);
+        }
+
+        // The pusher records every state its panel shows; the watcher, every frame's live poses.
+        await pusher.evaluate(() => {
+          const states = {};
+          globalThis.physicsStates = states;
+          const record = () => {
+            for (const li of document.querySelectorAll("li[data-physics-object]")) {
+              const seen = (states[li.dataset.physicsObject] ??= []);
+              if (seen.at(-1) !== li.dataset.physicsState) seen.push(li.dataset.physicsState);
+            }
+          };
+          record();
+          new MutationObserver(record).observe(document.body, {
+            subtree: true,
+            childList: true,
+            attributes: true,
+            attributeFilter: ["data-physics-state"],
+          });
+        });
+        await watcher.evaluate(
+          ({ ids }) => {
+            const drift = {};
+            globalThis.physicsDrift = drift;
+            const start = Object.fromEntries(globalThis.livePhysics.poses());
+            const sample = () => {
+              const live = globalThis.livePhysics.poses();
+              for (const id of ids) {
+                const pose = live.get(id);
+                const moved = pose
+                  ? Math.hypot(pose.x - start[id].x, pose.y - start[id].y)
+                  : Number.POSITIVE_INFINITY;
+                drift[id] = Math.max(drift[id] ?? 0, moved);
+              }
+              requestAnimationFrame(sample);
+            };
+            requestAnimationFrame(sample);
+          },
+          { ids: [trashCan.objectId, waterBowl.objectId] },
+        );
+
+        await item(pusher, trashCan)
+          .getByRole("button", { name: `Push ${can} east`, exact: true })
+          .click();
+        // The push moves the trash can at frame rate in the pusher's client alone.
+        await expect
+          .poll(async () => (await poses(pusher))[trashCan.objectId].x, { timeout: 5000 })
+          .toBeGreaterThan(15.5);
+        expect((await poses(watcher))[trashCan.objectId].x).toBeCloseTo(15, 1);
+
+        // Both come to rest and are sent to the world, which refuses each: no grant.
+        for (const entity of [trashCan, waterBowl])
+          await expect
+            .poll(() => item(pusher, entity).getAttribute("data-physics-state"), {
+              timeout: 30_000,
+            })
+            .toBe("refused");
+        const states = await pusher.evaluate(() => globalThis.physicsStates);
+        for (const entity of [trashCan, waterBowl]) {
+          const seen = states[entity.objectId];
+          expect(seen, entity.objectId).toContain("moving");
+          expect(seen.indexOf("submitted")).toBeGreaterThan(seen.indexOf("moving"));
+          expect(seen.at(-1)).toBe("refused");
+        }
+        const settled = async (entity) =>
+          (await item(pusher, entity).getAttribute("data-physics-settled")).split(",").map(Number);
+        // The trash can was pushed east, and it knocked the water bowl east: the tumble.
+        const [canX] = await settled(trashCan);
+        const [bowlX] = await settled(waterBowl);
+        expect(canX).toBeGreaterThan(15_000);
+        expect(bowlX).toBeGreaterThan(22_000);
+        expect(await item(pusher, trashCan).getByRole("status").textContent()).toBe(
+          `Move refused: runtime-grant-missing. ${can} returned to the world's place at 15000, 8000.`,
+        );
+        expect(await item(pusher, waterBowl).getByRole("status").textContent()).toBe(
+          `Move refused: runtime-grant-missing. ${bowl} returned to the world's place at 22000, 8000.`,
+        );
+
+        // The agreed resting place is the world's pose: both clients show it, and the world kept it.
+        await expect.poll(() => atWorldPoses(pusher), { timeout: 10_000 }).toBe(true);
+        expect(await atWorldPoses(watcher)).toBe(true);
+        const drift = await watcher.evaluate(() => globalThis.physicsDrift);
+        expect(drift[trashCan.objectId]).toBeLessThan(0.05);
+        expect(drift[waterBowl.objectId]).toBeLessThan(0.05);
+        await resting(watcher, trashCan, can, 15_000, 8000);
+        await resting(watcher, waterBowl, bowl, 22_000, 8000);
+        expect(await watcher.locator("#rw-observation-status").textContent()).toContain(
+          `${can}, ${trashCan.objectId}, position 15000, 8000`,
+        );
+        const after = await scene();
+        const now = (entity) =>
+          after.entities.find((candidate) => candidate.objectId === entity.objectId);
+        expect(now(trashCan).pose.coordinates.slice(0, 2)).toEqual(["15000", "8000"]);
+        expect(now(waterBowl).pose.coordinates.slice(0, 2)).toEqual(["22000", "8000"]);
+      } finally {
+        await browser.close();
+        await shell.close();
+      }
+    });
+    expect(exitCode).toBe(0);
+  } finally {
+    await rm(pack, { recursive: true, force: true });
+  }
+}, 180_000);

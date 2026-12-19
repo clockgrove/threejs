@@ -77,6 +77,18 @@ export interface WorldSceneAdapter {
    * contracts), reported once it is known and on every change.
    */
   onQualityTier?(handler: (tier: "low" | "medium" | "high") => void): Unsubscribe;
+  /**
+   * #96: the client's live physics poses, in metres of each entity's frame (x and y on the ground,
+   * elevation of its base). An entity in the map is drawn there instead of its committed placement,
+   * without interpolation, until a later map leaves it out; an empty map returns every entity to its
+   * committed placement. Optional: a renderer without it draws committed placements only.
+   */
+  setLivePoses?(
+    poses: ReadonlyMap<
+      ObjectId,
+      { readonly x: number; readonly y: number; readonly elevation: number }
+    >,
+  ): void;
   destroy(): void;
 }
 
