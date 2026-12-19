@@ -91,3 +91,22 @@ it("stops delivering to an unsubscribed listener and from a replaced observation
   expect(kept).toHaveLength(1);
   expect(session.describeSpace()).toBe(false);
 });
+
+it("keeps what arrives while nothing listens for the next listener, never across observations", async () => {
+  const fixture = await observing();
+  const { session, socket, unsubscribe } = fixture;
+  unsubscribe();
+  socket.deliver(JSON.stringify(perception("cursor-1")));
+  // The SDK acknowledges it, so the engine never sends it again: the session must keep it.
+  expect(socket.messages.at(-1)).toMatchObject({ type: "perception_ack", cursor: "cursor-1" });
+  const late: PerceptionRecord[] = [];
+  const stop = session.subscribePerceptions((record) => late.push(record));
+  expect(late).toEqual([{ ...perception("cursor-1"), simulationTime: 9007199254740995n }]);
+  stop();
+
+  socket.deliver(JSON.stringify(perception("cursor-2")));
+  session.replace(decodeBrowserScope({ ...scope, spaceId: "space-yard" }));
+  const other: PerceptionRecord[] = [];
+  session.subscribePerceptions((record) => other.push(record));
+  expect(other).toEqual([]);
+});

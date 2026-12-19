@@ -82,6 +82,11 @@ it("captions, announces and speaks a perception from a local world", async () =>
     try {
       browser = await chromium.launch({ headless: true, args: ARGS });
       const page = await browser.newPage();
+      const pageErrors = [];
+      page.on("pageerror", (error) => pageErrors.push(String(error)));
+      page.on("console", (message) => {
+        if (message.type() === "error") pageErrors.push(message.text());
+      });
       await page.addInitScript(instrument);
       await page.goto(`${shell.url}${worldRoute(world.scope)}`);
       await page.getByLabel("Local session credential").fill(world.player.credential);
@@ -97,6 +102,10 @@ it("captions, announces and speaks a perception from a local world", async () =>
       await speech.check();
       await expect.poll(() => speech.isChecked()).toBe(true);
 
+      // Only what the scripted walk makes perceived counts.
+      await page.evaluate(() => {
+        globalThis.receivedPerceptions = [];
+      });
       const scene = await runtimeRequest(
         world,
         "/v1/runtime/scene",
@@ -145,34 +154,56 @@ it("captions, announces and speaks a perception from a local world", async () =>
       );
       expect(walk.status, JSON.stringify(walk.body)).toBe(200);
 
+      // Each of what the walk makes perceived: captions keep only the newest lines and the live
+      // region reads the newest few, so a burst may push the first record out before it is looked at;
+      // the journey asks for any received record, as the page shows it at that moment.
+      const shown = () =>
+        page.evaluate(() => {
+          const said = (text) => text.trim().replace(/[.\s]+$/u, "");
+          return {
+            received: globalThis.receivedPerceptions.map(({ description }) => said(description)),
+            captions: [...document.querySelectorAll(".rw-captions .rw-caption")].map(
+              (caption) => caption.textContent ?? "",
+            ),
+            live:
+              [...document.querySelectorAll('[role="status"]')].find(
+                (region) => region.getAttribute("aria-label") === "Perceptions",
+              )?.textContent ?? "",
+            spoken: [...globalThis.spoken],
+          };
+        });
+      const seen = (check) => async () => {
+        const now = await shown();
+        return now.received.some((description) => description !== "" && check(now, description));
+      };
+      const why = async () => JSON.stringify({ ...(await shown()), errors: pageErrors });
+
       await expect
         .poll(() => page.evaluate(() => globalThis.receivedPerceptions.length))
         .toBeGreaterThan(0);
-      const [perception] = await page.evaluate(() => globalThis.receivedPerceptions);
-      const description = perception.description.trim().replace(/\.$/u, "");
-      expect(description, JSON.stringify(perception)).not.toBe("");
-
       await expect
-        .poll(() =>
-          page.evaluate(
-            (wanted) =>
-              [...document.querySelectorAll(".rw-captions .rw-caption")].some((caption) =>
-                caption.textContent.startsWith(wanted),
-              ),
-            description,
-          ),
-        )
-        .toBe(true);
-      const log = page.getByRole("status", { name: "Perceptions" });
-      await expect.poll(async () => (await log.textContent()) ?? "").toContain(description);
+        .poll(seen(({ captions }, wanted) => captions.some((text) => text.startsWith(wanted))))
+        .toBe(true)
+        .catch(async (error) => {
+          throw new Error(`no received perception shown as a caption: ${await why()}`, {
+            cause: error,
+          });
+        });
       await expect
-        .poll(() =>
-          page.evaluate(
-            (wanted) => globalThis.spoken.some((text) => text.includes(wanted)),
-            description,
-          ),
-        )
-        .toBe(true);
+        .poll(seen(({ live }, wanted) => live.includes(wanted)))
+        .toBe(true)
+        .catch(async (error) => {
+          throw new Error(`no received perception in the live region: ${await why()}`, {
+            cause: error,
+          });
+        });
+      await expect
+        .poll(seen(({ spoken }, wanted) => spoken.some((text) => text.includes(wanted))))
+        .toBe(true)
+        .catch(async (error) => {
+          throw new Error(`no received perception spoken: ${await why()}`, { cause: error });
+        });
+      expect(await page.getByRole("status", { name: "Perceptions" }).count()).toBe(1);
 
       // The settings are kept for the next visit.
       expect(

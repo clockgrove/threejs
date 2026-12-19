@@ -75,6 +75,9 @@ export type {
   WhyProjection,
 } from "./scene-queries.js";
 
+/** How many perception records the session keeps while no listener is subscribed. */
+const PENDING_PERCEPTIONS = 8;
+
 /** What the engine's perception feed delivers to the viewer, and the description it asked for. */
 export type PerceptionRecord = ScenePerception | ScenePerceptionGap | SceneSpaceDescription;
 
@@ -130,6 +133,9 @@ export class SceneSession {
   private readonly listeners = new Set<() => void>();
   private readonly cueListeners = new Set<(cue: SceneTransientCue) => void>();
   private readonly perceptionListeners = new Set<(record: PerceptionRecord) => void>();
+  // Records of the current observation that arrived while nothing listened (the SDK has already
+  // acknowledged them to the engine), kept for the next listener; the newest PENDING_PERCEPTIONS.
+  private pendingPerceptions: PerceptionRecord[] = [];
   private publishing = false;
   readonly queries = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   // Active observers retain only current queries, including for non-React consumers.
@@ -227,24 +233,40 @@ export class SceneSession {
         });
       }
   }
-  /** Perception records of the current observation, as they arrive; never kept in query state. */
+  /**
+   * Perception records of the current observation, as they arrive; never kept in query state. Those
+   * that arrived while no listener was subscribed (up to the newest PENDING_PERCEPTIONS) are handed
+   * to the next listener at once, so a presenter mounting late misses nothing.
+   */
   readonly subscribePerceptions = (listener: (record: PerceptionRecord) => void): (() => void) => {
     this.perceptionListeners.add(listener);
+    const pending = this.pendingPerceptions;
+    this.pendingPerceptions = [];
+    for (const record of pending) this.deliverPerception(listener, record);
     return () => {
       this.perceptionListeners.delete(listener);
     };
   };
   private perceive(intent: number, record: PerceptionRecord): void {
     if (intent !== this.intent) return;
-    for (const listener of this.perceptionListeners)
-      try {
-        listener(record);
-      } catch (error) {
-        // As with cues: a throwing callback would fail the SDK stream and withhold the acknowledgement.
-        queueMicrotask(() => {
-          throw error;
-        });
-      }
+    if (this.perceptionListeners.size === 0) {
+      this.pendingPerceptions = [...this.pendingPerceptions, record].slice(-PENDING_PERCEPTIONS);
+      return;
+    }
+    for (const listener of this.perceptionListeners) this.deliverPerception(listener, record);
+  }
+  private deliverPerception(
+    listener: (record: PerceptionRecord) => void,
+    record: PerceptionRecord,
+  ): void {
+    try {
+      listener(record);
+    } catch (error) {
+      // As with cues: a throwing callback would fail the SDK stream and withhold the acknowledgement.
+      queueMicrotask(() => {
+        throw error;
+      });
+    }
   }
   /**
    * Requests the description of where the viewer is; it arrives through `subscribePerceptions` as
@@ -991,6 +1013,7 @@ export class SceneSession {
   /** Observes `scope` with the game's credential provider, or retires observation. */
   replace(scope: BrowserScope | undefined, denied = false): void {
     const intent = ++this.intent;
+    this.pendingPerceptions = [];
     this.following = undefined;
     const credential = scope && this.game.credential;
     this.credential = credential;
