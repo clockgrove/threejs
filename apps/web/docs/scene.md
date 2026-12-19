@@ -689,7 +689,7 @@ journey checks the gesture start, the decoded Opus loop points and mute survivin
 
 | Budget | Limit | Checked by |
 | --- | --- | --- |
-| Initial JS (gzip, every built chunk: entry plus scene chunk) | 512 000 B | `tools/scene-budget.mjs` in `pnpm check` |
+| Initial JS (gzip, every built chunk: entry plus scene chunk) | 524 288 B (512 KiB) | `tools/scene-budget.mjs` in `pnpm check` |
 | Served hand-off bytes (the atlas index and pages, the manifests and the audio renditions the build serves from the world's Assetgrove hand-off) | 512 KiB | `tools/scene-budget.mjs` in `pnpm check` |
 | Texture memory, apart from atlas pages | 16/64/192 MiB low/medium/high | Renderer content journey, golden states |
 | Atlas page texture memory | 32 MiB | Not measured in a browser |

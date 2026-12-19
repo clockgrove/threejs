@@ -20,7 +20,7 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
     "@clockgrove/assetgrove": "0.3.8",
-    "@clockgrove/client": "0.2.0",
+    "@clockgrove/client": "0.6.0",
     "@google/design.md": "0.5.0",
     "@types/node": "26.6.12",
     "@typescript/native": "npm:typescript@7.0.2",
