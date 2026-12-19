@@ -1,0 +1,144 @@
+import type { LivingEntity, LivingScene, LivingSpatialFrame, ObjectId } from "@clockgrove/client";
+import { describe, expect, it } from "vitest";
+import {
+  type BodyPose,
+  FIXED_STEP_S,
+  materialResponse,
+  PhysicsSimulation,
+} from "../src/physics.js";
+
+// Issue #96: the client simulates, with real Rapier, only the objects the scene declares physical.
+const frame = {
+  frameId: "frame-grove",
+  version: 1,
+  dimensions: 2,
+  unit: { name: "meter", fractionalDigits: 3 },
+} as unknown as LivingSpatialFrame;
+const sphere = "object-boulder" as ObjectId;
+const box = "object-crate" as ObjectId;
+const capsule = "object-post" as ObjectId;
+const scenery = "object-lantern" as ObjectId;
+
+function entity(
+  objectId: ObjectId,
+  coordinates: readonly [string, string],
+  physics?: LivingEntity["physics"],
+): LivingEntity {
+  return {
+    objectId,
+    archetypeId: "archetype",
+    pose: { frameId: frame.frameId, frameVersion: frame.version, coordinates },
+    ...(physics ? { physics } : {}),
+    presentation: { kind: "placeholder", label: objectId },
+  } as LivingEntity;
+}
+
+function scene(boxGrams = 5000, boxAt: readonly [string, string] = ["22000", "8000"]): LivingScene {
+  return {
+    frames: [frame],
+    entities: [
+      entity(sphere, ["15000", "8000"], {
+        movable: true,
+        mass: 20000,
+        material: "Granite",
+        shape: "sphere",
+        breakable: false,
+      }),
+      entity(box, boxAt, {
+        movable: true,
+        mass: boxGrams,
+        material: "oak wood",
+        shape: "box",
+        breakable: false,
+      }),
+      entity(capsule, ["15000", "14000"], {
+        movable: false,
+        mass: 50000,
+        material: "stone",
+        shape: "capsule",
+        breakable: false,
+      }),
+      entity(scenery, ["15000", "8000"]),
+    ],
+  } as unknown as LivingScene;
+}
+
+function settle(simulation: PhysicsSimulation) {
+  const settled = [];
+  for (let step = 0; step < 30 / FIXED_STEP_S; step += 1) {
+    simulation.advance(FIXED_STEP_S);
+    settled.push(...simulation.takeSettled());
+    if (settled.length === 2) break;
+  }
+  return settled;
+}
+
+function place(simulation: PhysicsSimulation, objectId: ObjectId): BodyPose {
+  const pose = simulation.poses().get(objectId);
+  if (!pose) throw new Error(`${objectId} has no simulated pose`);
+  return pose;
+}
+
+describe("live physics simulation", () => {
+  it("maps declared materials to their responses", () => {
+    expect(materialResponse("Granite")).toEqual({ friction: 0.7, restitution: 0.1 });
+    expect(materialResponse("oak wood")).toEqual({ friction: 0.5, restitution: 0.3 });
+    expect(materialResponse("moonstuff")).toEqual({ friction: 0.5, restitution: 0.2 });
+  });
+
+  it("leaves an unpushed scene still, then rolls a pushed sphere into a box that tumbles", async () => {
+    const simulation = await PhysicsSimulation.create();
+    simulation.sync(scene());
+    const before = simulation.poses();
+    expect([...before.keys()].sort()).toEqual([sphere, box, capsule].sort());
+    expect(before.get(sphere)?.x).toBeCloseTo(15);
+    expect(before.get(sphere)?.y).toBeCloseTo(8);
+    expect(before.get(sphere)?.elevation).toBeCloseTo(0);
+    for (let step = 0; step < 180; step += 1) simulation.advance(FIXED_STEP_S);
+    expect(simulation.takeSettled()).toEqual([]);
+    expect(simulation.poses()).toEqual(before);
+
+    expect(simulation.push(capsule, "east")).toBe(false);
+    expect(simulation.push(scenery, "east")).toBe(false);
+    expect(simulation.push(sphere, "east")).toBe(true);
+    const settled = settle(simulation);
+    const after = simulation.poses();
+    expect(after.has(scenery)).toBe(false);
+    expect(place(simulation, sphere).x).toBeGreaterThan(16);
+    expect(place(simulation, box).x).toBeGreaterThan(22.1);
+    expect(after.get(capsule)).toEqual(before.get(capsule));
+    expect(settled.map((body) => body.objectId).sort()).toEqual([sphere, box].sort());
+    for (const body of settled) {
+      expect(body.moved).toBe(true);
+      expect(body.pose.frameId).toBe("frame-grove");
+      expect(body.pose.coordinates).toHaveLength(2);
+      for (const value of body.pose.coordinates) expect(value).toMatch(/^-?(?:0|[1-9]\d*)$/u);
+      const metres = place(simulation, body.objectId);
+      expect(Number(body.pose.coordinates[0]) / 1000).toBeCloseTo(metres.x, 2);
+    }
+    expect(simulation.takeSettled()).toEqual([]);
+
+    simulation.restore(box);
+    expect(place(simulation, box)).toEqual(before.get(box));
+    // A world pose the scene moves is synced; an unchanged one leaves the settled sphere where it is.
+    simulation.sync(scene(5000, ["30000", "2000"]));
+    expect(place(simulation, box).x).toBeCloseTo(30);
+    expect(place(simulation, sphere).x).toBe(after.get(sphere)?.x);
+    simulation.destroy();
+  });
+
+  it("uses the declared mass: a heavier box travels less", async () => {
+    const travel = async (boxGrams: number) => {
+      const simulation = await PhysicsSimulation.create();
+      simulation.sync(scene(boxGrams));
+      simulation.push(sphere, "east");
+      settle(simulation);
+      const x = place(simulation, box).x;
+      simulation.destroy();
+      return x - 22;
+    };
+    const light = await travel(5000);
+    const heavy = await travel(80000);
+    expect(light).toBeGreaterThan(heavy + 0.5);
+  });
+});

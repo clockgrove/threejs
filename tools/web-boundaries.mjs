@@ -17,6 +17,9 @@ const bridge = path.join(web, "world-scene-adapter");
 const content = path.join(web, "renderer-content.ts");
 // #266: the occlusion reveal is part of the renderer adapter: Three, the bridge and the content contract.
 const occlusion = path.join(web, "scene-occlusion.ts");
+// #96: the physics engine stays in the live simulation, a lazily loaded chunk of its own.
+const physics = path.join(web, "physics.ts");
+const rapier = "@dimforge/rapier3d-compat";
 export function assertBrowserSource(source, file) {
   const ast = ts.createSourceFile(
     file,
@@ -81,12 +84,14 @@ export function assertBrowserSource(source, file) {
                 target === "three/tsl" ||
                 local === `${bridge}.js` ||
                 local === path.join(web, "renderer-content.js")
-              : path.resolve(file) === `${bridge}.ts`
-                ? local === path.join(web, "scene-look.js")
-                : target === "@tanstack/react-query" ||
-                  target === "zustand" ||
-                  /^(?:react|react-dom)(?:\/|$)/u.test(target) ||
-                  (local && local.startsWith(`${web}/`)));
+              : path.resolve(file) === physics
+                ? target === rapier
+                : path.resolve(file) === `${bridge}.ts`
+                  ? local === path.join(web, "scene-look.js")
+                  : target === "@tanstack/react-query" ||
+                    target === "zustand" ||
+                    /^(?:react|react-dom)(?:\/|$)/u.test(target) ||
+                    (local && local.startsWith(`${web}/`)));
       if (!allowed) throw new Error(`${file}: forbidden browser import ${target}`);
     }
     ts.forEachChild(node, visit);
@@ -118,10 +123,14 @@ export async function checkWebBoundaries() {
     "pg",
   ];
   for (const [file, targets] of [
-    [path.join(web, "negative.ts"), ["phaser", "three", ...outward]],
-    [adapter, ["react", "@tanstack/react-query", "zustand", "./scene-state.js", ...outward]],
-    [occlusion, ["react", "zustand", "./scene-state.js", "./scene.js", ...outward]],
-    [`${bridge}.ts`, ["react", "zustand", "./scene-state.js"]],
+    [path.join(web, "negative.ts"), ["phaser", "three", rapier, ...outward]],
+    [
+      adapter,
+      ["react", "@tanstack/react-query", "zustand", "./scene-state.js", rapier, ...outward],
+    ],
+    [occlusion, ["react", "zustand", "./scene-state.js", "./scene.js", rapier, ...outward]],
+    [`${bridge}.ts`, ["react", "zustand", "./scene-state.js", rapier]],
+    [physics, ["three", "react", "zustand", "./scene-state.js", ...outward]],
     [path.join(app, "test/negative.ts"), ["phaser", "three"]],
   ]) {
     for (const target of targets) {
