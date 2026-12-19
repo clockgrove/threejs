@@ -59,6 +59,20 @@ export const useLiveTier = create<LiveTier>((set) => ({
   report: (tier) => set({ tier }),
 }));
 
+interface CameraView {
+  /**
+   * The live scene canvas's camera centre reader, in `isoPixels` space; only the live canvas attaches
+   * it, never the flashback picture-in-picture. Undefined while no live canvas draws.
+   */
+  readonly centre: (() => readonly [number, number] | undefined) | undefined;
+  readonly attach: (reader: (() => readonly [number, number] | undefined) | undefined) => void;
+}
+// Captions read the centre when a perception arrives, so the reader is stored rather than its value.
+export const useCameraView = create<CameraView>((set) => ({
+  centre: undefined,
+  attach: (centre) => set({ centre }),
+}));
+
 interface WorldChoice {
   /** The current world route path; the shell keeps it equal to the location path. */
   readonly path: string | undefined;

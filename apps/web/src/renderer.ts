@@ -62,11 +62,13 @@ import {
   framePosition,
   INTERPOLATION_MS,
   isNight,
+  isoPixels,
   movement,
   objectSurfacePoint,
   type PickCycle,
   type PlacedWalk,
   type PlayedCue,
+  PX_PER_METRE,
   pickOrder,
   poseMetres,
   type SceneIntent,
@@ -305,7 +307,6 @@ function spriteGeometry(
   geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   return geometry;
 }
-const PX_PER_METRE = 12.5; // Issue 813: reviewed sprites use 80 mm per pixel.
 /**
  * #266 grounding, the same on every tier: an analytic contact shape on the floor under each body,
  * a tight core where the body meets the floor (opacity 0.3 fading out by 45% of the radius) over a
@@ -404,10 +405,6 @@ class LabelPass extends THREE.PassNode {
     }
   }
 }
-const iso = (at: Pick<ScenePlacement, "x" | "y" | "elevation">): [number, number] => [
-  (at.x + at.y) * PX_PER_METRE,
-  ((at.x - at.y) * PX_PER_METRE) / 2 - at.elevation * PX_PER_METRE,
-];
 interface Motion {
   readonly fromX: number;
   readonly fromY: number;
@@ -450,8 +447,8 @@ function motionAt(
     };
   }
   const { route, fromAt } = motion.walk;
-  const [x, y] = iso(route.position(at));
-  const [startX, startY] = iso(route.position(Math.min(route.until, fromAt)));
+  const [x, y] = isoPixels(route.position(at));
+  const [startX, startY] = isoPixels(route.position(Math.min(route.until, fromAt)));
   return {
     at: [
       x + (motion.fromX - startX) * (1 - progress),
@@ -1362,6 +1359,9 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
     this.tierKnown = true;
     for (const handler of [...this.tierHandlers]) handler(tier);
   }
+  viewCentre(): readonly [number, number] | undefined {
+    return this.camera && [this.camera.position.x, -this.camera.position.y];
+  }
   onQualityTier(handler: (tier: QualityTier) => void): () => void {
     this.tierHandlers.add(handler);
     if (this.tierKnown) handler(this.tier);
@@ -1451,7 +1451,7 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
     this.dirty = true;
   }
   private frameCamera(placements: readonly ScenePlacement[], reset = true): void {
-    const points = placements.map(iso),
+    const points = placements.map(isoPixels),
       xs = points.map(([x]) => x),
       ys = points.map(([, y]) => y);
     const [minX, maxX, minY, maxY] = points.length
@@ -1664,7 +1664,7 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
       const bound = binding && `${binding.assetId}/${binding.animationFamily}`;
       const key = bound && this.atlas.has(bound) ? bound : undefined;
       const visual = this.visual(placement, key),
-        [x, y] = iso(placement),
+        [x, y] = isoPixels(placement),
         depth = sceneDepth(placement.x, placement.y, placement.elevation);
       let drawn = this.drawn.get(placement.objectId);
       if (drawn && drawn.key !== key) {
@@ -1854,7 +1854,7 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
       if (effect.intensity === 0) continue;
       const at = poseMetres(frames, effect.pose);
       if (!at) continue;
-      const [x, y] = iso(at);
+      const [x, y] = isoPixels(at);
       // Decision: 1500 candela at a 35 px offset warms nearby quads; 180 px bounds each source.
       let light = this.lights[lightCount++];
       if (!light) {
@@ -2135,7 +2135,7 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
       placed.x = at.x;
       placed.y = at.y;
       placed.elevation = elevation;
-      // The scene's iso() mapping, inline; the shape lies at the point's real (elevated) depth.
+      // The scene's isoPixels() mapping, inline; the shape lies at the point's real (elevated) depth.
       mesh!.position.set(
         (at.x + at.y) * PX_PER_METRE,
         -(at.x - at.y) * (PX_PER_METRE / 2) + elevation * PX_PER_METRE,
@@ -2177,7 +2177,7 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
       if (host.kind === "object") {
         const drawn = this.drawn.get(host.objectId);
         if (!drawn) return undefined;
-        const [x, y] = iso(drawn.visual.placement),
+        const [x, y] = isoPixels(drawn.visual.placement),
           span = Number(drawn.shadow.userData.span);
         return {
           x,
@@ -2247,7 +2247,7 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
           return [px, py, pz + FLOOR_DECAL_LIFT];
         }
         const [x0, y0, x1, y1] = shape.corners as [number, number, number, number];
-        const [sx, sy] = iso({ x: x0 + (x1 - x0) * u, y: y0 + (y1 - y0) * v, elevation: 0 });
+        const [sx, sy] = isoPixels({ x: x0 + (x1 - x0) * u, y: y0 + (y1 - y0) * v, elevation: 0 });
         return [sx, -sy, floorDepth(-sy) + FLOOR_DECAL_LIFT];
       };
       for (const layer of zone.layers) {
@@ -2301,7 +2301,7 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
         const key = `${effect.assetId}/${effect.animationFamily}`,
           at = poseMetres(frames, effect.pose);
         if (!this.atlas.has(key) || !at) return;
-        const [x, y] = iso(at),
+        const [x, y] = isoPixels(at),
           sprite = this.sprite(key, effect.role);
         sprite.position.set(
           x,
@@ -2621,7 +2621,7 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
     const key = `${effect.assetId}/${effect.animationFamily}`,
       frames = this.atlas.get(key)?.frames.length ?? 1,
       count = this.tier === "low" ? 6 : 10,
-      [x, y] = iso(at),
+      [x, y] = isoPixels(at),
       depth = sceneDepth(at.x, at.y, at.elevation) + 40,
       particles: Cue["particles"][number][] = [];
     for (let i = 0; i < count; i++) {

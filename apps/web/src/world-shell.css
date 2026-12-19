@@ -178,6 +178,68 @@ body {
   max-width: 100%;
 }
 
+/* The accessibility settings open as a panel under their summary, so the HUD row keeps its height. */
+.rw-settings {
+  position: relative;
+}
+
+.rw-settings summary {
+  cursor: pointer;
+  background: var(--cg-v1-control);
+  border: 1px solid var(--cg-v1-border);
+  border-radius: var(--cg-v1-radius-md);
+  padding: var(--cg-v1-space-1) var(--cg-v1-space-2);
+}
+
+.rw-settings-panel {
+  position: absolute;
+  right: 0;
+  z-index: 12;
+  display: grid;
+  gap: var(--cg-v1-space-2);
+  margin-top: var(--cg-v1-space-1);
+  padding: var(--cg-v1-space-2) var(--cg-v1-space-3);
+  white-space: nowrap;
+  background: var(--cg-v1-panel-solid);
+  border: 1px solid var(--cg-v1-border);
+  border-radius: var(--cg-v1-radius-md);
+}
+
+.rw-settings-panel label {
+  display: flex;
+  align-items: center;
+  gap: var(--cg-v1-space-2);
+}
+
+/* Captions sit at the bottom centre of the canvas; without one they follow the heading in flow. */
+.rw-stage {
+  position: relative;
+}
+
+.rw-captions {
+  display: grid;
+  justify-items: center;
+  gap: var(--cg-v1-space-1);
+  pointer-events: none;
+}
+
+.rw-shell[data-canvas="true"] .rw-captions {
+  position: absolute;
+  bottom: var(--cg-v1-space-3);
+  left: var(--cg-v1-space-3);
+  right: var(--cg-v1-space-3);
+}
+
+.rw-caption {
+  margin: 0;
+  max-width: 60ch;
+  padding: var(--cg-v1-space-1) var(--cg-v1-space-2);
+  text-align: center;
+  color: var(--cg-v1-text);
+  background: var(--cg-v1-panel-solid);
+  border-radius: var(--cg-v1-radius-md);
+}
+
 /* Issue 273: the flashback replays picture-in-picture over the corner while the live scene runs. */
 .rw-flashback-pip {
   position: fixed;

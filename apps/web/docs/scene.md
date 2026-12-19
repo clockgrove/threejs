@@ -683,6 +683,40 @@ a missing or malformed manifest means no audio and no control.
 feed's movement and activity facts through the patch reducer and the client's look to a recording Web Audio double; the dev-world Chromium
 journey checks the gesture start, the decoded Opus loop points and mute surviving a reload.
 
+## Captions, live region and speech
+
+`src/perception-settings.tsx` takes the session's perception feed (`subscribePerceptions`) and the
+HUD's **Accessibility** settings; `src/perception-a11y.tsx` presents what the viewer perceives, on
+the canvas and the text path alike.
+
+- **Settings.** **Captions** (on by default) and **Speak perceptions** (off by default) are kept in
+  `localStorage` under `clockgrove.perception.settings` as `{"captions":bool,"speech":bool}`; a
+  missing or unreadable value means the defaults.
+- **Words.** A perception reads as its description, then, when the record is full and its actor
+  (else its target) is placed, the direction from the live canvas's view centre in `isoPixels`
+  space, camera-relative: "to your left", "to your right", "ahead" or "behind", by the larger of the
+  horizontal and vertical offsets (`src/perception-words.ts`). Spoken text follows in quotes. A gap
+  in the feed reads "Some of what happened was missed."
+- **Captions.** Each perception or gap shows as a line at the bottom centre of the canvas (below the
+  heading without one); the newest 3 lines show, each for 6000 ms. Captions off shows none.
+- **Live region.** Every perception and gap is announced in the polite, atomic `status` named
+  "Perceptions" (not a `log`: the text path's live changes stay the page's only log), whether
+  captions are on or not: the first at once, then at most one announcement per 1500 ms,
+  reading the newest 3 texts that arrived meanwhile, joined (decisions).
+- **Where am I.** The **L** key (no Ctrl, Meta or Alt, not while typing in a field) asks the
+  session to describe the viewer's space; the description arrives through the feed and is
+  announced at once, dropping any queued announcement. It is not captioned.
+- **Speech.** With **Speak perceptions** on, each announcement is also spoken through the browser's
+  `speechSynthesis`; switching it off cancels speech in progress. Without speech synthesis nothing
+  is spoken.
+- **Loading.** The presenter is its own lazily loaded chunk (`perception-a11y-*.js`), outside the
+  first frame: it loads when the feed first delivers, a setting is first switched on, or **L** is
+  first pressed. Until it mounts, the newest 8 records wait and are then replayed in order.
+
+`apps/web/test/perception-a11y.journey.contract.test.ts` proves the settings round trip, the rate
+limit and the speech switch; the browser journey `perception-captions` follows a walking inhabitant
+to a caption, the log and the synthesizer.
+
 ## Budgets (§9.3)
 
 [`scene-budgets.json`](../scene-budgets.json) records each limit with its source or decision.
