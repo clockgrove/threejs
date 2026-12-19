@@ -97,6 +97,9 @@ export class LivePhysics {
         const was = before.get(entity.objectId);
         if (!was || poseKey(was) === poseKey(entity.pose)) continue;
         this.#anchors.delete(entity.objectId);
+        // A settle simulated from the pose the world has since replaced is stale: sending it with
+        // this newer revision would write it over the move that replaced it.
+        this.#queue = this.#queue.filter((queued) => queued.objectId !== entity.objectId);
         const view = views.get(entity.objectId);
         if (!view) continue;
         const kept =
@@ -230,8 +233,13 @@ export class LivePhysics {
   #settle(sim: PhysicsSimulation, { objectId, pose, moved }: SettledBody): void {
     this.#anchors.delete(objectId);
     if (!moved) {
-      sim.restore(objectId);
-      this.#set(objectId, { state: "resting" });
+      // Back within one unit of the world's pose. Only a body shown moving is put back and shown
+      // resting; a committed or refused view stays, and a body that a neighbour only woke is left
+      // where it lies, as putting it back would wake that neighbour again.
+      if (this.#views.get(objectId)?.state === "moving") {
+        sim.restore(objectId);
+        this.#set(objectId, { state: "resting" });
+      }
       return;
     }
     this.#set(objectId, { state: "submitted", settled: pose });

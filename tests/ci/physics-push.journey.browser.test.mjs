@@ -93,9 +93,10 @@ it("pushes a movable object into another, shows the refused settle and agrees on
         return decodeLivingScene(body);
       };
       const first = await scene();
+      // The scene names an archetype with its version, as genesis records it: `<id>@<version>`.
       const find = (archetypeId, x, y) => {
         const found = first.entities.filter(
-          (entity) => entity.archetypeId === archetypeId && at(entity, x, y),
+          (entity) => entity.archetypeId === `${archetypeId}@1` && at(entity, x, y),
         );
         expect(found, `${archetypeId} at ${x}, ${y}`).toHaveLength(1);
         return found[0];
