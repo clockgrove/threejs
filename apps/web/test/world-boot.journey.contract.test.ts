@@ -7,7 +7,7 @@ import {
 } from "../src/world-boot.js";
 import { snapshot as first, scope } from "./scene-socket-fixture.js";
 
-// The scene protocol's snapshot example (test/fixtures/scene-snapshot.json), decoded by the client SDK.
+// The scene protocol's snapshot example (@clockgrove/client/golden/realtime-projection/snapshot.golden.json), decoded by the client SDK.
 it("arrives through every milestone, never scene_ready before assets, and reports the text path", () => {
   const revision = first.payload.revision;
   const steps: WorldBootEvent[] = [

@@ -20,7 +20,14 @@ import {
 const read = (url: string) => readFileSync(new URL(url, import.meta.url), "utf8");
 /** The hand-off root, as the client's server serves it. */
 const handoff = new URL("../../../worlds/fixture/handoff/", import.meta.url);
-const golden = JSON.parse(read("./fixtures/scene-snapshot.json")).payload;
+const golden = JSON.parse(
+  readFileSync(
+    new URL(
+      import.meta.resolve("@clockgrove/client/golden/realtime-projection/snapshot.golden.json"),
+    ),
+    "utf8",
+  ),
+).payload;
 const presentations = decodeWorldPresentations(
   JSON.parse(read("../../../worlds/fixture/reference/presentations.json")),
 );

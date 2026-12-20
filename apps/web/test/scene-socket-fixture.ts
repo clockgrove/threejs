@@ -5,15 +5,19 @@ import { vi } from "vitest";
 import { tokenSignIn } from "../src/credentials.js";
 import { SceneSession } from "../src/scene-api.js";
 
-// The scene protocol's wire examples this client's tests start from. fixtures/scene-snapshot.json
-// and fixtures/scene-patch.json are copies of the engine's protocol examples
-// (packages/contracts/test/fixtures/realtime-projection/{snapshot,patch}.golden.json), kept only
-// until a published package ships them (issue #133); they are decoded with the published
-// @clockgrove/client's decoder, so a protocol change in an SDK release fails here first.
+// The engine's golden wire examples, shipped by @clockgrove/client at its pinned exact version and
+// decoded with that package's decoder, so a protocol change in an SDK release fails here first.
 const wire = (name: string): unknown =>
-  JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), "utf8"));
-const decodedSnapshot = client.decodeObserverSceneMessage(wire("scene-snapshot"));
-const decodedPatch = client.decodeObserverSceneMessage(wire("scene-patch"));
+  JSON.parse(
+    readFileSync(
+      new URL(
+        import.meta.resolve(`@clockgrove/client/golden/realtime-projection/${name}.golden.json`),
+      ),
+      "utf8",
+    ),
+  );
+const decodedSnapshot = client.decodeObserverSceneMessage(wire("snapshot"));
+const decodedPatch = client.decodeObserverSceneMessage(wire("patch"));
 if (decodedSnapshot.type !== "snapshot" || decodedPatch.type !== "patch")
   throw new Error("wrong wire fixtures");
 export const snapshot = decodedSnapshot;
