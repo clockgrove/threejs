@@ -5,8 +5,10 @@ import type { TokenSignIn } from "./credentials.js";
 import { FlashbackPanel } from "./flashback.js";
 import { useFocusRecovery } from "./focus.js";
 import { MaterialFeed, SoundControl, WorldClockHud } from "./hud.js";
+import { LivePhysics } from "./live-physics.js";
 import { clientMeasurements, measure, measurePoint } from "./measurements.js";
 import { PerceptionFeed, PerceptionSettings } from "./perception-settings.js";
+import { PhysicsControls } from "./physics-controls.js";
 import { ArrivalReadiness, CompatibilityRecovery } from "./recovery.js";
 import type { RendererContent } from "./renderer-content.js";
 import { SceneSession, type ViewTraceProjection } from "./scene-api.js";
@@ -94,8 +96,11 @@ function SceneCanvas({
   availability,
   retry,
   cues,
+  physics,
 }: {
   readonly projection: SceneProjection;
+  /** #96: the live simulation that draws its poses through the ready renderer. */
+  readonly physics: LivePhysics;
   /** The pack's day length from the world clock, which the HUD shows; undefined until read or when none. */
   readonly dayLengthMs: bigint | undefined;
   /** #98: simulation ms per wall ms the world clock runs at (0 paused); undefined until read. */
@@ -132,6 +137,7 @@ function SceneCanvas({
     const release = () => {
       for (const stop of stops.splice(0)) stop();
       useLiveTier.getState().report(undefined);
+      physics.attach(undefined);
       created?.destroy();
       created = undefined;
       adapter.current = undefined;
@@ -163,6 +169,7 @@ function SceneCanvas({
             renderer.setClockRate?.(rate.current);
             advance({ type: "assets", requestId });
             const ready = presentScene(adapter, latest.current, requestId);
+            if (ready) physics.attach(renderer);
             setUnavailable(!ready);
             availability(ready);
           },
@@ -210,7 +217,7 @@ function SceneCanvas({
       release();
       availability(false);
     };
-  }, [select, advance, availability, content, cues]);
+  }, [select, advance, availability, content, cues, physics]);
   useEffect(() => {
     adapter.current?.setDayLength(dayLengthMs);
   }, [dayLengthMs]);
@@ -333,6 +340,13 @@ export function WorldApp({
   const startBoot = useWorldBoot((view) => view.start);
   const advanceBoot = useWorldBoot((view) => view.advance);
   const state = useSceneStateProjection(session);
+  const [physics] = useState(
+    () => new LivePhysics((input) => session.moveObjectWithinSpace(input)),
+  );
+  useEffect(() => () => physics.destroy(), [physics]);
+  useEffect(() => {
+    physics.observe(state.scene);
+  }, [physics, state.scene]);
   const [canvasAvailable, setCanvasAvailable] = useState(false);
   const [canvasAttempt, retryCanvas] = useState(0);
   // The mode the user sees: recorded once per transition into it.
@@ -645,6 +659,7 @@ export function WorldApp({
                   availability={setCanvasAvailable}
                   retry={() => retryCanvas((value) => value + 1)}
                   cues={session.subscribeCues}
+                  physics={physics}
                 />
               )}
               <PerceptionFeed
@@ -675,6 +690,7 @@ export function WorldApp({
               select={select}
               focus={focus}
             />
+            <PhysicsControls physics={physics} scene={scene} />
             <TextSceneSurfaces surfaces={looked?.surfaces} session={session} />
             {(state.projection?.privateCognition?.length ?? 0) > 0 && (
               <>

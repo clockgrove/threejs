@@ -724,6 +724,7 @@ to a caption, the log and the synthesizer.
 | Budget | Limit | Checked by |
 | --- | --- | --- |
 | Initial JS (gzip, every built chunk: entry plus scene chunk) | 524 288 B (512 KiB) | `tools/scene-budget.mjs` in `pnpm check` |
+| Physics JS (gzip, every `physics-*.js` chunk: the simulation and Rapier) | 900 000 B | `tools/scene-budget.mjs` in `pnpm check` |
 | Served hand-off bytes (the atlas index and pages, the manifests and the audio renditions the build serves from the world's Assetgrove hand-off) | 512 KiB | `tools/scene-budget.mjs` in `pnpm check` |
 | Texture memory, apart from atlas pages | 16/64/192 MiB low/medium/high | Renderer content journey, golden states |
 | Atlas page texture memory | 32 MiB | Not measured in a browser |
@@ -732,6 +733,12 @@ to a caption, the log and the synthesizer.
 | Entity count | 256 | Renderer content journey |
 | Patch application | 8 ms | Renderer content journey |
 | Reconnect, from observed drop to ready | 3 000 ms | Reconnect schedule, the engine's `packages/client/test/stream-convergence.journey.contract.test.ts` |
+
+Live physics (#96) is its own chunk. `apps/web/src/physics.ts` is the only module that imports
+Rapier (`@dimforge/rapier3d-compat`, its WebAssembly inlined), and the client loads it only when the
+scene declares a physical object, so it is never part of the first scene. `tools/scene-budget.mjs`
+counts the `physics-*.js` chunks in `physicsJsGzipBytes` (752 214 B with Rapier 0.12.0) and every
+other chunk in the initial JS.
 
 The renderer content journey (`tests/ci/renderer-content.journey.browser.test.mjs`) measures the
 runtime budgets on both backends from the adapter's `metrics`, on its fixture page: the first render,

@@ -9,18 +9,25 @@ const web = path.join(root, "apps/web");
 const { budgets } = JSON.parse(await readFile(path.join(web, "scene-budgets.json"), "utf8"));
 const built = path.join(web, "dist/assets");
 // Every built JS chunk counts (today the entry and the scene chunk), so a renamed or newly split
-// chunk can only raise the figure, never drop out of it.
+// chunk can only raise the figure, never drop out of it. The physics chunks (#96: Rapier and the
+// simulation, loaded only when the scene declares a physical object) count in their own budget.
 const chunks = (await readdir(built)).filter((name) => name.endsWith(".js"));
+const isPhysics = (name) => name.startsWith("physics-");
 if (
   !chunks.some((name) => name.startsWith("index-")) ||
-  !chunks.some((name) => name.startsWith("renderer-"))
+  !chunks.some((name) => name.startsWith("renderer-")) ||
+  !chunks.some(isPhysics)
 )
   throw new Error(
-    `scene budget: expected the entry and scene chunks in ${built}, found ${chunks.join(", ")}`,
+    `scene budget: expected the entry, scene and physics chunks in ${built}, found ${chunks.join(", ")}`,
   );
 let initial = 0;
-for (const name of chunks)
-  initial += gzipSync(await readFile(path.join(built, name)), { level: 9 }).length;
+let physics = 0;
+for (const name of chunks) {
+  const bytes = gzipSync(await readFile(path.join(built, name)), { level: 9 }).length;
+  if (isPhysics(name)) physics += bytes;
+  else initial += bytes;
+}
 // Every hand-off file the build serves (vite.config.ts): the atlas, the manifests and the audio.
 let assets = 0;
 for (const directory of ["atlas", "manifests", "source"]) {
@@ -30,7 +37,7 @@ for (const directory of ["atlas", "manifests", "source"]) {
   ))
     if (entry.isFile()) assets += (await stat(path.join(entry.parentPath, entry.name))).size;
 }
-const measured = { initialJsGzipBytes: initial, assetBytes: assets };
+const measured = { initialJsGzipBytes: initial, physicsJsGzipBytes: physics, assetBytes: assets };
 const over = Object.entries(measured).filter(([name, value]) => value > budgets[name].limit);
 if (over.length)
   throw new Error(
