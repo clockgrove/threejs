@@ -173,8 +173,8 @@ importers:
         specifier: 0.3.8
         version: 0.3.8
       '@clockgrove/client':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 0.14.0
+        version: 0.14.0
       '@google/design.md':
         specifier: 0.5.0
         version: 0.5.0
@@ -218,8 +218,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/asset-formats
       '@clockgrove/client':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 0.14.0
+        version: 0.14.0
       '@dimforge/rapier3d-compat':
         specifier: 0.12.0
         version: 0.12.0
@@ -258,8 +258,8 @@ importers:
   packages/asset-formats:
     dependencies:
       '@clockgrove/client':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 0.14.0
+        version: 0.14.0
     devDependencies:
       vitest:
         specifier: 5.1.2
@@ -442,9 +442,10 @@ packages:
     engines: {node: '>=24'}
     hasBin: true
 
-  '@clockgrove/client@0.6.0':
-    resolution: {integrity: sha512-Yjs3pmLzohesDJ/BNBVKDXkwQB+yxOodiv2/AEBmI9nSKBRt3pkOlEkkWNSi2s55+lzmJZRemsq7hWEQQ68Nkw==}
-    engines: {node: '>=22'}
+  '@clockgrove/client@0.14.0':
+    resolution: {integrity: sha512-CTSNklfPEswsIFJEaEk3gbFVxF/mE75uU0ghE1/p1rU3VdXu+cnvT1WKgkrD9dIhUh7O3AD3k9y8zpoqBX44Pw==}
+    engines: {node: '>=24.0.0'}
+    hasBin: true
 
   '@cloudflare/kv-asset-handler@0.5.1':
     resolution: {integrity: sha512-48OysfSW3MkQY1XjkhkpPkgrEkOvgfoyHzA2eyX5wpzFpijC02uWigv3hkNdJdT3C7ybW/U17yYHXeR68pLeww==}
@@ -2467,7 +2468,7 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@clockgrove/client@0.6.0': {}
+  '@clockgrove/client@0.14.0': {}
 
   '@cloudflare/kv-asset-handler@0.5.1': {}
 

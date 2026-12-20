@@ -12,8 +12,7 @@
       "tools/**/*.mjs",
       "!!**/node_modules",
       "!!**/dist",
-      "!packages/*/test/fixtures",
-      "!apps/*/test/fixtures"
+      "!packages/*/test/fixtures"
     ]
   },
   "formatter": {
