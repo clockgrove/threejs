@@ -77,6 +77,8 @@ class World {
   /** Answers held back until the test lets them through. */
   hold = false;
   readonly held: (() => void)[] = [];
+  /** A refusal code the world answers every settled move with, as a world that grants none. */
+  refuse: string | undefined;
 
   scene = () => scene(this.revision, this.poses);
 
@@ -94,6 +96,7 @@ class World {
   submit = (input: MoveObjectWithinSpaceInput): Promise<MoveObjectWithinSpaceResult> => {
     this.submitted.push(input);
     const answer = (): MoveObjectWithinSpaceResult => {
+      if (this.refuse) return { status: "denied", reasonCode: this.refuse };
       if (input.expectedRevision !== BigInt(this.revision))
         return { status: "denied", reasonCode: "revision-conflict" };
       this.move(input.objectId, input.pose);
@@ -183,6 +186,35 @@ describe("live physics controller", () => {
     }
     pusher.destroy();
     watcher.destroy();
+  });
+
+  it("refuses a push that knocked another object, and returns both to the world's pose together", async () => {
+    const world = new World();
+    world.refuse = "runtime-grant-missing";
+    const pusher = await client(world);
+    pusher.push(can, "east");
+    await run(1800, () =>
+      [can, bowl].every((id) => pusher.getSnapshot().get(id)?.state === "refused"),
+    );
+    // Let any body a restore knocked loose come to rest and be submitted again, were it to be.
+    await run(600);
+    const views = pusher.getSnapshot();
+    // Each object came to rest once, east of the world's pose, and was submitted once.
+    expect(world.submitted.map((input) => input.objectId).sort()).toEqual([bowl, can].sort());
+    for (const [objectId, x, y] of [
+      [can, 15, 8],
+      [bowl, 22, 8],
+    ] as const) {
+      const view = views.get(objectId);
+      expect(view?.state).toBe("refused");
+      expect(view?.code).toBe("runtime-grant-missing");
+      expect(metres(view?.settled ?? pose("0", "0"))[0]).toBeGreaterThan(x);
+      // Both are back at the world's pose, which the world kept.
+      expect(at(pusher, objectId)?.[0]).toBeCloseTo(x, 2);
+      expect(at(pusher, objectId)?.[1]).toBeCloseTo(y, 2);
+    }
+    expect(world.revision).toBe(1);
+    pusher.destroy();
   });
 
   it("drops a queued settle whose object another participant moved meanwhile", async () => {

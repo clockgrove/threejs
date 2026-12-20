@@ -71,6 +71,8 @@ export class LivePhysics {
     readonly pose: LivingPose;
   }[] = [];
   #draining = false;
+  /** Refused bodies waiting to be put back together with every body the same push displaced. */
+  readonly #refused = new Set<ObjectId>();
   #committedRevision: bigint | undefined;
 
   constructor(submit: SubmitMove) {
@@ -97,6 +99,7 @@ export class LivePhysics {
         const was = before.get(entity.objectId);
         if (!was || poseKey(was) === poseKey(entity.pose)) continue;
         this.#anchors.delete(entity.objectId);
+        this.#refused.delete(entity.objectId);
         // A settle simulated from the pose the world has since replaced is stale: sending it with
         // this newer revision would write it over the move that replaced it.
         this.#queue = this.#queue.filter((queued) => queued.objectId !== entity.objectId);
@@ -113,6 +116,7 @@ export class LivePhysics {
       }
       if (changed) this.#publish(views);
     }
+    this.#restoreRefused();
   }
 
   poses(): ReadonlyMap<ObjectId, BodyPose> {
@@ -156,6 +160,7 @@ export class LivePhysics {
     this.#sim = undefined;
     this.#anchors.clear();
     this.#queue = [];
+    this.#refused.clear();
     this.#committedRevision = undefined;
     this.#adapter?.setLivePoses?.(EMPTY);
     this.#publish(new Map());
@@ -240,8 +245,10 @@ export class LivePhysics {
         sim.restore(objectId);
         this.#set(objectId, { state: "resting" });
       }
+      this.#restoreRefused();
       return;
     }
+    this.#refused.delete(objectId);
     this.#set(objectId, { state: "submitted", settled: pose });
     this.#queue.push({ generation: this.#generation, objectId, pose });
     void this.#drain();
@@ -293,9 +300,26 @@ export class LivePhysics {
       this.#set(objectId, { state: "committed", settled: pose, revision: result.revision });
       return;
     }
-    this.#sim?.restore(objectId);
-    this.#anchors.delete(objectId);
+    this.#refused.add(objectId);
     this.#set(objectId, { state: "refused", settled: pose, code: refusalCode(result) });
+    this.#restoreRefused();
+  }
+
+  /**
+   * Puts every refused body back at the world's pose at once, but only when no body is moving or
+   * waiting for the world's answer. A body put back alone could land on a neighbour the same push
+   * left lying over its world pose, be knocked away and come to rest, and be submitted, again.
+   */
+  #restoreRefused(): void {
+    const sim = this.#sim;
+    if (!sim || this.#refused.size === 0 || this.#queue.length > 0) return;
+    for (const view of this.#views.values())
+      if (view.state === "moving" || view.state === "submitted") return;
+    for (const objectId of this.#refused) {
+      sim.restore(objectId);
+      this.#anchors.delete(objectId);
+    }
+    this.#refused.clear();
   }
 
   #set(objectId: ObjectId, view: PhysicsView): void {
