@@ -7,6 +7,7 @@ import { chromium } from "playwright";
 import { expect, it } from "vitest";
 import {
   canonicalNode,
+  examplePack,
   root,
   runtimeRequest,
   serveShell,
@@ -26,9 +27,9 @@ const canonicalJson = (value) => {
   return JSON.stringify(value);
 };
 
-/** The engine's fixture-hall pack, copied to `dir` with a 24-second day and two 12-second weathers. */
+/** The `clockgrove` package's bundled reference pack, copied to `dir` with a 24-second day and two 12-second weathers. */
 async function shortDayPack(dir) {
-  await cp(path.join(root, ".clockgrove/worlds/fixture/reference"), dir, { recursive: true });
+  await cp(examplePack("reference"), dir, { recursive: true });
   const behaviorPath = path.join(dir, "resources/policies/behavior.json");
   const manifestPath = path.join(dir, "manifest.json");
   const behaviorText = await readFile(behaviorPath, "utf8");

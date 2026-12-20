@@ -10,6 +10,7 @@ import { expect, it } from "vitest";
 import { worldRoutePath } from "../../apps/web/src/world-route.ts";
 import {
   canonicalNode,
+  examplePack,
   runtimeRequest,
   serveShell,
   withLocalWorld,
@@ -17,9 +18,9 @@ import {
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const external = process.env.CLOCKGROVE_CAPTURE_PACK !== undefined;
-// The engine's default pack, the fixture world, unless the capture tool names one.
-const pack =
-  process.env.CLOCKGROVE_CAPTURE_PACK ?? path.join(root, ".clockgrove/worlds/fixture/reference");
+// The `clockgrove` package's bundled reference pack, the local world's default, unless the capture
+// tool names one.
+const pack = process.env.CLOCKGROVE_CAPTURE_PACK ?? examplePack("reference");
 // Each capture run starts the same world, so its states and hashes repeat.
 const SEED = "golden-states";
 /** Wave 4 plan §15.3: two desktop layouts and one narrow layout (390×844, a phone portrait). */

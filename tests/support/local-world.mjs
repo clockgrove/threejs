@@ -1,6 +1,7 @@
 // A local world for this repository's browser journeys, visual captures and `pnpm dev:world`: the
-// pinned engine's own command (`.clockgrove/scripts/dev-world.mjs`, its development runbook, "Local
-// world") run as a process, the way any client starts one. Its one stdout line, the ready line, names
+// published `clockgrove` package's `clockgrove world dev`, at the exact version package.json pins (its
+// README, "Run a local world" and "Test a client against the example worlds"), run as a process, the
+// way any client starts one. Its one stdout line, the ready line, names
 // the world's origin, scope and an owner's and a player's credential; everything else it prints goes
 // to stderr. SIGTERM stops the world and removes its database, and the command then exits 0. Nothing
 // here imports the engine: the world is reached through the protocol alone. The shell is served from
@@ -8,14 +9,20 @@
 // stands in front of it.
 import { spawn } from "node:child_process";
 import { once } from "node:events";
+import { createRequire } from "node:module";
 import { createServer as createNetServer } from "node:net";
 import path from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 
 export const root = fileURLToPath(new URL("../../", import.meta.url));
-/** The engine's local world command in the pinned checkout (`scripts/clockgrove.sh fetch`). */
-export const DEV_WORLD = path.join(root, ".clockgrove/scripts/dev-world.mjs");
+const requireFromRoot = createRequire(path.join(root, "package.json"));
+/** The `clockgrove` CLI of the installed package; `world dev` is its local world command. */
+export const DEV_WORLD = requireFromRoot.resolve("clockgrove/clockgrove");
+/** The installed `clockgrove` package's directory, which holds its example packs. */
+const PACKAGE_DIR = path.dirname(requireFromRoot.resolve("clockgrove/package.json"));
+/** The absolute path of the package's bundled example pack `name` (`reference` or `fixture`). */
+export const examplePack = (name) => path.join(PACKAGE_DIR, "examples", name);
 /** How long a world may take to print its ready line: initdb, the schema, provisioning, workerd. */
 const READY_MS = 120_000;
 /** The loopback host the shell is served on; its origin is `http://127.0.0.1:<port>`. */
@@ -40,12 +47,13 @@ export async function reserveShellPort(preferred = 0) {
 export const shellOrigin = (port) => `http://${SHELL_HOST}:${port}`;
 
 /**
- * Starts `node .clockgrove/scripts/dev-world.mjs --port 0 --seed <seed>` (and `--pack <pack>` and
- * `--scenario <scenario>` when given) and resolves once it prints its ready line. With `shellPort`,
+ * Starts `clockgrove world dev --port 0 --seed <seed>` with `--pack <pack>` or `--example <example>`
+ * (`--example reference` when neither is given; giving both throws), and `--scenario <scenario>` when
+ * given, and resolves once it prints its ready line. With `shellPort`,
  * the world names the shell's origin on that port (`--client-origin http://127.0.0.1:<port>`), so a
  * shell served there (serveShell) may read the world's answers; the world records it as `shellPort`. A scenario brings
- * the world into one of its pack's named states before the ready line (the engine's runtime runbook,
- * "Local world scenarios"). `stop()` sends SIGTERM and resolves with the
+ * the world into one of its pack's named states before the ready line (the package README's
+ * `--scenario`). `stop()` sends SIGTERM and resolves with the
  * command's exit code (0 once the world and its database are gone); `exited` resolves with it too.
  * `inheritStderr` passes the world's progress and logs through; otherwise they are kept for errors.
  * Aborting `signal` stops the world with SIGTERM, also before its ready line.
@@ -55,6 +63,7 @@ export const shellOrigin = (port) => `http://${SHELL_HOST}:${port}`;
 export async function startLocalWorld({
   seed,
   pack,
+  example,
   scenario,
   hours,
   shellPort,
@@ -65,8 +74,11 @@ export async function startLocalWorld({
   signal,
 }) {
   if (!seed) throw new Error("A local world needs a fixed --seed");
-  const args = [DEV_WORLD, "--port", String(port), "--seed", seed];
+  if (pack !== undefined && example !== undefined)
+    throw new Error("A local world takes a pack or an example, not both");
+  const args = [DEV_WORLD, "world", "dev", "--port", String(port), "--seed", seed];
   if (pack !== undefined) args.push("--pack", path.resolve(root, pack));
+  else args.push("--example", example ?? "reference");
   if (scenario !== undefined) args.push("--scenario", scenario);
   if (hours !== undefined) args.push("--hours", String(hours));
   if (shellPort !== undefined) args.push("--client-origin", shellOrigin(shellPort));
