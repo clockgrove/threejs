@@ -1,4 +1,4 @@
-// `pnpm dev:world`: the pinned engine's local world (`.clockgrove/scripts/dev-world.mjs`) run as a
+// `pnpm dev:world`: the `clockgrove` package's local world (`clockgrove world dev`) run as a
 // process, with this repository's shell and the test world's art served on Vite from the shell's own
 // origin, which the world names (`--client-origin`); the shell reaches the world directly, with no
 // proxy. It prints the address to open and the owner's and player's tokens to sign in with. Ctrl-C, SIGTERM or a closed
@@ -47,7 +47,7 @@ try {
     Object.assign(options, { pack, shell, assets });
   }
   if (!options.seed || options.seed.startsWith("--")) throw new Error("--seed must name a text");
-  // The engine's own bound: at most 596 h, under Node's longest timer.
+  // `clockgrove world dev`'s own bound: at most 596 h, under Node's longest timer.
   if (values.hours !== undefined && !(Number(values.hours) > 0 && Number(values.hours) <= 596))
     throw new Error(
       `--hours must be a number of hours above 0 and at most 596, not "${values.hours}"`,
@@ -57,10 +57,10 @@ try {
   process.exit(2);
 }
 
-// apps/web/vite.config.ts reads these when Vite loads it. Without --pack the world is the engine's
-// reference fixture, shown in the neutral shell unless this repository has a shell.json for it, and
-// drawn from this repository's presentation records and the fixture's Assetgrove hand-off
-// (worlds/fixture/handoff), the config's defaults. --assets names another world's hand-off root.
+// apps/web/vite.config.ts reads these when Vite loads it. Without --pack the world is the
+// `clockgrove` package's bundled examples/reference pack, shown in the neutral shell unless this
+// repository has a shell.json for it, and drawn from this repository's presentation records and the
+// fixture's Assetgrove hand-off (worlds/fixture/handoff), the config's defaults. --assets names another world's hand-off root.
 if (options.pack === undefined) {
   const packShell = path.join(root, "worlds/fixture/reference/shell.json");
   if (existsSync(packShell)) process.env.CLOCKGROVE_WORLD_SHELL ??= packShell;

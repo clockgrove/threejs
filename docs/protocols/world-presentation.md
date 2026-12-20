@@ -25,8 +25,8 @@ Worlds may consume this client; application source never imports a world. A comp
 supplies a world's inputs through the environment variables below. The engine's fixture world is
 the deliberate test-world exception: its art and presentation records are this repository's
 `worlds/fixture` (the records in `worlds/fixture/reference/presentations.json`, since the engine's
-feed names no assets), and its packs and `runtime.json` are read from the pinned engine checkout
-under `.clockgrove/worlds/fixture`. Its Assetgrove hand-off (`worlds/fixture/handoff`) and presentation records are the defaults when
+feed names no assets), and its packs and `runtime.json` are read from the `clockgrove` package's bundled examples
+(`node_modules/clockgrove/examples/reference` and `examples/fixture`). Its Assetgrove hand-off (`worlds/fixture/handoff`) and presentation records are the defaults when
 no input names a world.
 
 ## Browser shell v1
@@ -92,9 +92,8 @@ before using it, as described in the [scene contract](../../apps/web/docs/scene.
 ## External local session
 
 Install a checkout of this repository at an exact commit beside the world, as its
-[README](../../README.md#try-it) describes. The local runtime also needs the pinned
-PostgreSQL and pgvector toolchain (`bash scripts/clockgrove.sh toolchain postgresql pgvector`
-in the checkout). From the world repository:
+[README](../../README.md#try-it) describes. The local runtime also needs
+PostgreSQL 18 with pgvector on `PATH`, as the `clockgrove` package's README asks. From the world repository:
 
 ```sh
 node ../threejs/scripts/dev-world.mjs \
@@ -102,8 +101,8 @@ node ../threejs/scripts/dev-world.mjs \
 ```
 
 Supply all three options together. Paths resolve from the caller's working directory, so the
-world remains outside the checkout. The command runs the pinned engine's local world command
-(`.clockgrove/scripts/dev-world.mjs`), which provisions the selected pack in disposable
+world remains outside the checkout. The command runs the `clockgrove` package's local world command
+(`clockgrove world dev`), which provisions the selected pack in disposable
 PostgreSQL and starts the runtime, then serves the web shell against it with the selected theme
 and static assets. It reads optional `runtime.json` beside the pack's manifest,
 serializing `model` into the runtime binding described below. With `--pack` it sets

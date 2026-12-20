@@ -118,7 +118,7 @@ it("arrives at a ready world and refuses a hash-mismatched atlas", async () => {
 
 it("presents the non-reference fixture pack through its own shell", async () => {
   const exitCode = await withLocalWorld(
-    { seed: "arrival-truth-fixture", pack: ".clockgrove/worlds/fixture" },
+    { seed: "arrival-truth-fixture", example: "fixture" },
     async (world) => {
       const shell = await serveShellOf(world, "fixture", {
         plugins: [

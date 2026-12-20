@@ -14,18 +14,19 @@ These rules apply to human and agent contributors alike. [README.md](README.md) 
 - The engine never depends on this repository. Nothing here may be needed by the engine to build, test or run.
 - Tests here prove the client's behaviour. A test that proves what the engine does belongs in the engine.
 
-## Pin the engine by commit
+## Use the engine only from npm
 
-- The client builds only against the engine's published SDK, `@clockgrove/client` from npm, at one exact version (`package.json`, `apps/web` and `packages/asset-formats`). `pnpm install`, `pnpm check` and `pnpm test` need no engine checkout.
-- `CLOCKGROVE_COMMIT` holds the one engine commit whose local world the browser journeys, the visual captures and `pnpm dev:world` run; `scripts/clockgrove.sh fetch` checks it out into `.clockgrove/`. Never point at a branch, a tag or a local engine clone.
-- Move the SDK version or the pin in its own pull request, with the fixes it needs ([CONTRIBUTING.md](CONTRIBUTING.md), "The engine: its SDK and its local world").
-- Node.js and pnpm versions follow the pinned engine: `mise.toml`, `package.json` `engines` and the workflows' `node-version` match its `engines.node`.
+- The client builds only against the engine's published SDK, `@clockgrove/client` from npm, at one exact version (`package.json`, `apps/web` and `packages/asset-formats`).
+- The browser journeys, the visual captures and `pnpm dev:world` run the engine's published toolchain, `clockgrove` from npm, and its Wrangler peer, each at one exact version in the root `package.json`.
+- There is no engine checkout. Never point at a branch, a tag, a commit or a local engine clone.
+- Move a version in its own pull request, with the fixes it needs ([CONTRIBUTING.md](CONTRIBUTING.md), "The engine: its SDK and its local world").
+- Node.js and pnpm versions satisfy the published packages' `engines`: `mise.toml`, `package.json` `engines` and the workflows' `node-version` match each other.
 
 ## Talk to the engine only through its client SDK and the protocol
 
 - Application code imports the engine only as `@clockgrove/client`, the npm package, which carries the protocol's types and decoders, and talks to a running world only over the scene protocol and the HTTP routes the client SDK wraps. When the client needs a protocol type or decoder the SDK does not export, ask the engine's owner to add it; never copy it here. `tools/web-boundaries.mjs`, run by `pnpm check`, enforces the shell's and renderer's import boundaries.
-- Never import engine source: not `packages/contracts`, `apps/runtime`, not `packages/application`, `persistence`, `kernel` or test helpers, and no path under `.clockgrove/`. A world for the browser journeys, the visual captures and `pnpm dev:world` is started the way any client starts one: run the engine's local world command, `node .clockgrove/scripts/dev-world.mjs --port 0 --seed <text>` (`tests/support/local-world.mjs`), read its ready line from stdout, use its owner's or player's credential over the protocol, and stop it with SIGTERM (it exits 0). State the protocol cannot create is not seeded by any other way.
-- Read the engine's fixture world (`.clockgrove/worlds/fixture/...`: packs, `runtime.json`, `local-scenarios`) from the pinned checkout; never copy it here. Its art and presentation (the Assetgrove hand-off `worlds/fixture/handoff`, `worlds/fixture/renderer`, the presentation files and the presentation records `worlds/fixture/reference/presentations.json`) belong to this repository: the engine's feed names no assets.
+- Never import engine source: not `packages/contracts`, `apps/runtime`, not `packages/application`, `persistence`, `kernel` or test helpers, and no engine checkout. A world for the browser journeys, the visual captures and `pnpm dev:world` is started the way any client starts one: run the `clockgrove` package's local world command, `clockgrove world dev --port 0 --seed <text>` (`tests/support/local-world.mjs`), read its ready line from stdout, use its owner's or player's credential over the protocol, and stop it with SIGTERM (it exits 0). State the protocol cannot create is not seeded by any other way.
+- Read the engine's bundled example packs from `node_modules/clockgrove/examples/reference` and `node_modules/clockgrove/examples/fixture`; never copy them here. Its art and presentation (the Assetgrove hand-off `worlds/fixture/handoff`, `worlds/fixture/renderer`, the presentation files and the presentation records `worlds/fixture/reference/presentations.json`) belong to this repository: the engine's feed names no assets.
 - The shell takes every token from one credential provider, the game's sign-in, and hands it to `@clockgrove/client`; it never signs anyone in, sends cookies or reads a token from the URL. It is served from its own origin, which the world names with `--client-origin`; nothing proxies the world.
 
 ## Art comes in through Assetgrove
@@ -43,7 +44,7 @@ These rules apply to human and agent contributors alike. [README.md](README.md) 
 
 - Keep only tests that prove a behaviour a person can see or rely on, through the real path. No fakes of GitHub or of the engine's services, no duplicate coverage.
 - No test file runs longer than 60 s (`scripts/test-file-limit.mjs`, loaded by every test config).
-- Pull requests run the fast tier: `pnpm check`, `pnpm test`, `reuse lint` and the `assetgrove` checks (`.github/workflows/ci.yml`). Browser journeys need PostgreSQL and the pinned Chromium; they live only in `tests/ci/vitest.browser.config.ts` (`scripts/check-browser-tests.mjs` refuses Playwright anywhere else) and run in `.github/workflows/browser.yml`: nightly, on dispatch, and on a pull request labelled `browser`.
+- Pull requests run the fast tier: `pnpm check`, `pnpm test`, `reuse lint` and the `assetgrove` checks (`.github/workflows/ci.yml`). Browser journeys need PostgreSQL 18 with pgvector and the pinned Chromium; they live only in `tests/ci/vitest.browser.config.ts` (`scripts/check-browser-tests.mjs` refuses Playwright anywhere else) and run in `.github/workflows/browser.yml`: nightly, on dispatch, and on a pull request labelled `browser`.
 - Visual captures (`pnpm capture:world`, `tests/visual/README.md`) are approved by a person, or by an agent on the owner's recorded delegation in `approvers.json`; `scripts/check-goldens.mjs`, run by `pnpm check`, refuses any other approver. CI never approves a capture.
 
 ## Workflows

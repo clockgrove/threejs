@@ -12,7 +12,13 @@ import path from "node:path";
 import { decodeLivingScene } from "@clockgrove/client";
 import { chromium } from "playwright";
 import { expect, it } from "vitest";
-import { root, runtimeRequest, serveShell, withLocalWorld } from "../support/local-world.mjs";
+import {
+  examplePack,
+  root,
+  runtimeRequest,
+  serveShell,
+  withLocalWorld,
+} from "../support/local-world.mjs";
 
 /** A pack file's canonical JSON: compact, record keys sorted, bigints already `{"$bigint"}` records. */
 const canonicalJson = (value) => {
@@ -50,9 +56,9 @@ const DECLARED = {
   },
 };
 
-/** The engine's fixture-hall pack, copied to `dir` with the archetypes above declared physical. */
+/** The `clockgrove` package's bundled reference pack, copied to `dir` with the archetypes above declared physical. */
 async function physicalPack(dir) {
-  await cp(path.join(root, ".clockgrove/worlds/fixture/reference"), dir, { recursive: true });
+  await cp(examplePack("reference"), dir, { recursive: true });
   const manifestPath = path.join(dir, "manifest.json");
   const manifestText = await readFile(manifestPath, "utf8");
   const manifest = JSON.parse(manifestText);

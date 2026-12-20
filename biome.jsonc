@@ -10,7 +10,6 @@
       "tests/**/*.{ts,tsx,mjs,json}",
       "scripts/**/*.{ts,mjs,json}",
       "tools/**/*.mjs",
-      "!!**/.clockgrove",
       "!!**/node_modules",
       "!!**/dist",
       "!packages/*/test/fixtures",

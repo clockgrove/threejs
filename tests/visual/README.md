@@ -42,15 +42,15 @@ shell's reconnect, which reports `connecting` and clears the scene, cannot run f
 
 ## Fixture caller
 
-After installing the native-runtime toolchain (`bash scripts/clockgrove.sh toolchain postgresql pgvector`)
+With PostgreSQL 18 and pgvector on `PATH`, as the `clockgrove` package's README asks,
 and the pinned browser (`pnpm exec playwright install --with-deps chromium`), run from this repository:
 
 ```sh
 node node_modules/vitest/vitest.mjs run --config scripts/capture-world.vitest.config.ts
 ```
 
-Each backend's capture starts its own world with the pinned engine's local world command
-(`node .clockgrove/scripts/dev-world.mjs --port 0 --seed golden-states`, through
+Each backend's capture starts its own world with the `clockgrove` package's local world command
+(`clockgrove world dev --example reference --port 0 --seed golden-states`, through
 [`tests/support/local-world.mjs`](../support/local-world.mjs)), drives its clock and weather
 through `/v1/runtime/commands` and signs the shell in with the ready line's owner credential, and
 stops the world with SIGTERM, checking it exits 0. The fixed seed starts the same world every run.
