@@ -4,7 +4,7 @@
     "initialJsGzipBytes": {
       "limit": 540672,
       "measured": "build",
-      "reason": "Decision (issue #96): the entry-plus-scene bundle, every built chunk in the first scene, measured by tools/scene-budget.mjs. Issue #133 moved @clockgrove/client from 0.6.0 to 0.14.0, the first release with the golden examples; the bundle went from 523686 B to 524740 B gzip, over 512 KiB, so the limit is 540672 B (528 KiB), pending the owner's answer on issue #133. The player-facing limit is firstSceneRenderMs."
+      "reason": "Decision (issue #133, 2026-12-20, replacing issue #96's 512 KiB): the entry-plus-scene bundle, every built chunk in the first scene, measured by tools/scene-budget.mjs. Issue #133 moved @clockgrove/client from 0.6.0 to 0.14.0, the first release with the golden examples; the bundle went from 523686 B to 524740 B gzip, over 512 KiB, so the limit is 540672 B (528 KiB). The player-facing limit is firstSceneRenderMs."
     },
     "physicsJsGzipBytes": {
       "limit": 900000,
