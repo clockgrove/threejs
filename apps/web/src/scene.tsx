@@ -7,6 +7,7 @@ import { useFocusRecovery } from "./focus.js";
 import { MaterialFeed, SoundControl, WorldClockHud } from "./hud.js";
 import { LivePhysics } from "./live-physics.js";
 import { clientMeasurements, measure, measurePoint } from "./measurements.js";
+import { PerceptionFeed, PerceptionSettings } from "./perception-settings.js";
 import { PhysicsControls } from "./physics-controls.js";
 import { ArrivalReadiness, CompatibilityRecovery } from "./recovery.js";
 import type { RendererContent } from "./renderer-content.js";
@@ -22,6 +23,7 @@ import {
 } from "./scene-queries.js";
 import {
   followEmphasis,
+  useCameraView,
   useEntityFocus,
   useEntityRail,
   useLiveTier,
@@ -140,6 +142,7 @@ function SceneCanvas({
       created = undefined;
       adapter.current = undefined;
       useOcclusionView.getState().show(undefined);
+      useCameraView.getState().attach(undefined);
     };
     // Context loss (renderer) or a missing reviewed atlas (assets) falls back to the text path;
     // reducer state is untouched.
@@ -158,6 +161,9 @@ function SceneCanvas({
           () => {
             if (!active || created !== renderer) return;
             adapter.current = renderer;
+            useCameraView
+              .getState()
+              .attach(renderer.viewCentre ? () => renderer.viewCentre?.() : undefined);
             stops.push(cues((cue) => renderer.emitCue(cue)));
             renderer.setDayLength(dayLength.current);
             renderer.setClockRate?.(rate.current);
@@ -563,6 +569,7 @@ export function WorldApp({
               Trace my view
             </button>
           )}
+          <PerceptionSettings />
           {signedIn && (
             <button type="button" onClick={() => session.signOut()}>
               Sign out
@@ -641,19 +648,26 @@ export function WorldApp({
         {scene && shown && (
           <section aria-label="Living scene">
             <h2>{shown.worldLabel}</h2>
-            {state.projection && (
-              <SceneCanvas
-                key={canvasAttempt}
+            <div className="rw-stage">
+              {state.projection && (
+                <SceneCanvas
+                  key={canvasAttempt}
+                  projection={state.projection}
+                  dayLengthMs={dayLengthMs}
+                  clockRate={clockRate}
+                  {...(content && { content })}
+                  availability={setCanvasAvailable}
+                  retry={() => retryCanvas((value) => value + 1)}
+                  cues={session.subscribeCues}
+                  physics={physics}
+                />
+              )}
+              <PerceptionFeed
+                key={entry ? worldRoutePath(entry) : path}
+                session={session}
                 projection={state.projection}
-                dayLengthMs={dayLengthMs}
-                clockRate={clockRate}
-                {...(content && { content })}
-                availability={setCanvasAvailable}
-                retry={() => retryCanvas((value) => value + 1)}
-                cues={session.subscribeCues}
-                physics={physics}
               />
-            )}
+            </div>
             <p>Canonical revision: {scene.revision}</p>
             <p>Canonical time: {scene.simulationTime}</p>
             <p>Rain intensity: {scene.weather.rainIntensity}</p>

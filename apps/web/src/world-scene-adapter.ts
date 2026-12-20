@@ -89,6 +89,8 @@ export interface WorldSceneAdapter {
       { readonly x: number; readonly y: number; readonly elevation: number }
     >,
   ): void;
+  /** The camera's centre in `isoPixels` space (y grows down); undefined before the camera exists. */
+  viewCentre?(): readonly [number, number] | undefined;
   destroy(): void;
 }
 
@@ -106,6 +108,12 @@ export const INTERPOLATION_MS = 400;
 /** Occlusion groups, drawn in this order: later groups always cover earlier ones. */
 export const OCCLUSION_GROUPS = ["ground", "standing", "weather", "emphasis"] as const;
 export type OcclusionGroup = (typeof OCCLUSION_GROUPS)[number];
+export const PX_PER_METRE = 12.5; // Issue 813: reviewed sprites use 80 mm per pixel.
+/** Where a placement in metres falls on the fixed isometric view, in pixels with y growing down. */
+export const isoPixels = (at: Pick<ScenePlacement, "x" | "y" | "elevation">): [number, number] => [
+  (at.x + at.y) * PX_PER_METRE,
+  ((at.x - at.y) * PX_PER_METRE) / 2 - at.elevation * PX_PER_METRE,
+];
 /** A committed entity placed for the fixed 2.5D camera, in metres of its frame. */
 export interface ScenePlacement {
   readonly objectId: ObjectId;
