@@ -1300,7 +1300,7 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
   }
   /** Places an entity's body and contact shadow at `at` at once, as draw() places a placement. */
   private placeAt(drawn: Drawn, at: Pick<ScenePlacement, "x" | "y" | "elevation">): void {
-    const [x, y] = iso(at),
+    const [x, y] = isoPixels(at),
       depth = sceneDepth(at.x, at.y, at.elevation);
     for (const mesh of [drawn.body, drawn.shadow]) {
       const z = depth + (mesh === drawn.body ? 0 : FLOOR_DECAL_LIFT);

@@ -49,6 +49,8 @@ export const shellOrigin = (port) => `http://${SHELL_HOST}:${port}`;
  * command's exit code (0 once the world and its database are gone); `exited` resolves with it too.
  * `inheritStderr` passes the world's progress and logs through; otherwise they are kept for errors.
  * Aborting `signal` stops the world with SIGTERM, also before its ready line.
+ * `grantPlayerMoveObject` starts it with `--grant-player-move-object`: its owner grants the local
+ * player `runtime:world-move-object`, so the player's settled moves commit (issue 96).
  */
 export async function startLocalWorld({
   seed,
@@ -56,6 +58,7 @@ export async function startLocalWorld({
   scenario,
   hours,
   shellPort,
+  grantPlayerMoveObject = false,
   port = 0,
   inheritStderr = false,
   env = process.env,
@@ -67,6 +70,7 @@ export async function startLocalWorld({
   if (scenario !== undefined) args.push("--scenario", scenario);
   if (hours !== undefined) args.push("--hours", String(hours));
   if (shellPort !== undefined) args.push("--client-origin", shellOrigin(shellPort));
+  if (grantPlayerMoveObject) args.push("--grant-player-move-object");
   const world = spawn(process.execPath, args, {
     cwd: root,
     env,
