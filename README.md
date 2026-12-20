@@ -27,19 +27,18 @@ The engine has no UI. Clients like this one connect to it through its published 
 
 ## Try it
 
-You need Linux, [Node.js 26.15.0](https://nodejs.org/) with Corepack, and, to run a world locally, PostgreSQL 18.6 with pgvector 0.8.7. [mise](https://mise.jdx.dev/) installs the right Node.js and pnpm from `mise.toml`, and the engine's toolchain script installs the rest on Ubuntu.
+You need Linux (or any machine workerd runs on), [Node.js 26.15.0](https://nodejs.org/) with Corepack, and, to run a world locally, PostgreSQL 18 with pgvector 1.0.x or 0.8.6+ on `PATH`, as the [`clockgrove`](https://www.npmjs.com/package/clockgrove) package's README asks. [mise](https://mise.jdx.dev/) installs the right Node.js and pnpm from `mise.toml`. On Ubuntu, install `postgresql-18` and `postgresql-18-pgvector` from the [PostgreSQL apt repository](https://wiki.postgresql.org/wiki/Apt) and put `/usr/lib/postgresql/18/bin` on `PATH`.
 
 ```bash
 git clone https://github.com/clockgrove/threejs.git
 cd threejs
 corepack enable
-pnpm install --frozen-lockfile --ignore-scripts      # the engine's SDK comes from npm: @clockgrove/client
-bash scripts/clockgrove.sh fetch                     # the engine's local world, at the commit in CLOCKGROVE_COMMIT
-bash scripts/clockgrove.sh toolchain postgresql pgvector
+pnpm install --frozen-lockfile --ignore-scripts      # the engine's SDK and local world from npm: @clockgrove/client, clockgrove and its Wrangler peer
+pnpm exec playwright install --with-deps chromium    # for the browser journeys and the visual captures
 pnpm dev:world
 ```
 
-The client installs the engine's SDK from npm as `@clockgrove/client` and builds only against what it publishes, so `pnpm install`, `pnpm check` and `pnpm test` need no engine checkout. `scripts/clockgrove.sh fetch` checks out the engine into `.clockgrove/` only to start a local world: `pnpm dev:world`, the browser journeys (`pnpm test:browser`) and the visual captures (`pnpm capture:world`) need it.
+The client installs the engine's SDK from npm as `@clockgrove/client` and builds only against what it publishes, and nothing needs an engine checkout. The local world that `pnpm dev:world`, the browser journeys (`pnpm test:browser`) and the visual captures (`pnpm capture:world`) start is the `clockgrove` package's `clockgrove world dev`, at the exact version in `package.json`.
 
 `pnpm dev:world` starts the engine's local world (its fixture world, in a disposable database: a den, a porch, a cedar and three inhabitants) and serves this client against it. It serves the client from its own origin, which the world names (`--client-origin`), and prints the address to open and an owner and a player token to paste into the sign-in field; they are new every run, and the client keeps them in memory only. Ctrl-C stops everything and cleans up after itself. No account, API key or cloud resource is involved. `--pack`, `--shell` and `--assets` run another world's pack with its shell and its Assetgrove hand-off, and `--seed` makes its start repeatable.
 
@@ -66,7 +65,7 @@ pnpm test                   # unit and contract tests
 CI=true pnpm test:browser   # browser journeys in headless Chromium, against a local world
 ```
 
-Pull requests run `pnpm check` and `pnpm test`. The browser journeys run nightly, and on any pull request labelled `browser`. The client builds against the published `@clockgrove/client` version in `package.json`; its local world runs the engine commit named in [`CLOCKGROVE_COMMIT`](CLOCKGROVE_COMMIT), which only `pnpm dev:world`, `pnpm test:browser` and `pnpm capture:world` need fetched. [CONTRIBUTING.md](CONTRIBUTING.md) says how to move either.
+Pull requests run `pnpm check` and `pnpm test`. The browser journeys run nightly, and on any pull request labelled `browser`. The client builds against the published `@clockgrove/client` version in `package.json`; its local world runs the `clockgrove` version in `package.json`. [CONTRIBUTING.md](CONTRIBUTING.md) says how to move either.
 
 The fixture world's art comes in only through [`assetgrove`](https://www.npmjs.com/package/@clockgrove/assetgrove) (`@clockgrove/assetgrove` 0.3.6, profile [`.assetgrove/profile.json`](.assetgrove/profile.json)), whose hand-off lands in [`worlds/fixture/handoff`](worlds/fixture/handoff), its binaries in Git LFS. Pull requests also run its `atlas check` and `library check` on it. [AGENTS.md](AGENTS.md) has the rules for human and agent contributors alike.
 
