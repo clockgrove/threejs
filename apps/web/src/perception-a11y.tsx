@@ -16,12 +16,13 @@ const browserTimers: Timers = {
 };
 
 /**
- * Rate-limits announcements: one at once, then at most one per interval, which reads the newest
- * `keep` texts that arrived meanwhile, so a busy scene does not flood a screen reader.
+ * Rate-limits announcements: one at once, then at most one per interval, which reads what arrived
+ * meanwhile in arrival order: every text addressed to the viewer and the newest `keep` others, so a
+ * busy scene does not flood a screen reader nor drown speech meant for the player.
  */
 export class PerceptionAnnouncer {
   private last = Number.NEGATIVE_INFINITY;
-  private queue: string[] = [];
+  private queue: { readonly text: string; readonly addressed: boolean }[] = [];
   private timer: unknown;
   constructor(
     private readonly announce: (text: string) => void,
@@ -30,29 +31,41 @@ export class PerceptionAnnouncer {
     private readonly keep = 3,
     private readonly clock: () => number = () => performance.now(),
   ) {}
-  push(text: string): void {
+  push(text: string, addressed = false): void {
     if (this.timer === undefined && this.clock() - this.last >= this.intervalMs)
       return this.say(text);
-    this.queue = [...this.queue, text].slice(-this.keep);
+    this.queue.push({ text, addressed });
+    if (this.queue.filter((entry) => !entry.addressed).length > this.keep)
+      this.queue.splice(
+        this.queue.findIndex((entry) => !entry.addressed),
+        1,
+      );
+    this.schedule();
+  }
+  /**
+   * Announces at once the description the viewer asked for, dropping the other texts that waited;
+   * texts addressed to the viewer still follow one interval later.
+   */
+  now(text: string): void {
+    this.destroy();
+    this.queue = this.queue.filter((entry) => entry.addressed);
+    this.say(text);
+    if (this.queue.length > 0) this.schedule();
+  }
+  destroy(): void {
+    if (this.timer !== undefined) this.timers.clear(this.timer);
+    this.timer = undefined;
+  }
+  private schedule(): void {
     this.timer ??= this.timers.set(
       () => {
         this.timer = undefined;
-        const queued = this.queue.join(" ");
+        const queued = this.queue.map((entry) => entry.text).join(" ");
         this.queue = [];
         if (queued) this.say(queued);
       },
       Math.max(0, this.last + this.intervalMs - this.clock()),
     );
-  }
-  /** Announces at once, dropping whatever waited: the description the viewer asked for. */
-  now(text: string): void {
-    this.destroy();
-    this.queue = [];
-    this.say(text);
-  }
-  destroy(): void {
-    if (this.timer !== undefined) this.timers.clear(this.timer);
-    this.timer = undefined;
   }
   private say(text: string): void {
     this.last = this.clock();
@@ -131,7 +144,7 @@ export function PerceptionA11y({
         }, CAPTION_MS);
         timers.add(timer);
       }
-      announcer.push(text);
+      announcer.push(text, record.type === "perception" && record.reasonCode === "direct-target");
     });
     return () => {
       stop();
