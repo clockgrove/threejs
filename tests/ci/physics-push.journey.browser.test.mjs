@@ -56,6 +56,17 @@ const DECLARED = {
   },
 };
 
+// The friction and restitution the scene carries for each declared material: "wood" is one of the
+// engine's material classes; "granite" is free text, and a local world has no decision model to
+// classify it, so it takes the engine's generic class.
+const SURFACE = {
+  granite: { friction: 0.5, restitution: 0.2 },
+  wood: { friction: 0.5, restitution: 0.3 },
+};
+
+/** The physics the scene carries for an archetype: its declared state and its material's numbers. */
+const scenePhysics = (id) => ({ ...DECLARED[id], ...SURFACE[DECLARED[id].material] });
+
 /** The `clockgrove` package's bundled reference pack, copied to `dir` with the archetypes above declared physical. */
 async function physicalPack(dir) {
   await cp(examplePack("reference"), dir, { recursive: true });
@@ -116,9 +127,9 @@ it("pushes a movable object into another, refuses an ungranted settle, commits a
         const waterBowl = find("fixture.water-source-kind", 22_000, 8000);
         const cedar = find("fixture.cedar-kind", 22_000, 20_000);
         const keeper = find("fixture.resident-kind", 15_000, 8000);
-        expect(trashCan.physics).toEqual(DECLARED["fixture.food-source-kind"]);
-        expect(waterBowl.physics).toEqual(DECLARED["fixture.water-source-kind"]);
-        expect(cedar.physics).toEqual(DECLARED["fixture.cedar-kind"]);
+        expect(trashCan.physics).toEqual(scenePhysics("fixture.food-source-kind"));
+        expect(waterBowl.physics).toEqual(scenePhysics("fixture.water-source-kind"));
+        expect(cedar.physics).toEqual(scenePhysics("fixture.cedar-kind"));
         expect(keeper.physics).toBeUndefined();
         const can = trashCan.presentation.label;
         const bowl = waterBowl.presentation.label;

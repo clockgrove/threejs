@@ -1,11 +1,6 @@
 import type { LivingEntity, LivingScene, LivingSpatialFrame, ObjectId } from "@clockgrove/client";
 import { describe, expect, it } from "vitest";
-import {
-  type BodyPose,
-  FIXED_STEP_S,
-  materialResponse,
-  PhysicsSimulation,
-} from "../src/physics.js";
+import { type BodyPose, FIXED_STEP_S, PhysicsSimulation } from "../src/physics.js";
 
 // Issue #96: the client simulates, with real Rapier, only the objects the scene declares physical.
 const frame = {
@@ -41,6 +36,8 @@ function scene(boxGrams = 5000, boxAt: readonly [string, string] = ["22000", "80
         movable: true,
         mass: 20000,
         material: "Granite",
+        friction: 0.7,
+        restitution: 0.1,
         shape: "sphere",
         breakable: false,
       }),
@@ -48,6 +45,8 @@ function scene(boxGrams = 5000, boxAt: readonly [string, string] = ["22000", "80
         movable: true,
         mass: boxGrams,
         material: "oak wood",
+        friction: 0.5,
+        restitution: 0.3,
         shape: "box",
         breakable: false,
       }),
@@ -55,11 +54,32 @@ function scene(boxGrams = 5000, boxAt: readonly [string, string] = ["22000", "80
         movable: false,
         mass: 50000,
         material: "stone",
+        friction: 0.7,
+        restitution: 0.1,
         shape: "capsule",
         breakable: false,
       }),
       entity(scenery, ["15000", "8000"]),
     ],
+  } as unknown as LivingScene;
+}
+
+function surfaceScene(
+  bodies: readonly (readonly [ObjectId, string, number, number])[],
+): LivingScene {
+  return {
+    frames: [frame],
+    entities: bodies.map(([objectId, material, friction, restitution], index) =>
+      entity(objectId, [String(10000 + index * 5000), "8000"], {
+        movable: true,
+        mass: 5000,
+        material,
+        friction,
+        restitution,
+        shape: "box",
+        breakable: false,
+      }),
+    ),
   } as unknown as LivingScene;
 }
 
@@ -80,10 +100,42 @@ function place(simulation: PhysicsSimulation, objectId: ObjectId): BodyPose {
 }
 
 describe("live physics simulation", () => {
-  it("maps declared materials to their responses", () => {
-    expect(materialResponse("Granite")).toEqual({ friction: 0.7, restitution: 0.1 });
-    expect(materialResponse("oak wood")).toEqual({ friction: 0.5, restitution: 0.3 });
-    expect(materialResponse("moonstuff")).toEqual({ friction: 0.5, restitution: 0.2 });
+  it("builds each collider from the declared friction and restitution", async () => {
+    const simulation = await PhysicsSimulation.create();
+    simulation.sync(
+      surfaceScene([
+        [sphere, "icy pond surface", 0.05, 0.05],
+        [box, "rubber-coated iron", 0.9, 0.8],
+      ]),
+    );
+    const surfaces = simulation.surfaces();
+    // Rapier stores f32, so the declared numbers read back at that precision.
+    expect(surfaces.get(sphere)).toEqual({
+      friction: Math.fround(0.05),
+      restitution: Math.fround(0.05),
+    });
+    expect(surfaces.get(box)).toEqual({
+      friction: Math.fround(0.9),
+      restitution: Math.fround(0.8),
+    });
+    simulation.destroy();
+  });
+
+  it("ignores the material text: equal numbers give equal surfaces", async () => {
+    const simulation = await PhysicsSimulation.create();
+    simulation.sync(
+      surfaceScene([
+        [sphere, "icy pond surface", 0.3, 0.4],
+        [box, "steel wool", 0.3, 0.4],
+      ]),
+    );
+    const surfaces = simulation.surfaces();
+    expect(surfaces.get(sphere)).toEqual(surfaces.get(box));
+    expect(surfaces.get(sphere)).toEqual({
+      friction: Math.fround(0.3),
+      restitution: Math.fround(0.4),
+    });
+    simulation.destroy();
   });
 
   it("leaves an unpushed scene still, then rolls a pushed sphere into a box that tumbles", async () => {
