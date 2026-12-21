@@ -173,8 +173,8 @@ importers:
         specifier: 0.3.8
         version: 0.3.8
       '@clockgrove/client':
-        specifier: 0.14.0
-        version: 0.14.0
+        specifier: 0.32.0
+        version: 0.32.0
       '@google/design.md':
         specifier: 0.5.0
         version: 0.5.0
@@ -188,8 +188,8 @@ importers:
         specifier: 4.14.1
         version: 4.14.1
       clockgrove:
-        specifier: 0.16.0
-        version: 0.16.0(wrangler@4.173.1(@types/node@26.6.12)(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))))
+        specifier: 0.71.0
+        version: 0.71.0(wrangler@4.173.1(@types/node@26.6.12)(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))))
       ktx2-encoder:
         specifier: 0.6.0
         version: 0.6.0
@@ -218,8 +218,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/asset-formats
       '@clockgrove/client':
-        specifier: 0.14.0
-        version: 0.14.0
+        specifier: 0.32.0
+        version: 0.32.0
       '@dimforge/rapier3d-compat':
         specifier: 0.12.0
         version: 0.12.0
@@ -258,8 +258,8 @@ importers:
   packages/asset-formats:
     dependencies:
       '@clockgrove/client':
-        specifier: 0.14.0
-        version: 0.14.0
+        specifier: 0.32.0
+        version: 0.32.0
     devDependencies:
       vitest:
         specifier: 5.1.2
@@ -442,8 +442,8 @@ packages:
     engines: {node: '>=24'}
     hasBin: true
 
-  '@clockgrove/client@0.14.0':
-    resolution: {integrity: sha512-CTSNklfPEswsIFJEaEk3gbFVxF/mE75uU0ghE1/p1rU3VdXu+cnvT1WKgkrD9dIhUh7O3AD3k9y8zpoqBX44Pw==}
+  '@clockgrove/client@0.32.0':
+    resolution: {integrity: sha512-lssG2zWuOfsWAmmu8UyYG4WgMO2abYmV/R4SkvEvn3DqukFtT3eDplnmkawqPqnoaVbi/eDtkQ0ywq27j1GT4g==}
     engines: {node: '>=24.0.0'}
     hasBin: true
 
@@ -1371,8 +1371,8 @@ packages:
   citty@0.1.6:
     resolution: {integrity: sha512-tskPPKEs8D2KPafUypv2gxwJP8h/OaJmC82QQGGDQcHvXX43xF2VDACcJVmZ0EuSxkpO9Kc4MlrA3q0+FG58AQ==}
 
-  clockgrove@0.16.0:
-    resolution: {integrity: sha512-f6mLs9svwEr7yGxruv96NNVhWLLYriViQPjOEn7HIXhXVFex1/C6+fRTXHUeQad01al5FmVhn/5p6b8Y9AW6oQ==}
+  clockgrove@0.71.0:
+    resolution: {integrity: sha512-jFHl9YkMw+qRY28HXVrIeeCb7rwePqvw9hrwG+47e3X9aRmdmDQMYH5THzBc42Y1c/xhJSb2/aYVaWUFo8U1MA==}
     engines: {node: '>=24.0.0'}
     hasBin: true
     peerDependencies:
@@ -2468,7 +2468,7 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@clockgrove/client@0.14.0': {}
+  '@clockgrove/client@0.32.0': {}
 
   '@cloudflare/kv-asset-handler@0.5.1': {}
 
@@ -3128,7 +3128,7 @@ snapshots:
     dependencies:
       consola: 3.4.2
 
-  clockgrove@0.16.0(wrangler@4.173.1(@types/node@26.6.12)(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1)))):
+  clockgrove@0.71.0(wrangler@4.173.1(@types/node@26.6.12)(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1)))):
     optionalDependencies:
       wrangler: 4.173.1(@types/node@26.6.12)(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1)))
 
