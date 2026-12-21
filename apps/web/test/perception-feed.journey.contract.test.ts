@@ -14,16 +14,19 @@ const scene = decodeLivingScene({
   entities: [],
 });
 /** A perception as the engine sends it: its simulation time is a decimal string on the wire. */
-const perception = (cursor: string) => ({
+const perception = (
+  cursor: string,
+  { reasonCode = "space-contents", description = "A loud thud from the desk." } = {},
+) => ({
   protocolVersion: 1,
   type: "perception",
   cursor,
   resolverVersion: "resolver-1",
-  reasonCode: "space-contents",
+  reasonCode,
   modality: "sound",
   simulationTime: "9007199254740995",
   spaceId: scope.spaceId,
-  description: "A loud thud from the desk.",
+  description,
   detailLevel: "full",
   actorId: "object-resident",
 });
@@ -109,4 +112,28 @@ it("keeps what arrives while nothing listens for the next listener, never across
   const other: PerceptionRecord[] = [];
   session.subscribePerceptions((record) => other.push(record));
   expect(other).toEqual([]);
+});
+
+it("never drops what is addressed to the player while nothing listens", async () => {
+  const { session, socket, unsubscribe } = await observing();
+  unsubscribe();
+  const whisper = perception("cursor-0", {
+    reasonCode: "direct-target",
+    description: 'Gracie whispers, "Over here."',
+  });
+  socket.deliver(JSON.stringify(whisper));
+  for (let i = 1; i <= 9; i += 1) socket.deliver(JSON.stringify(perception(`cursor-${i}`)));
+  const late: PerceptionRecord[] = [];
+  session.subscribePerceptions((record) => late.push(record));
+  expect(late[0]).toEqual({ ...whisper, simulationTime: 9007199254740995n });
+  expect(late.map((record) => record.type === "perception" && record.cursor)).toEqual([
+    "cursor-0",
+    "cursor-3",
+    "cursor-4",
+    "cursor-5",
+    "cursor-6",
+    "cursor-7",
+    "cursor-8",
+    "cursor-9",
+  ]);
 });

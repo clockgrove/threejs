@@ -77,8 +77,14 @@ export type {
   WhyProjection,
 } from "./scene-queries.js";
 
-/** How many perception records the session keeps while no listener is subscribed. */
+/**
+ * How many perception records the session keeps while no listener is subscribed; a record addressed
+ * to the player (`direct-target`) is never dropped, even past this bound.
+ */
 const PENDING_PERCEPTIONS = 8;
+
+const addressedToPlayer = (record: PerceptionRecord): boolean =>
+  record.type === "perception" && record.reasonCode === "direct-target";
 
 /** What the engine's perception feed delivers to the viewer, and the description it asked for. */
 export type PerceptionRecord = ScenePerception | ScenePerceptionGap | SceneSpaceDescription;
@@ -136,7 +142,8 @@ export class SceneSession {
   private readonly cueListeners = new Set<(cue: SceneTransientCue) => void>();
   private readonly perceptionListeners = new Set<(record: PerceptionRecord) => void>();
   // Records of the current observation that arrived while nothing listened (the SDK has already
-  // acknowledged them to the engine), kept for the next listener; the newest PENDING_PERCEPTIONS.
+  // acknowledged them to the engine), kept for the next listener in arrival order: every record
+  // addressed to the player, and the newest others up to PENDING_PERCEPTIONS in all.
   private pendingPerceptions: PerceptionRecord[] = [];
   private publishing = false;
   readonly queries = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
@@ -237,8 +244,9 @@ export class SceneSession {
   }
   /**
    * Perception records of the current observation, as they arrive; never kept in query state. Those
-   * that arrived while no listener was subscribed (up to the newest PENDING_PERCEPTIONS) are handed
-   * to the next listener at once, so a presenter mounting late misses nothing.
+   * that arrived while no listener was subscribed are handed to the next listener at once, in arrival
+   * order, so a presenter mounting late misses nothing: every record addressed to the player, and the
+   * newest others up to PENDING_PERCEPTIONS in all.
    */
   readonly subscribePerceptions = (listener: (record: PerceptionRecord) => void): (() => void) => {
     this.perceptionListeners.add(listener);
@@ -252,7 +260,12 @@ export class SceneSession {
   private perceive(intent: number, record: PerceptionRecord): void {
     if (intent !== this.intent) return;
     if (this.perceptionListeners.size === 0) {
-      this.pendingPerceptions = [...this.pendingPerceptions, record].slice(-PENDING_PERCEPTIONS);
+      const pending = [...this.pendingPerceptions, record];
+      if (pending.length > PENDING_PERCEPTIONS) {
+        const oldest = pending.findIndex((kept) => !addressedToPlayer(kept));
+        if (oldest !== -1) pending.splice(oldest, 1);
+      }
+      this.pendingPerceptions = pending;
       return;
     }
     for (const listener of this.perceptionListeners) this.deliverPerception(listener, record);
