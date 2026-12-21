@@ -22,33 +22,13 @@ export const PUSH_SPEED_MPS = 8;
 export const FIXED_STEP_S = 1 / 60;
 export const MAX_STEPS_PER_FRAME = 4;
 
-const MATERIALS: readonly (readonly [readonly string[], number, number])[] = [
-  [["stone", "granite", "rock", "marble", "brick", "concrete"], 0.7, 0.1],
-  [["wood", "timber", "bark"], 0.5, 0.3],
-  [["metal", "iron", "steel", "copper", "brass", "tin"], 0.4, 0.2],
-  [["glass", "ceramic", "porcelain", "clay"], 0.3, 0.4],
-  [["rubber"], 0.9, 0.8],
-  [["ice"], 0.05, 0.05],
-  [["cloth", "fabric", "wool", "leather"], 0.8, 0.05],
-];
-
-/** Friction and restitution of a declared material: the first known word it names, else a default. */
-export function materialResponse(material: string): {
-  readonly friction: number;
-  readonly restitution: number;
-} {
-  const words = material.toLowerCase().split(/[^a-z]+/u);
-  for (const [names, friction, restitution] of MATERIALS)
-    if (words.some((word) => names.includes(word))) return { friction, restitution };
-  return { friction: 0.5, restitution: 0.2 };
-}
-
 export interface SettledBody {
   readonly objectId: ObjectId;
   readonly pose: LivingPose;
   readonly moved: boolean;
 }
 
+type Surface = { readonly friction: number; readonly restitution: number };
 type Shape = NonNullable<LivingScene["entities"][number]["physics"]>["shape"];
 const HALF_HEIGHT: Readonly<Record<Shape, number>> = { sphere: 0.5, box: 0.5, capsule: 0.5 };
 const DIRECTIONS: Readonly<Record<PushDirection, readonly [number, number]>> = {
@@ -124,7 +104,6 @@ export class PhysicsSimulation {
       if (!simulated) {
         const halfHeight = HALF_HEIGHT[physics.shape];
         const massKg = Math.max(physics.mass / 1000, 0.001);
-        const { friction, restitution } = materialResponse(physics.material);
         const desc = (
           physics.movable ? RAPIER.RigidBodyDesc.dynamic() : RAPIER.RigidBodyDesc.fixed()
         )
@@ -135,7 +114,10 @@ export class PhysicsSimulation {
           .setSleeping(physics.movable);
         const body = this.#world.createRigidBody(desc);
         this.#world.createCollider(
-          collider(physics.shape).setMass(massKg).setFriction(friction).setRestitution(restitution),
+          collider(physics.shape)
+            .setMass(massKg)
+            .setFriction(physics.friction)
+            .setRestitution(physics.restitution),
           body,
         );
         this.#bodies.set(entity.objectId, {
@@ -191,6 +173,16 @@ export class PhysicsSimulation {
     const poses = new Map<ObjectId, BodyPose>();
     for (const [objectId, simulated] of this.#bodies) poses.set(objectId, this.#place(simulated));
     return poses;
+  }
+
+  /** Each body's friction and restitution as its Rapier collider holds them. */
+  surfaces(): ReadonlyMap<ObjectId, Surface> {
+    const surfaces = new Map<ObjectId, Surface>();
+    for (const [objectId, { body }] of this.#bodies) {
+      const held = body.collider(0);
+      surfaces.set(objectId, { friction: held.friction(), restitution: held.restitution() });
+    }
+    return surfaces;
   }
 
   takeSettled(): readonly SettledBody[] {
