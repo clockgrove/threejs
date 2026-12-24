@@ -52,3 +52,4 @@ These rules apply to human and agent contributors alike. [README.md](README.md) 
 - Pin every GitHub Action by full commit SHA with its version in a comment.
 - Never use `pgrep -f` or `pkill -f`; stop the processes you started by their process group or PID.
 - Run `pnpm format`, `pnpm check` and `pnpm test` before you push, and `CI=true pnpm test:browser` when you change what a journey covers.
+- A change adds no entry to a file that unrelated changes also add to when the item can carry it itself. A list that must exist is sorted and checked against what it lists.
