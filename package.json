@@ -18,8 +18,8 @@
     "capture:world": "node scripts/capture-world.mjs"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
-    "@clockgrove/assetgrove": "0.3.8",
+    "@biomejs/biome": "2.6.11",
+    "@clockgrove/assetgrove": "0.3.14",
     "@clockgrove/client": "0.32.0",
     "@google/design.md": "0.5.0",
     "@types/node": "26.6.12",
@@ -31,7 +31,7 @@
     "playwright": "1.66.0",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "vitest": "5.1.2",
-    "wrangler": "4.173.1",
+    "wrangler": "4.175.0",
     "yaml": "2.9.1"
   }
 }
