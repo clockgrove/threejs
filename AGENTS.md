@@ -10,7 +10,7 @@ These rules apply to human and agent contributors alike. [README.md](README.md) 
 
 ## A client, nothing upstream
 
-- This repository is a client of [Clockgrove](https://github.com/clockgrove/clockgrove). It holds the browser client, the formats it reads, the test world's Assetgrove hand-off and the client's tests. It never holds engine code, engine tests or world rules.
+- This repository is a client of [Clockgrove](https://github.com/clockgrove/clockgrove). It holds the browser client, the MCP App that sends a photo or recording into a world, the formats the client reads, the test world's Assetgrove hand-off and the client's tests. It never holds engine code, engine tests or world rules.
 - The engine never depends on this repository. Nothing here may be needed by the engine to build, test or run.
 - Tests here prove the client's behaviour. A test that proves what the engine does belongs in the engine.
 

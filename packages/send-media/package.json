@@ -1,0 +1,53 @@
+{
+  "name": "@clockgrove/send-media",
+  "version": "0.1.0",
+  "description": "An MCP App with which a player sends a photo or recording into a Clockgrove world from their chat.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/clockgrove/threejs.git",
+    "directory": "packages/send-media"
+  },
+  "files": [
+    "dist/app.html",
+    "dist/THIRD_PARTY_NOTICES.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "mcpApp": {
+    "title": "Send a photo or recording",
+    "description": "Shows what the world does with a photo or recording, and sends one when the player says yes.",
+    "html": "dist/app.html",
+    "tools": [
+      "shared_media",
+      "game_media"
+    ],
+    "permissions": {
+      "camera": {},
+      "microphone": {}
+    }
+  },
+  "scripts": {
+    "build": "vite build",
+    "check": "tsc --noEmit --project tsconfig.json && vite build",
+    "prepack": "vite build",
+    "test": "vitest run --config vitest.config.ts"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/core": "2.4.0",
+    "@modelcontextprotocol/ext-apps": "2.2.0",
+    "@modelcontextprotocol/ext-apps-basic-host": "github:modelcontextprotocol/ext-apps#7ddbd2d16feb3ed9150b58e02dbc19bb36f069b0&path:/examples/basic-host",
+    "@modelcontextprotocol/server": "2.4.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "cors": "2.8.6",
+    "express": "5.3.0",
+    "mediabunny": "1.66.8",
+    "vite": "8.4.2",
+    "vite-plugin-singlefile": "2.3.4",
+    "vitest": "5.1.2",
+    "zod": "4.6.7"
+  }
+}

@@ -1,6 +1,7 @@
 packages:
   - apps/web
   - packages/asset-formats
+  - packages/send-media
 
 allowBuilds:
   esbuild: true

@@ -52,6 +52,7 @@ This is early, pre-1.0 software. There is no release and no npm package yet, and
 | --- | --- |
 | [`apps/web`](apps/web) | The client: the React shell, scene state, the Three.js renderer behind one adapter, the text path and audio |
 | [`packages/asset-formats`](packages/asset-formats) | The formats the client reads (the hand-off's sprite atlas, sprite and audio manifests, presentation) and their decoders |
+| [`packages/send-media`](packages/send-media) | An MCP App any world can include: a player sends a photo or recording into it from their chat |
 | [`worlds/fixture`](worlds/fixture) | The fixture world's Assetgrove hand-off (`handoff`), its presentation and the renderer content fixture |
 | [`tests`](tests) | Browser journeys and the visual capture suite |
 | [`DESIGN.md`](DESIGN.md) | The shell's design tokens |
