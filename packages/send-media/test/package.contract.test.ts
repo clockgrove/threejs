@@ -21,6 +21,19 @@ it("packs one HTML file that loads nothing from outside itself, declared as the 
   const page = html.replace(script![1]!, "");
   expect(page.match(/<script|<style|<link|<img|<iframe/gu)).toEqual(["<script", "<style"]);
   expect(page).not.toMatch(/\bsrc=|\bhref=|url\(|@import|@font-face|\/\//u);
+  // Its own policy lets it reach no address, whatever the chat app's allows.
+  const policy = /http-equiv="Content-Security-Policy"\s+content="([^"]+)"/u.exec(page);
+  expect(policy![1]!.split("; ")).toEqual([
+    "default-src 'none'",
+    "script-src 'unsafe-inline'",
+    "style-src 'unsafe-inline'",
+    "img-src data:",
+    "media-src data:",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ]);
+  // It logs nothing: the SDK's own log would hold the player's token and file.
+  expect(script![1]).not.toMatch(/\bconsole\b/u);
   // The script asks the network for nothing and stores nothing.
   expect(script![1]).not.toMatch(
     /\bfetch\(|XMLHttpRequest|WebSocket\(|EventSource\(|sendBeacon|localStorage|sessionStorage|document\.cookie/u,

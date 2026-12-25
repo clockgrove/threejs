@@ -6,7 +6,7 @@ import { chromium } from "playwright";
 import { build } from "vite";
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 import { serveReferenceHost } from "./reference-host.mjs";
-import { GAME, PERSONAL, PLAYER, standInWorld } from "./stand-in-world.mjs";
+import { GAME, OTHER, PERSONAL, PLAYER, standInWorld } from "./stand-in-world.mjs";
 
 const axe = await readFile(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 const PHOTO = {
@@ -55,6 +55,13 @@ async function open(
   // Shorter than a test's own limit, so that a failure names what never came.
   context.setDefaultTimeout(10_000);
   const page = await context.newPage();
+  // Each frame keeps what its inner frame says: for the host's sandbox, that is all the app says.
+  await page.addInitScript(() => {
+    globalThis.heard = [];
+    addEventListener("message", ({ source, data }) => {
+      if (source !== parent) globalThis.heard.push(data);
+    });
+  });
   const requests = [];
   page.on("request", (request) => requests.push(request));
   await page.goto(`${host.url}?tool=${tool}${query}`);
@@ -77,6 +84,21 @@ async function open(
       });
     },
     said: (words) => app.getByRole("status").getByText(words).waitFor(),
+    /** Every message the app has sent out of its frame. */
+    heard: () =>
+      page
+        .frames()
+        .at(-2)
+        .evaluate(() => globalThis.heard),
+    /** Hands the app a message, as the chat app does. */
+    tell: (message) =>
+      page
+        .frames()
+        .at(-2)
+        .evaluate((data) => document.querySelector("iframe").contentWindow.postMessage(data, "*"), {
+          jsonrpc: "2.0",
+          ...message,
+        }),
     picker: app.getByLabel("Choose a photo or recording"),
     /** No accessibility rule broken, and nothing wider than the phone. */
     async sound() {
@@ -172,6 +194,106 @@ it.each(["light", "dark"])(
     await chat.close();
   },
 );
+
+it("gives the player's token back to the world's own tools and puts it nowhere else", async () => {
+  const markup = '<img id="made" src="x" onerror="document.title = `run`">';
+  world.rewrite(`Everyone. ${markup}`);
+  world.words = `A kite. ${markup}`;
+  const chat = await open("shared_media", PLAYER);
+  await chat.picker.setInputFiles(PHOTO);
+  await chat.title("Send this photo?");
+  await chat.app.getByText(`Everyone. ${markup}`).waitFor();
+  await chat.button(YES).click();
+  await chat.title("Your photo passed");
+  const frame = chat.page.frames().at(-1);
+  // The world's words are words, never a part of the page.
+  await chat.app.getByText(`A kite. ${markup}`).waitFor();
+  expect(await chat.app.locator("#made").count()).toBe(0);
+  expect(await frame.title()).not.toBe("run");
+  await chat.button(BRING).click();
+  await chat.title("Your photo is in the world");
+
+  // A refusal that repeats the token is shown without it.
+  world.verdict = `No photo from ${PLAYER.token} is taken.`;
+  await chat.button("Send another").click();
+  await chat.picker.setInputFiles(PHOTO);
+  await chat.title("Send this photo?");
+  await chat.button(YES).click();
+  await chat.said("No photo from … is taken.");
+
+  const calls = [];
+  for (const { method, params, ...rest } of await chat.heard()) {
+    if (method === "tools/call") calls.push(params);
+    else {
+      // Nothing for the model, the chat, a link or a log, and the token in none of the rest.
+      expect(method ?? "answer").toMatch(/^(?:answer|ui\/initialize|ui\/notifications\/.+)$/u);
+      expect(JSON.stringify([params, rest])).not.toContain(PLAYER.token);
+    }
+  }
+  expect(new Set(calls.map(({ name }) => name))).toEqual(
+    new Set(["shared_media", "shared_media_send", "shared_bring"]),
+  );
+  for (const { arguments: args } of calls) expect(args.token).toBe(PLAYER.token);
+
+  const kept = await frame.evaluate(() =>
+    JSON.stringify([
+      document.documentElement.outerHTML,
+      location.href,
+      document.cookie,
+      { ...localStorage },
+      { ...sessionStorage },
+      Object.values(globalThis).filter((value) => typeof value === "string"),
+    ]),
+  );
+  expect(kept).not.toContain(PLAYER.token);
+  // The reference host lets an app reach its own origin; the app's own policy doesn't.
+  const reached = await frame.evaluate(() =>
+    fetch(`${location.origin}/sandbox.html`).then(
+      () => "reached",
+      () => "kept in",
+    ),
+  );
+  expect(reached).toBe("kept in");
+  await chat.close();
+});
+
+it("forgets the player when the chat app gives it another, and when it is closed", async () => {
+  // The first player's check is still under way when the second comes.
+  world.checking = 1000;
+  const chat = await open("shared_media", PLAYER);
+  await chat.picker.setInputFiles(PHOTO);
+  await chat.title("Send this photo?");
+  await chat.button(YES).click();
+  await chat.title("Checking your photo");
+  await chat.tell({ method: "ui/notifications/tool-input", params: { arguments: OTHER } });
+  await chat.title("Send a photo or recording");
+  expect(await chat.app.locator("figure").count()).toBe(0);
+  const answer = { notice: world.notice, agreed: false, uploads: [] };
+  await chat.tell({
+    method: "ui/notifications/tool-result",
+    params: { content: [{ type: "text", text: JSON.stringify(answer) }] },
+  });
+  await chat.said("Nothing is sent yet.");
+  const before = world.calls.length;
+  // Longer than the app waits before it asks about a check again.
+  await chat.page.waitForTimeout(4_000);
+  expect(world.calls.length).toBe(before);
+  await chat.title("Send a photo or recording");
+
+  world.checking = 0;
+  await chat.picker.setInputFiles(PHOTO);
+  await chat.title("Send this photo?");
+  await chat.button(YES).click();
+  await chat.title("Your photo passed");
+  const since = world.calls.slice(before);
+  expect(since.map(({ args }) => args.token)).toEqual(since.map(() => OTHER.token));
+
+  await chat.tell({ id: "closing", method: "ui/resource-teardown", params: {} });
+  await chat.said("This is closed.");
+  expect(await chat.app.locator("button, input, figure").count()).toBe(0);
+  expect(world.calls.length).toBe(before + since.length);
+  await chat.close();
+});
 
 it("makes a recording where the microphone is granted, and sends it as an M4A into a private game", async () => {
   world.permissions = { camera: {}, microphone: {} };

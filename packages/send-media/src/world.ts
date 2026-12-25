@@ -1,6 +1,6 @@
 // The world as this app reaches it: only its own guest tools, called through the chat app's
 // connection. The player's `gameId` and `token` are the arguments of the tool call the app is shown
-// for; they stay in this page's memory and go back to the same world as arguments, nowhere else.
+// for; they stay in one private field and go back to the same world as arguments, nowhere else.
 import type { App } from "@modelcontextprotocol/ext-apps";
 
 export type Kind = "photo" | "sound";
@@ -58,12 +58,15 @@ const words = (value: unknown) => (typeof value === "string" && value ? value : 
 const refusal = (body: Fields) =>
   new Refused(String(body.error ?? body.code ?? ""), words(body.reason));
 
+/** A tool's result, as the chat app hands it on. */
+export interface Answer {
+  readonly isError?: boolean | undefined;
+  readonly structuredContent?: unknown;
+  readonly content?: readonly unknown[] | undefined;
+}
+
 /** A tool result's own object, or the world's refusal thrown. */
-export function answerOf(result: {
-  isError?: boolean | undefined;
-  structuredContent?: unknown;
-  content?: readonly unknown[] | undefined;
-}): Fields {
+export function answerOf(result: Answer): Fields {
   let body = fields(result.structuredContent);
   for (const part of body ? [] : (result.content ?? [])) {
     const text = fields(part)?.text;
@@ -104,23 +107,48 @@ function standingOf(body: Fields): Standing {
 /** The world waits up to 75 s for its check, so a send is given longer than the SDK's minute. */
 const SEND_TIMEOUT_MS = 100_000;
 
+/** What a player who has left waits for: nothing of theirs goes on. */
+const never = () => new Promise<never>(() => {});
+
 export class World {
   readonly #app: App;
-  readonly #player: Fields;
+  /** The one place the token is held; undefined once the app has left the player. */
+  #player: { readonly gameId?: unknown; readonly token: string } | undefined;
   readonly #game: boolean;
 
   /** `args` are those of the tool call this app is shown for; undefined when they name no player. */
   static of(app: App, args: Fields | undefined): World | undefined {
-    return typeof args?.token === "string" ? new World(app, args) : undefined;
+    return typeof args?.token === "string" ? new World(app, args.token, args.gameId) : undefined;
   }
 
-  private constructor(app: App, args: Fields) {
+  private constructor(app: App, token: string, gameId: unknown) {
     this.#app = app;
-    this.#game = typeof args.gameId === "string";
-    this.#player = this.#game ? { gameId: args.gameId, token: args.token } : { token: args.token };
+    this.#game = typeof gameId === "string";
+    this.#player = this.#game ? { gameId, token } : { token };
+  }
+
+  /** Whether `args` name the player this is already for, in the same game. */
+  isFor(args: Fields | undefined): boolean {
+    const game = typeof args?.gameId === "string" ? args.gameId : undefined;
+    return this.here && args?.token === this.#player?.token && game === this.#player?.gameId;
+  }
+
+  get here(): boolean {
+    return this.#player !== undefined;
+  }
+
+  /** Forgets the player. A call under way is never answered, and none is made again. */
+  leave(): void {
+    this.#player = undefined;
+  }
+
+  /** `say` as it may be shown: a world that repeats the player's token in it is not repeated. */
+  withoutToken(say: string): string {
+    return this.#player?.token ? say.replaceAll(this.#player.token, "…") : say;
   }
 
   async #call(name: string, args: Fields, timeout?: number): Promise<Fields> {
+    if (!this.here) return never();
     let result: Awaited<ReturnType<App["callServerTool"]>>;
     try {
       result = await this.#app.callServerTool(
@@ -128,11 +156,14 @@ export class World {
         timeout === undefined ? {} : { timeout },
       );
     } catch (error) {
+      if (!this.here) return never();
       // The world ends an exchange it won't read with an error whose `data` is its refusal.
       const data = fields((error as { data?: unknown }).data);
       if (words(data?.reason)) throw refusal(data!);
-      throw new Unanswered(String(error));
+      // The chat app's own error may repeat what was asked, token and all, so it goes no further.
+      throw new Unanswered("No answer came.");
     }
+    if (!this.here) return never();
     return answerOf(result);
   }
 

@@ -7,7 +7,11 @@ export default defineConfig({
   build: {
     target: "es2022",
     modulePreload: false,
-    rollupOptions: { input: "app.html" },
+    rolldownOptions: {
+      input: "app.html",
+      // The SDK logs every message it sends and gets, the player's token and file in them.
+      output: { minify: { compress: { dropConsole: true }, mangle: true, codegen: true } },
+    },
     // What the file bundles, with each licence; packed beside it.
     license: { fileName: "THIRD_PARTY_NOTICES.md" },
   },

@@ -12,6 +12,8 @@ import { createMcpHandler, fromJsonSchema, McpServer } from "@modelcontextprotoc
 const manifest = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 const APP = `ui://clockgrove/send-media/${manifest.version}/app.html`;
 export const PLAYER = { token: "guest-token-of-the-journey" };
+/** Someone else the chat app may show the app for. */
+export const OTHER = { token: "guest-token-of-another-player" };
 export const GAME = { gameId: "0b5f8a52-6f0e-4c1c-9d6f-2a1f6f2f7a11", ...PLAYER };
 
 const NOTICE = {
@@ -41,6 +43,8 @@ export async function standInWorld() {
     permissions: {},
     /** How the desk decides: `passed`, or the reason it refuses with. */
     verdict: "passed",
+    /** What it reads in a file that passed. */
+    words: "",
     /** How often it is still checking when asked. */
     checking: 0,
     /** Whether a call with a file is lost on its way here. */
@@ -59,6 +63,7 @@ export async function standInWorld() {
       this.rewrite(NOTICE.seenBy);
       uploads.clear();
       Object.assign(this, { permissions: {}, verdict: "passed", checking: 0, loses: false });
+      this.words = "A red kite.";
       this.calls.length = 0;
     },
     /** The bytes of each file that arrived. */
@@ -75,7 +80,7 @@ export async function standInWorld() {
     if (upload.asked < world.checking) upload.asked += 1;
     else if (upload.state === "checking") {
       if (world.verdict === "passed")
-        Object.assign(upload, { state: "passed", item: randomUUID(), words: "A red kite." });
+        Object.assign(upload, { state: "passed", item: randomUUID(), words: world.words });
       else Object.assign(upload, { state: "refused", outcome: "words", reason: world.verdict });
     }
     const passed = upload.state === "passed" && { words: upload.words, kept: "file" };
@@ -158,7 +163,8 @@ export async function standInWorld() {
             ...more,
           });
           try {
-            if (args.token !== PLAYER.token) throw { error: "unauthorized", reason: "Who is it?" };
+            if (![PLAYER.token, OTHER.token].includes(args.token))
+              throw { error: "unauthorized", reason: "Who is it?" };
             const answer = run(args);
             return say(answer, "gameId" in args ? {} : { structuredContent: answer });
           } catch (refusal) {

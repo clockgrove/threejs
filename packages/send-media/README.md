@@ -56,8 +56,8 @@ Whether a chat app lets an app open the phone's file picker or camera differs, s
 
 ## What it does with the file and the player
 
-- It calls only the world's own tools, through the chat app's connection: `shared_media`, `shared_media_send`, `shared_media_bring` and `shared_bring`, or `game_media`, `game_media_send`, `game_media_bring` and `act`. It opens no link and contacts no address.
-- It ships no token and asks for none. The world's guest tools take the player's `gameId` and `token` as arguments, so the app gives back the ones the chat app passed it with the tool call. They stay in the page's memory: never shown, stored or sent anywhere else.
+- It calls only the world's own tools, through the chat app's connection: `shared_media`, `shared_media_send`, `shared_media_bring` and `shared_bring`, or `game_media`, `game_media_send`, `game_media_bring` and `act`. It opens no link and contacts no address, and the page's own content policy allows none.
+- It ships no token and asks for none. The world's guest tools take the player's `gameId` and `token` as arguments, so the app gives back the ones the chat app passed it with the tool call. They stay in the page's memory, in one private field: never shown, stored, logged, given to the model or the chat, or sent anywhere else. They are gone when the app is closed, or when the chat app gives it another player.
 - Nothing is sent before the yes, and the yes is asked for every file. If the notice changed meanwhile, the new one is shown and asked about first.
 - A recording made in the app stops after 5 minutes. It is repackaged in the page as the plain M4A the media desk takes, without encoding it again. A browser that records no AAC gives an M4A that holds Opus.
 - The world takes photos up to 25 MB and recordings up to 10 MB, and decides which formats it takes.
