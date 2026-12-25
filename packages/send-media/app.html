@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Send a photo or recording</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main>
+      <div role="status">
+        <h1 id="title" tabindex="-1">Send a photo or recording</h1>
+        <p id="say">Asking the world what it does with a file.</p>
+      </div>
+      <div id="step"></div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

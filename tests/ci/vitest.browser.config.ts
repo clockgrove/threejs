@@ -33,6 +33,8 @@ export default defineConfig({
       "tests/ci/inhabitant-route-walk.journey.browser.test.mjs",
       // A pushed object tumbles into another, and the refused settle returns both (issue 96).
       "tests/ci/physics-push.journey.browser.test.mjs",
+      // The MCP App that sends a photo or recording, in the MCP Apps reference host (issue 173).
+      "packages/send-media/test/send-media.journey.browser.test.mjs",
     ],
     // Journeys run one at a time, so neither one's measured deadline shares the host with the other.
     fileParallelism: false,

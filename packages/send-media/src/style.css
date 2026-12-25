@@ -1,0 +1,133 @@
+/* The dark colours are DESIGN.md's; the light ones are their counterparts at 4.5:1 or better. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f6f8fa, #14181e);
+  --panel: light-dark(#ffffff, #202630);
+  --control: light-dark(#e3e8ef, #303947);
+  --border: light-dark(#5c6878, #7e8b9e);
+  --text: light-dark(#14181e, #edf1f5);
+  --muted: light-dark(#465163, #b7c1cf);
+  --primary: light-dark(#1f5a94, #9bbce0);
+  --on-primary: light-dark(#ffffff, #14181e);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    1rem / 1.4 "Segoe UI",
+    "Helvetica Neue",
+    Helvetica,
+    Arial,
+    system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+
+main {
+  max-width: 40rem;
+  padding: 16px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+
+h2 {
+  margin: 16px 0 4px;
+  font-size: 1rem;
+}
+
+p,
+ul {
+  margin: 0 0 8px;
+}
+
+ul {
+  padding-left: 1.25rem;
+}
+
+.notice {
+  margin: 16px 0;
+  padding: 0 16px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+button,
+.pick {
+  display: inline-flex;
+  flex: 1 1 12rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.main {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+/* The file input stays in the tab order; its label is the button that is seen. */
+.pick input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+:focus-visible,
+.pick:focus-within {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+figure {
+  margin: 8px 0;
+}
+
+figcaption {
+  color: var(--muted);
+}
+
+img,
+video {
+  display: block;
+  max-width: 100%;
+  max-height: 20rem;
+  border-radius: 6px;
+}
+
+audio {
+  display: block;
+  width: 100%;
+}
+
+blockquote {
+  margin: 4px 0 8px;
+  padding-left: 8px;
+  border-left: 4px solid var(--border);
+}
