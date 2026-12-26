@@ -318,12 +318,7 @@ export function useViewTraceQuery(session: SceneSession): ViewTraceProjection {
  */
 export const READINESS_POLL_MS = 2000;
 export type ReadinessProjection =
-  | "checking"
-  | "ready"
-  | "provisioning"
-  | "failed"
-  | "refused"
-  | "unavailable";
+  "checking" | "ready" | "provisioning" | "failed" | "refused" | "unavailable";
 /** The routed world's readiness, while the directory does not list it; Retry reads it again. */
 export function useWorldReadinessQuery(
   session: SceneSession,

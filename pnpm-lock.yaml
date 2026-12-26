@@ -221,8 +221,8 @@ importers:
         specifier: 0.32.0
         version: 0.32.0
       '@dimforge/rapier3d-compat':
-        specifier: 0.21.0
-        version: 0.21.0
+        specifier: 0.12.0
+        version: 0.12.0
       '@tanstack/react-query':
         specifier: 5.108.8
         version: 5.108.8(@types/react@19.3.4)(react@19.3.1)
@@ -524,9 +524,6 @@ packages:
 
   '@dimforge/rapier3d-compat@0.12.0':
     resolution: {integrity: sha512-uekIGetywIgopfD97oDL5PfeezkFpNhwlzlaEYNOA0N6ghdsOvh/HYjSMek5Q2O1PYvRSDFcqFVJl4r4ZBwOow==}
-
-  '@dimforge/rapier3d-compat@0.21.0':
-    resolution: {integrity: sha512-tCl1HPGwOhn5aCQbgqWbOH+Nx/5fnr3IPAnzQuR7zIhC/raqi2yxC6LhvZqjdI2El5hQgY5RDAwDrAjAi2FdPA==}
 
   '@elevenlabs/elevenlabs-js@2.81.0':
     resolution: {integrity: sha512-s05MckR/W0Vis7W565V3f5e/1e7CcNSndApAKij3hhDe6bTE7ns0Ka74/Q/LLgLY2cPULUfrXuYI7QgELQ6RTQ==}
@@ -2779,8 +2776,6 @@ snapshots:
   '@cto.af/wtf8@1.0.1': {}
 
   '@dimforge/rapier3d-compat@0.12.0': {}
-
-  '@dimforge/rapier3d-compat@0.21.0': {}
 
   '@elevenlabs/elevenlabs-js@2.81.0':
     dependencies:
