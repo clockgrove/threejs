@@ -434,12 +434,7 @@ export function decodePackEnvironmentPresentation(
 }
 
 export type PackPresentationEffectRole =
-  | "path"
-  | "rain"
-  | "puddle"
-  | "lantern"
-  | "window"
-  | "selection";
+  "path" | "rain" | "puddle" | "lantern" | "window" | "selection";
 export interface PackPresentationEffect {
   readonly role: PackPresentationEffectRole;
   readonly assetId: string;

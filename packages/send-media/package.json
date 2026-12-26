@@ -36,16 +36,16 @@
     "test": "vitest run --config vitest.config.ts"
   },
   "devDependencies": {
-    "@modelcontextprotocol/client": "2.4.0",
-    "@modelcontextprotocol/core": "2.4.0",
+    "@modelcontextprotocol/client": "2.6.0",
+    "@modelcontextprotocol/core": "2.6.0",
     "@modelcontextprotocol/ext-apps": "2.2.0",
     "@modelcontextprotocol/ext-apps-basic-host": "github:modelcontextprotocol/ext-apps#7ddbd2d16feb3ed9150b58e02dbc19bb36f069b0&path:/examples/basic-host",
-    "@modelcontextprotocol/server": "2.4.0",
+    "@modelcontextprotocol/server": "2.6.0",
     "@vitejs/plugin-react": "6.4.0",
     "cors": "2.8.6",
     "express": "5.3.0",
     "mediabunny": "1.66.8",
-    "vite": "8.4.2",
+    "vite": "8.4.4",
     "vite-plugin-singlefile": "2.3.4",
     "vitest": "5.1.2",
     "zod": "4.6.7"

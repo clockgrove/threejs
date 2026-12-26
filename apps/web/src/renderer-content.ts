@@ -86,10 +86,7 @@ export const rendererNodes: Pick<
 };
 
 export type ContentFailure =
-  | "content_load"
-  | "content_contract"
-  | "content_update"
-  | "content_draw";
+  "content_load" | "content_contract" | "content_update" | "content_draw";
 export interface RendererContentFrame {
   readonly backend: "webgpu" | "webgl2";
   readonly qualityTier: QualityTier;
