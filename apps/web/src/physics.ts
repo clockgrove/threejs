@@ -52,7 +52,7 @@ interface Simulated {
   /** The last synced world pose and its place in metres. */
   world: LivingPose;
   at: BodyPose;
-  /** Held in place until the next step has passed (#holdResting). */
+  /** Placed, or resting near a placed body: kept still until the next step has passed (#holdResting). */
   held: boolean;
   active: boolean;
 }
@@ -138,7 +138,7 @@ export class PhysicsSimulation {
           metres,
           world: entity.pose,
           at,
-          held: physics.movable,
+          held: true,
           active: false,
         });
       } else if (poseKey(simulated.world) !== poseKey(entity.pose)) {
@@ -165,7 +165,7 @@ export class PhysicsSimulation {
       for (const simulated of this.#bodies.values())
         if (simulated.held) {
           this.#release(simulated);
-          simulated.body.sleep();
+          if (simulated.dynamic) simulated.body.sleep();
         } else if (simulated.dynamic && !simulated.body.isSleeping()) simulated.active = true;
     }
     if (this.#accumulated + 1e-9 >= FIXED_STEP_S) this.#accumulated = 0;
@@ -240,15 +240,16 @@ export class PhysicsSimulation {
     if (simulated.dynamic) {
       hold(body, true);
       body.sleep();
-      simulated.held = true;
     }
+    simulated.held = true;
     simulated.active = false;
   }
 
   /**
    * Rapier wakes two bodies when contact between them begins, even the ground's with a body put where
-   * the world has it. So the first step after a body is placed holds it still, with every resting
-   * body in its reach, and they go back to sleep: only a push or a moving body's touch wakes one.
+   * the world has it. So the first step after a body is placed, fixed or movable, holds it still, with
+   * every resting body in its reach, and they go back to sleep: only a push or a moving body's touch
+   * wakes one.
    */
   #holdResting(): void {
     const bodies = [...this.#bodies.values()];
@@ -270,7 +271,7 @@ export class PhysicsSimulation {
   #release(simulated: Simulated): void {
     if (!simulated.held) return;
     simulated.held = false;
-    hold(simulated.body, false);
+    if (simulated.dynamic) hold(simulated.body, false);
   }
 }
 
