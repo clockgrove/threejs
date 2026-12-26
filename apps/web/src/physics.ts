@@ -5,10 +5,11 @@ import {
   metresPerUnit,
   type ObjectId,
 } from "@clockgrove/client";
-import RAPIER from "@dimforge/rapier3d-compat";
+import RAPIER from "@dimforge/rapier3d";
 
 // The client's simulation of the objects a scene declares physical (issue #96, docs/scene.md). The
-// only module that imports Rapier, so Rapier stays in this lazily loaded chunk.
+// only module that imports Rapier, so Rapier stays in this lazily loaded chunk. Importing it fetches
+// and starts its WebAssembly, which holds only what this file calls (rapier-wasm.ts).
 
 /** A simulated body's place in metres of its frame: x and y on the ground plane, elevation of its base. */
 export interface BodyPose {
@@ -31,6 +32,8 @@ export interface SettledBody {
 type Surface = { readonly friction: number; readonly restitution: number };
 type Shape = NonNullable<LivingScene["entities"][number]["physics"]>["shape"];
 const HALF_HEIGHT: Readonly<Record<Shape, number>> = { sphere: 0.5, box: 0.5, capsule: 0.5 };
+/** Bodies whose centres are this far apart cannot touch: a box's corner is 0.87 m from its own. */
+const REACH_M = 2;
 const DIRECTIONS: Readonly<Record<PushDirection, readonly [number, number]>> = {
   east: [1, 0],
   west: [-1, 0],
@@ -49,10 +52,10 @@ interface Simulated {
   /** The last synced world pose and its place in metres. */
   world: LivingPose;
   at: BodyPose;
+  /** Placed, or resting near a placed body: kept still until the next step has passed (#holdResting). */
+  held: boolean;
   active: boolean;
 }
-
-let initialised: Promise<void> | undefined;
 
 function poseKey(pose: LivingPose): string {
   return `${pose.frameId}@${pose.frameVersion}:${pose.coordinates.join(",")}`;
@@ -62,6 +65,12 @@ function collider(shape: Shape): RAPIER.ColliderDesc {
   if (shape === "sphere") return RAPIER.ColliderDesc.ball(0.5);
   if (shape === "box") return RAPIER.ColliderDesc.cuboid(0.5, 0.5, 0.5);
   return RAPIER.ColliderDesc.capsule(0.2, 0.3);
+}
+
+/** Holds a body where it is, whatever touches it, or lets it go; neither wakes it. */
+function hold(body: RAPIER.RigidBody, held: boolean): void {
+  body.lockTranslations(held, false);
+  body.lockRotations(held, false);
 }
 
 export class PhysicsSimulation {
@@ -79,8 +88,6 @@ export class PhysicsSimulation {
   }
 
   static async create(): Promise<PhysicsSimulation> {
-    initialised ??= RAPIER.init();
-    await initialised;
     return new PhysicsSimulation();
   }
 
@@ -113,6 +120,7 @@ export class PhysicsSimulation {
           .setCanSleep(true)
           .setSleeping(physics.movable);
         const body = this.#world.createRigidBody(desc);
+        if (physics.movable) hold(body, true);
         this.#world.createCollider(
           collider(physics.shape)
             .setMass(massKg)
@@ -130,6 +138,7 @@ export class PhysicsSimulation {
           metres,
           world: entity.pose,
           at,
+          held: true,
           active: false,
         });
       } else if (poseKey(simulated.world) !== poseKey(entity.pose)) {
@@ -149,11 +158,15 @@ export class PhysicsSimulation {
     let steps = 0;
     // The tolerance keeps a frame of exactly FIXED_STEP_S from losing its step to rounding.
     while (this.#accumulated + 1e-9 >= FIXED_STEP_S && steps < MAX_STEPS_PER_FRAME) {
+      this.#holdResting();
       this.#world.step();
       this.#accumulated -= FIXED_STEP_S;
       steps += 1;
       for (const simulated of this.#bodies.values())
-        if (simulated.dynamic && !simulated.body.isSleeping()) simulated.active = true;
+        if (simulated.held) {
+          this.#release(simulated);
+          if (simulated.dynamic) simulated.body.sleep();
+        } else if (simulated.dynamic && !simulated.body.isSleeping()) simulated.active = true;
     }
     if (this.#accumulated + 1e-9 >= FIXED_STEP_S) this.#accumulated = 0;
   }
@@ -163,6 +176,7 @@ export class PhysicsSimulation {
     if (!simulated?.dynamic) return false;
     const [x, z] = DIRECTIONS[direction];
     const impulse = simulated.massKg * PUSH_SPEED_MPS;
+    this.#release(simulated);
     simulated.body.wakeUp();
     simulated.body.applyImpulse({ x: x * impulse, y: 0, z: z * impulse }, true);
     simulated.active = true;
@@ -223,8 +237,41 @@ export class PhysicsSimulation {
     body.setRotation({ x: 0, y: 0, z: 0, w: 1 }, false);
     body.setLinvel({ x: 0, y: 0, z: 0 }, false);
     body.setAngvel({ x: 0, y: 0, z: 0 }, false);
-    if (simulated.dynamic) body.sleep();
+    if (simulated.dynamic) {
+      hold(body, true);
+      body.sleep();
+    }
+    simulated.held = true;
     simulated.active = false;
+  }
+
+  /**
+   * Rapier wakes two bodies when contact between them begins, even the ground's with a body put where
+   * the world has it. So the first step after a body is placed, fixed or movable, holds it still, with
+   * every resting body in its reach, and they go back to sleep: only a push or a moving body's touch
+   * wakes one.
+   */
+  #holdResting(): void {
+    const bodies = [...this.#bodies.values()];
+    const placed = bodies.filter((simulated) => simulated.held);
+    if (!placed.length) return;
+    for (const simulated of bodies) {
+      if (!simulated.dynamic || simulated.active || simulated.held) continue;
+      const centre = simulated.body.translation();
+      const near = placed.some(({ body }) => {
+        const { x, y, z } = body.translation();
+        return Math.hypot(x - centre.x, y - centre.y, z - centre.z) < REACH_M;
+      });
+      if (!near) continue;
+      hold(simulated.body, true);
+      simulated.held = true;
+    }
+  }
+
+  #release(simulated: Simulated): void {
+    if (!simulated.held) return;
+    simulated.held = false;
+    if (simulated.dynamic) hold(simulated.body, false);
   }
 }
 

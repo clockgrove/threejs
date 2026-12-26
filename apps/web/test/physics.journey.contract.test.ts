@@ -179,6 +179,58 @@ describe("live physics simulation", () => {
     simulation.destroy();
   });
 
+  it("removes an object that leaves the scene and rebuilds one whose declaration changes", async () => {
+    const simulation = await PhysicsSimulation.create();
+    simulation.sync(scene());
+    simulation.push(sphere, "east");
+    settle(simulation);
+    expect(place(simulation, sphere).x).toBeGreaterThan(16);
+
+    // A new mass rebuilds the box where the world has it; the sphere is gone, and nothing moves.
+    const changed = scene(80000);
+    simulation.sync({
+      ...changed,
+      entities: changed.entities.filter((entity) => entity.objectId !== sphere),
+    });
+    for (let step = 0; step < 180; step += 1) simulation.advance(FIXED_STEP_S);
+    expect([...simulation.poses().keys()].sort()).toEqual([box, capsule].sort());
+    expect(place(simulation, box)).toEqual({ x: 22, y: 8, elevation: 0 });
+    expect(simulation.push(sphere, "east")).toBe(false);
+    expect(simulation.takeSettled()).toEqual([]);
+    simulation.destroy();
+  });
+
+  it("leaves a resting object still when a fixed one is added or moved in to touch it", async () => {
+    const space = { ...frame, dimensions: 3 } as LivingSpatialFrame;
+    const beside = (boxX?: string): LivingScene => {
+      const [ball, crate] = scene().entities;
+      const raised = (from: LivingEntity | undefined, x: string, movable: boolean) => ({
+        ...from,
+        pose: { ...from?.pose, coordinates: [x, "8000", "1000"] },
+        physics: { ...from?.physics, movable },
+      });
+      return {
+        frames: [space],
+        entities: [raised(ball, "15000", true), ...(boxX ? [raised(crate, boxX, false)] : [])],
+      } as unknown as LivingScene;
+    };
+    // The ball rests 1 m up, where the world has it; the box then touches its side.
+    for (const start of [beside(), beside("22000")]) {
+      const simulation = await PhysicsSimulation.create();
+      simulation.sync(start);
+      for (let step = 0; step < 30; step += 1) simulation.advance(FIXED_STEP_S);
+      simulation.sync(beside("16000"));
+      for (let step = 0; step < 180; step += 1) simulation.advance(FIXED_STEP_S);
+      expect(place(simulation, sphere)).toEqual({ x: 15, y: 8, elevation: 1 });
+      expect(simulation.takeSettled()).toEqual([]);
+      expect(simulation.push(box, "east")).toBe(false);
+      expect(simulation.push(sphere, "west")).toBe(true);
+      simulation.advance(FIXED_STEP_S);
+      expect(place(simulation, sphere).x).toBeLessThan(15);
+      simulation.destroy();
+    }
+  });
+
   it("uses the declared mass: a heavier box travels less", async () => {
     const travel = async (boxGrams: number) => {
       const simulation = await PhysicsSimulation.create();

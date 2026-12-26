@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin, runnerImport } from "vite";
+import { rapierWasm } from "./rapier-wasm.js";
 import { neutralShell, readWorldShell } from "./src/shell-input.js";
 
 // The composition root supplies a world-owned file; the platform never imports a world.
@@ -124,6 +125,7 @@ export default defineConfig({
   publicDir: false,
   plugins: [
     handoffAssets(),
+    rapierWasm(),
     {
       name: "explicit-content-decoders",
       enforce: "pre",

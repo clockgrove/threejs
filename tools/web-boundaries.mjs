@@ -19,7 +19,7 @@ const content = path.join(web, "renderer-content.ts");
 const occlusion = path.join(web, "scene-occlusion.ts");
 // #96: the physics engine stays in the live simulation, a lazily loaded chunk of its own.
 const physics = path.join(web, "physics.ts");
-const rapier = "@dimforge/rapier3d-compat";
+const rapier = "@dimforge/rapier3d";
 export function assertBrowserSource(source, file) {
   const ast = ts.createSourceFile(
     file,

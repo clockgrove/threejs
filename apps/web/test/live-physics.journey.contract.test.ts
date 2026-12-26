@@ -7,7 +7,7 @@ import type {
   MoveObjectWithinSpaceResult,
   ObjectId,
 } from "@clockgrove/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { LivePhysics } from "../src/live-physics.js";
 
 // Issue #96: the live-physics controller, with real Rapier, against a world that holds one scene,
@@ -147,6 +147,11 @@ async function client(world: World) {
   return live;
 }
 
+// Vitest serves Rapier's many small files one by one, a cost the built chunk does not have. Loaded here,
+// it takes no part of the time client() gives the simulation to start.
+beforeAll(async () => {
+  await import("../src/physics.js");
+});
 beforeEach(() => {
   frames = [];
   now = 0;
