@@ -9,7 +9,7 @@
     "physicsJsGzipBytes": {
       "limit": 900000,
       "measured": "build",
-      "reason": "Decision (issue #96): the live physics chunk (apps/web/src/physics.ts with @dimforge/rapier3d 0.21.0) and its WebAssembly file (apps/web/rapier-wasm.ts), every built physics-*.js chunk and physics-*.wasm file, measured at 883456 B gzip by tools/scene-budget.mjs; 900000 B holds it. It is loaded lazily only when the scene declares a physical object, never in the first scene, so it counts apart from initialJsGzipBytes."
+      "reason": "Decision (issue #96): the live physics chunk (apps/web/src/physics.ts with @dimforge/rapier3d 0.21.0) and its WebAssembly file (apps/web/rapier-wasm.ts), every built physics-*.js chunk and physics-*.wasm file, measured at 883460 B gzip by tools/scene-budget.mjs; 900000 B holds it. It is loaded lazily only when the scene declares a physical object, never in the first scene, so it counts apart from initialJsGzipBytes."
     },
     "assetBytes": {
       "limit": 524288,
