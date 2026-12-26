@@ -220,9 +220,9 @@ importers:
       '@clockgrove/client':
         specifier: 0.32.0
         version: 0.32.0
-      '@dimforge/rapier3d-compat':
-        specifier: 0.12.0
-        version: 0.12.0
+      '@dimforge/rapier3d':
+        specifier: 0.21.0
+        version: 0.21.0
       '@tanstack/react-query':
         specifier: 5.108.8
         version: 5.108.8(@types/react@19.3.4)(react@19.3.1)
@@ -248,6 +248,9 @@ importers:
       '@types/three':
         specifier: 0.187.0
         version: 0.187.0
+      binaryen:
+        specifier: 134.0.0
+        version: 134.0.0
       vite:
         specifier: 8.4.4
         version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1)
@@ -524,6 +527,9 @@ packages:
 
   '@dimforge/rapier3d-compat@0.12.0':
     resolution: {integrity: sha512-uekIGetywIgopfD97oDL5PfeezkFpNhwlzlaEYNOA0N6ghdsOvh/HYjSMek5Q2O1PYvRSDFcqFVJl4r4ZBwOow==}
+
+  '@dimforge/rapier3d@0.21.0':
+    resolution: {integrity: sha512-wpyT3jc6otNV5LPTomj7A85VTI2QKZl/vCnhFwuOSMWoopZqxCgWLt/jCQUUugcIQmLI/pD5aAuswtUc5owo+w==}
 
   '@elevenlabs/elevenlabs-js@2.81.0':
     resolution: {integrity: sha512-s05MckR/W0Vis7W565V3f5e/1e7CcNSndApAKij3hhDe6bTE7ns0Ka74/Q/LLgLY2cPULUfrXuYI7QgELQ6RTQ==}
@@ -1382,6 +1388,10 @@ packages:
 
   bail@2.0.2:
     resolution: {integrity: sha512-0xO6mYd7JB2YesxDKplafRpsiOzPt9V02ddPCLbY1xYGPOX24NTyN50qnUxgCPcSoYMhKpAuBTjQoRZCAkUDRw==}
+
+  binaryen@134.0.0:
+    resolution: {integrity: sha512-iKmXcktGAG8SaA5fO89u/d+c4CI5cFttwa1jy092kLMaRsleMssPWa5cTDlc39iNVd5gzA+nv+ssqzR1eVUeJQ==}
+    hasBin: true
 
   body-parser@2.4.0:
     resolution: {integrity: sha512-Ifk1KcLrxaGt1occQagQNFNNOqRt1LFuehEnHHzB8Z6cRgIxRU1TBaiIsUiCdA+gy5PL7Y1IX31DNKkRmxtXjQ==}
@@ -2777,6 +2787,8 @@ snapshots:
 
   '@dimforge/rapier3d-compat@0.12.0': {}
 
+  '@dimforge/rapier3d@0.21.0': {}
+
   '@elevenlabs/elevenlabs-js@2.81.0':
     dependencies:
       ws: 8.23.1
@@ -3410,6 +3422,8 @@ snapshots:
   axe-core@4.14.1: {}
 
   bail@2.0.2: {}
+
+  binaryen@134.0.0: {}
 
   body-parser@2.4.0(supports-color@10.2.2):
     dependencies:

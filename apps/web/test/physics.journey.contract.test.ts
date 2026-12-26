@@ -179,6 +179,27 @@ describe("live physics simulation", () => {
     simulation.destroy();
   });
 
+  it("removes an object that leaves the scene and rebuilds one whose declaration changes", async () => {
+    const simulation = await PhysicsSimulation.create();
+    simulation.sync(scene());
+    simulation.push(sphere, "east");
+    settle(simulation);
+    expect(place(simulation, sphere).x).toBeGreaterThan(16);
+
+    // A new mass rebuilds the box where the world has it; the sphere is gone, and nothing moves.
+    const changed = scene(80000);
+    simulation.sync({
+      ...changed,
+      entities: changed.entities.filter((entity) => entity.objectId !== sphere),
+    });
+    for (let step = 0; step < 180; step += 1) simulation.advance(FIXED_STEP_S);
+    expect([...simulation.poses().keys()].sort()).toEqual([box, capsule].sort());
+    expect(place(simulation, box)).toEqual({ x: 22, y: 8, elevation: 0 });
+    expect(simulation.push(sphere, "east")).toBe(false);
+    expect(simulation.takeSettled()).toEqual([]);
+    simulation.destroy();
+  });
+
   it("uses the declared mass: a heavier box travels less", async () => {
     const travel = async (boxGrams: number) => {
       const simulation = await PhysicsSimulation.create();
