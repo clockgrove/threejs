@@ -724,7 +724,7 @@ to a caption, the log and the synthesizer.
 | Budget | Limit | Checked by |
 | --- | --- | --- |
 | Initial JS (gzip, every built chunk: entry plus scene chunk) | 524 288 B (512 KiB) | `tools/scene-budget.mjs` in `pnpm check` |
-| Physics JS (gzip, every `physics-*.js` chunk: the simulation and Rapier) | 900 000 B | `tools/scene-budget.mjs` in `pnpm check` |
+| Physics (gzip, every `physics-*.js` chunk and `physics-*.wasm` file: the simulation and Rapier) | 900 000 B | `tools/scene-budget.mjs` in `pnpm check` |
 | Served hand-off bytes (the atlas index and pages, the manifests and the audio renditions the build serves from the world's Assetgrove hand-off) | 512 KiB | `tools/scene-budget.mjs` in `pnpm check` |
 | Texture memory, apart from atlas pages | 16/64/192 MiB low/medium/high | Renderer content journey, golden states |
 | Atlas page texture memory | 32 MiB | Not measured in a browser |
@@ -735,10 +735,21 @@ to a caption, the log and the synthesizer.
 | Reconnect, from observed drop to ready | 3 000 ms | Reconnect schedule, the engine's `packages/client/test/stream-convergence.journey.contract.test.ts` |
 
 Live physics (#96) is its own chunk. `apps/web/src/physics.ts` is the only module that imports
-Rapier (`@dimforge/rapier3d-compat`, its WebAssembly inlined), and the client loads it only when the
-scene declares a physical object, so it is never part of the first scene. `tools/scene-budget.mjs`
-counts the `physics-*.js` chunks in `physicsJsGzipBytes` (752 214 B with Rapier 0.12.0) and every
-other chunk in the initial JS.
+Rapier (`@dimforge/rapier3d`, whose WebAssembly is a file of its own), and the client loads it only
+when the scene declares a physical object, so it is never part of the first scene. Importing the chunk
+fetches `physics-rapier-*.wasm` and compiles it as it arrives, when the server sends it as
+`application/wasm`; the chunk is ready once Rapier has started.
+
+Rapier publishes one WebAssembly module with every feature, 1 168 722 B gzip in 0.21.0. The Vite plugin
+[`rapier-wasm.ts`](../rapier-wasm.ts) lists the exports `physics.ts` reaches, and with Binaryen removes
+the others and the code only they use. The build, the dev server and the tests all load that copy,
+kept in `apps/web/node_modules/.cache/rapier`. A call to an export the list lacks fails with
+`wasm.<name> is not a function`: add the name to the list. A Rapier release without a listed export
+fails the build.
+
+`tools/scene-budget.mjs` counts the `physics-*.js` chunks and the `physics-*.wasm` file in
+`physicsJsGzipBytes` (883 456 B with Rapier 0.21.0) and every other chunk in the initial JS. It
+fails when the build has no physics WebAssembly file.
 
 The renderer content journey (`tests/ci/renderer-content.journey.browser.test.mjs`) measures the
 runtime budgets on both backends from the adapter's `metrics`, on its fixture page: the first render,
