@@ -1,3 +1,5 @@
+<img src="assets/icon.png" width="120" height="120" alt="A smiling clover with three leaves">
+
 # Clockgrove for the browser
 
 **A Three.js client for [Clockgrove](https://github.com/clockgrove/clockgrove) worlds: watch a persistent world live, talk to the people in it, and ask why anything happened.**
