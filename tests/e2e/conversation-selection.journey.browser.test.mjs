@@ -251,5 +251,5 @@ it("isolates replies, reads and management across conversation switches", async 
     }
   }
   await expect.poll(() => picker.inputValue()).toBe(alpha);
-  expect(await picker.locator("option").allTextContents()).toEqual(["Alpha"]);
+  await expect.poll(() => picker.locator("option").allTextContents()).toEqual(["Alpha"]);
 });
