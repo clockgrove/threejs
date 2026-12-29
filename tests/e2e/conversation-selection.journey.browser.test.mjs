@@ -302,3 +302,45 @@ it("reconciles a pending reply with the reopened transcript", async ({ panel }) 
   expect(stored).toHaveLength(6);
   expect(await messages.allTextContents()).toEqual(stored);
 });
+
+it("appends successive replies after a refused opening read", async ({ panel }) => {
+  const { page, picker, messages, alpha, beta, choose, send, transcript } = panel;
+  await choose(beta);
+  let reads = 0;
+  await page.route(read, (route) => {
+    reads++;
+    return route.abort();
+  });
+  await picker.selectOption(alpha);
+  await page.getByText(/^Conversation refused:/u).waitFor();
+  for (const text of ["After refusal", "Another message"]) {
+    await send(text);
+    await page.getByText("Completed", { exact: true }).waitFor();
+    expect(await messages.allTextContents()).toEqual(await transcript(alpha));
+  }
+  expect(reads).toBe(1);
+});
+
+it("uses the reopened title and releases a queued reply when the read fails", async ({ panel }) => {
+  const { page, picker, manage, messages, alpha, beta, choose, send, transcript } = panel;
+  await page.route(read, (route) => route.continue());
+  const release = await hold(page, talk);
+  await send("Before refusal");
+  await choose(beta);
+  const opening = Promise.withResolvers();
+  await page.route(read, (route) => opening.resolve(route), { times: 1 });
+  await picker.selectOption(alpha);
+  const route = await opening.promise;
+  await release();
+  await manage.click();
+  const title = page.getByLabel("Title", { exact: true });
+  expect(await title.inputValue()).toBe("Alpha");
+  await title.fill("Draft title");
+  await route.abort();
+  await page.getByText(/^Conversation refused:/u).waitFor();
+  expect(await messages.allTextContents()).toEqual(await transcript(alpha));
+  await send("After reopening");
+  await page.getByText("After reopening", { exact: true }).waitFor();
+  await page.getByText("Completed", { exact: true }).waitFor();
+  expect(await title.inputValue()).toBe("Draft title");
+});
