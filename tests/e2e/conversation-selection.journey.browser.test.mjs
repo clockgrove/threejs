@@ -259,7 +259,15 @@ it("reconciles a pending reply with the reopened transcript", async ({ panel }) 
   await send("First pair");
   await page.getByText("Completed", { exact: true }).waitFor();
   const first = await transcript(alpha);
-  const release = await hold(page, talk);
+  const release = Promise.withResolvers();
+  await page.route(
+    talk,
+    async (route) => {
+      await release.promise;
+      await route.continue();
+    },
+    { times: 1 },
+  );
   await send("After the first page");
   await choose(beta);
   await page.route(
@@ -271,7 +279,7 @@ it("reconciles a pending reply with the reopened transcript", async ({ panel }) 
     { times: 1 },
   );
   await choose(alpha);
-  await release();
+  release.resolve();
   await expect.poll(() => button("Send").isEnabled()).toBe(true);
   expect(await messages.allTextContents()).toEqual(first.slice(0, 1));
   await button("Load more").click();
