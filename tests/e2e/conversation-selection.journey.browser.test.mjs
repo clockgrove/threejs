@@ -259,6 +259,8 @@ it("reconciles a pending reply with the reopened transcript", async ({ panel }) 
   await send("First pair");
   await page.getByText("Completed", { exact: true }).waitFor();
   const first = await transcript(alpha);
+  // Keep interception active while the one-shot Talk handler waits for the next read.
+  await page.route(read, (route) => route.continue());
   // Hold the stream until the reopened read has seen the world's committed messages.
   const reopen = async (text, limit) => {
     const committed = Promise.withResolvers();
