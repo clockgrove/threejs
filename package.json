@@ -7,7 +7,7 @@
   "engines": {
     "node": "26.15.0"
   },
-  "packageManager": "pnpm@12.9.1",
+  "packageManager": "pnpm@12.31.0",
   "scripts": {
     "check": "biome check . && node scripts/check-goldens.mjs && pnpm -r run check && node scripts/check-browser-tests.mjs && node scripts/design-tokens.mjs && design.md lint DESIGN.md",
     "format": "biome check --write .",
