@@ -123,7 +123,8 @@ export function ConversationPanel({
   const changes = useRef({ inFlight: 0, overlapped: false, succeeded: false });
   const [{ messages, next }, setTranscript] = useState(opening);
   const [draft, setDraft] = useState("");
-  const [title, setTitle] = useState("");
+  const [titleDraft, setTitleDraft] = useState<string>();
+  const title = titleDraft ?? current?.title ?? "";
   const [refusal, setRefusal] = useState<string>();
   const [provisional, setProvisional] = useState("");
   const [phase, setPhase] = useState<string>();
@@ -293,6 +294,7 @@ export function ConversationPanel({
     chosen.current = id;
     setTranscript(opening);
     setCurrent(undefined);
+    setTitleDraft(undefined);
     setSelectedId(id);
   }, []);
 
@@ -349,12 +351,17 @@ export function ConversationPanel({
       const seen = lifecycle.current.count;
       return session.readConversation(selectedId).then((page) => {
         if (!live) return undefined;
-        if ("refused" in page) return void setRefusal(page.refused);
+        if ("refused" in page) {
+          return applyToChosen(selectedId, () => {
+            setRefusal(page.refused);
+            // A failed opening leaves no page to wait for. Preserve any cursor already loaded.
+            setTranscript((state) =>
+              state.next === undefined ? reconcile(state.messages, null, state.pending) : state,
+            );
+          });
+        }
         applyToChosen(page.session.sessionId, () => {
-          if (!changedSince(seen, selectedId)) {
-            setCurrent(page.session);
-            setTitle(page.session.title);
-          }
+          if (!changedSince(seen, selectedId)) setCurrent(page.session);
           setTranscript(({ pending }) => reconcile(page.messages, page.nextAfterSequence, pending));
         });
       });
@@ -675,7 +682,7 @@ export function ConversationPanel({
           >
             <label>
               Title
-              <input value={title} onChange={(event) => setTitle(event.target.value)} />
+              <input value={title} onChange={(event) => setTitleDraft(event.target.value)} />
             </label>
             <button type="submit">Rename</button>
           </form>
