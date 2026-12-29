@@ -41,6 +41,29 @@ function worldTime(createdAt: string): string {
 
 const UNTITLED = "Untitled conversation";
 
+interface Transcript {
+  readonly messages: readonly ConversationMessage[];
+  readonly next: number | null | undefined;
+  readonly pending: readonly ConversationMessage[];
+}
+
+// An opening or paginated read may already include some or all of a late receipt.
+function reconcile(
+  messages: readonly ConversationMessage[],
+  next: Transcript["next"],
+  pending: readonly ConversationMessage[],
+): Transcript {
+  if (next !== null || !pending.length) return { messages, next, pending };
+  const loaded = new Set(messages.map((message) => message.messageId));
+  return {
+    messages: [...messages, ...pending.filter((message) => !loaded.has(message.messageId))],
+    next,
+    pending: [],
+  };
+}
+
+const opening: Transcript = { messages: [], next: undefined, pending: [] };
+
 interface TrackedTurn {
   readonly sessionId: string;
   readonly messageId?: string;
@@ -98,8 +121,7 @@ export function ConversationPanel({
   );
   // The renames and (un)archives still in flight, and whether any of them overlapped another.
   const changes = useRef({ inFlight: 0, overlapped: false, succeeded: false });
-  const [messages, setMessages] = useState<readonly ConversationMessage[]>([]);
-  const [next, setNext] = useState<number | null>(null);
+  const [{ messages, next }, setTranscript] = useState(opening);
   const [draft, setDraft] = useState("");
   const [title, setTitle] = useState("");
   const [refusal, setRefusal] = useState<string>();
@@ -215,8 +237,9 @@ export function ConversationPanel({
           const page = await session.readConversation(actorTurn.sessionId);
           if (!live || "refused" in page) return;
           applyToChosen(page.session.sessionId, () => {
-            setMessages(page.messages);
-            setNext(page.nextAfterSequence);
+            setTranscript(({ pending }) =>
+              reconcile(page.messages, page.nextAfterSequence, pending),
+            );
           });
           return;
         }
@@ -268,8 +291,7 @@ export function ConversationPanel({
   const choose = useCallback((id: string | undefined) => {
     if (chosen.current === id) return;
     chosen.current = id;
-    setMessages([]);
-    setNext(null);
+    setTranscript(opening);
     setCurrent(undefined);
     setSelectedId(id);
   }, []);
@@ -333,8 +355,7 @@ export function ConversationPanel({
             setCurrent(page.session);
             setTitle(page.session.title);
           }
-          setMessages(page.messages);
-          setNext(page.nextAfterSequence);
+          setTranscript(({ pending }) => reconcile(page.messages, page.nextAfterSequence, pending));
         });
       });
     };
@@ -390,20 +411,22 @@ export function ConversationPanel({
     if ("refused" in page) return refuse(page);
     applyToChosen(page.session.sessionId, () => {
       if (!changedSince(seen, sessionId)) setCurrent(page.session);
-      setMessages(page.messages);
-      setNext(page.nextAfterSequence);
+      setTranscript(({ pending }) => reconcile(page.messages, page.nextAfterSequence, pending));
     });
     await reload();
   };
   settledRef.current = settled;
 
   const loadMore = async () => {
-    if (!selectedId || next === null) return;
+    if (!selectedId || next == null) return;
     const page = await session.readConversation(selectedId, next);
     if ("refused" in page) return refuse(page);
     applyToChosen(page.session.sessionId, () => {
-      setMessages((all) => [...all, ...page.messages]);
-      setNext(page.nextAfterSequence);
+      setTranscript((state) =>
+        state.next === next
+          ? reconcile([...state.messages, ...page.messages], page.nextAfterSequence, state.pending)
+          : state,
+      );
     });
   };
   /** Creates a conversation and chooses it; a send while it is in flight waits for it. */
@@ -548,9 +571,10 @@ export function ConversationPanel({
     }
     applyToChosen(receipt.session.sessionId, () => {
       setCurrent(receipt.session);
-      // The receipt holds both new messages. Append them when the loaded tail is the end of the
-      // transcript; otherwise the next "load more" page reaches them. No transcript or list re-read.
-      if (next === null) setMessages((all) => [...all, receipt.message, receipt.reply]);
+      // Use the reopened transcript's cursor, including when its first read is still pending.
+      setTranscript((state) =>
+        reconcile(state.messages, state.next, [...state.pending, receipt.message, receipt.reply]),
+      );
     });
     setSessions((all) => [
       receipt.session,
@@ -758,7 +782,7 @@ export function ConversationPanel({
               </button>
             )}
         </div>
-        {next !== null && (
+        {next != null && (
           <button type="button" onClick={() => void loadMore()}>
             Load more
           </button>
