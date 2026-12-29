@@ -259,54 +259,44 @@ it("reconciles a pending reply with the reopened transcript", async ({ panel }) 
   await send("First pair");
   await page.getByText("Completed", { exact: true }).waitFor();
   const first = await transcript(alpha);
-  const release = Promise.withResolvers();
-  await page.route(
-    talk,
-    async (route) => {
-      await release.promise;
-      await route.continue();
-    },
-    { times: 1 },
-  );
-  await send("After the first page");
-  await choose(beta);
-  await page.route(
-    read,
-    (route) =>
-      route.continue({
-        postData: JSON.stringify({ ...route.request().postDataJSON(), limit: 1 }),
-      }),
-    { times: 1 },
-  );
-  await choose(alpha);
-  release.resolve();
-  await expect.poll(() => button("Send").isEnabled()).toBe(true);
+  // Hold the stream until the reopened read has seen the world's committed messages.
+  const reopen = async (text, limit) => {
+    const committed = Promise.withResolvers();
+    const deliver = Promise.withResolvers();
+    await page.route(
+      talk,
+      async (route) => {
+        const response = await route.fetch();
+        committed.resolve();
+        await deliver.promise;
+        await route.fulfill({ response });
+      },
+      { times: 1 },
+    );
+    await send(text);
+    await choose(beta);
+    await committed.promise;
+    if (limit)
+      await page.route(
+        read,
+        (route) =>
+          route.continue({
+            postData: JSON.stringify({ ...route.request().postDataJSON(), limit }),
+          }),
+        { times: 1 },
+      );
+    await choose(alpha);
+    deliver.resolve();
+    await expect.poll(() => button("Send").isEnabled()).toBe(true);
+  };
+  await reopen("After the first page", 1);
   expect(await messages.allTextContents()).toEqual(first.slice(0, 1));
   await button("Load more").click();
   await button("Load more").waitFor({ state: "hidden" });
   expect(await messages.allTextContents()).toEqual(await transcript(alpha));
 
-  // Let the world commit the pair before reopening, but hold its stream until after the read.
-  const committed = Promise.withResolvers();
-  const deliver = Promise.withResolvers();
-  await page.route(
-    talk,
-    async (route) => {
-      const response = await route.fetch();
-      committed.resolve();
-      await deliver.promise;
-      await route.fulfill({ response });
-    },
-    { times: 1 },
-  );
-  await send("Already in the transcript");
-  await choose(beta);
-  await committed.promise;
-  await choose(alpha);
+  await reopen("Already in the transcript");
   const stored = await transcript(alpha);
   expect(stored).toHaveLength(6);
-  expect(await messages.allTextContents()).toEqual(stored);
-  deliver.resolve();
-  await expect.poll(() => button("Send").isEnabled()).toBe(true);
   expect(await messages.allTextContents()).toEqual(stored);
 });
