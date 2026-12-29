@@ -80,6 +80,9 @@ export function ConversationPanel({
   const [selectedId, setSelectedId] = useState<string>();
   // The chosen conversation and a creation in flight, read by a send before the next render.
   const chosen = useRef<string>(undefined);
+  const applyToChosen = useCallback((sessionId: string, apply: () => void) => {
+    if (chosen.current === sessionId) apply();
+  }, []);
   const creating = useRef<Promise<ConversationSession | { readonly refused: string }>>(undefined);
   const [current, setCurrent] = useState<ConversationSession>();
   // Counts the person's successful renames and (un)archives, with the count at each conversation's
@@ -210,9 +213,11 @@ export function ConversationPanel({
           setActorTurn(undefined);
           setActorPhase(undefined);
           const page = await session.readConversation(actorTurn.sessionId);
-          if (!live || "refused" in page || chosen.current !== actorTurn.sessionId) return;
-          setMessages(page.messages);
-          setNext(page.nextAfterSequence);
+          if (!live || "refused" in page) return;
+          applyToChosen(page.session.sessionId, () => {
+            setMessages(page.messages);
+            setNext(page.nextAfterSequence);
+          });
           return;
         }
         setActorPhase(status.phase);
@@ -224,7 +229,7 @@ export function ConversationPanel({
       live = false;
       clearTimeout(timer);
     };
-  }, [session, actorTurn]);
+  }, [session, actorTurn, applyToChosen]);
 
   /**
    * After a refusal, whether the durable turn is still running (an approval wait past the
@@ -261,30 +266,29 @@ export function ConversationPanel({
   };
 
   const choose = useCallback((id: string | undefined) => {
+    if (chosen.current === id) return;
     chosen.current = id;
+    setMessages([]);
+    setNext(null);
+    setCurrent(undefined);
     setSelectedId(id);
   }, []);
 
-  const reload = useCallback(
-    async (preferred?: string) => {
-      const seen = lifecycle.current.count;
-      const list = await session.listConversations(actorId);
-      if ("refused" in list) return setRefusal(list.refused);
-      // A change that succeeded since this read was sent re-reads the list itself.
-      if (lifecycle.current.count !== seen) return;
-      setSessions(list.sessions);
-      // On opening, the conversation whose reply this tab left in progress comes first: a turn's
-      // acceptance does not make its conversation the most recently updated.
-      const wanted =
-        preferred ??
-        chosen.current ??
-        list.sessions.find((s) => session.hasPendingTurn(s.sessionId))?.sessionId;
-      choose(
-        list.sessions.some((s) => s.sessionId === wanted) ? wanted : list.sessions[0]?.sessionId,
-      );
-    },
-    [session, actorId, choose],
-  );
+  const reload = useCallback(async () => {
+    const seen = lifecycle.current.count;
+    const list = await session.listConversations(actorId);
+    if ("refused" in list) return setRefusal(list.refused);
+    // A change that succeeded since this read was sent re-reads the list itself.
+    if (lifecycle.current.count !== seen) return;
+    setSessions(list.sessions);
+    // On opening, the conversation whose reply this tab left in progress comes first: a turn's
+    // acceptance does not make its conversation the most recently updated.
+    const wanted =
+      chosen.current ?? list.sessions.find((s) => session.hasPendingTurn(s.sessionId))?.sessionId;
+    choose(
+      list.sessions.some((s) => s.sessionId === wanted) ? wanted : list.sessions[0]?.sessionId,
+    );
+  }, [session, actorId, choose]);
 
   useEffect(() => {
     setRefusal(undefined);
@@ -293,9 +297,6 @@ export function ConversationPanel({
   }, [reload, choose]);
 
   useEffect(() => {
-    setMessages([]);
-    setNext(null);
-    setCurrent(undefined);
     // A turn still running (including a send that created this conversation) stays tracked under
     // its own conversation; only a settled one is cleared.
     if (!running.current) {
@@ -327,13 +328,14 @@ export function ConversationPanel({
       return session.readConversation(selectedId).then((page) => {
         if (!live) return undefined;
         if ("refused" in page) return void setRefusal(page.refused);
-        if (!changedSince(seen, selectedId)) {
-          setCurrent(page.session);
-          setTitle(page.session.title);
-        }
-        setMessages(page.messages);
-        setNext(page.nextAfterSequence);
-        return page.messages;
+        applyToChosen(page.session.sessionId, () => {
+          if (!changedSince(seen, selectedId)) {
+            setCurrent(page.session);
+            setTitle(page.session.title);
+          }
+          setMessages(page.messages);
+          setNext(page.nextAfterSequence);
+        });
       });
     };
     void load().then(async () => {
@@ -377,7 +379,7 @@ export function ConversationPanel({
     return () => {
       live = false;
     };
-  }, [session, selectedId, actorId, reportPhase, stillRunning, changedSince]);
+  }, [session, selectedId, actorId, reportPhase, stillRunning, changedSince, applyToChosen]);
 
   /** Shows how the turn settled, then re-reads its conversation if it is still the open one. */
   const settled = async (sessionId: string, outcome: TurnResult) => {
@@ -386,19 +388,23 @@ export function ConversationPanel({
     const seen = lifecycle.current.count;
     const page = await session.readConversation(sessionId);
     if ("refused" in page) return refuse(page);
-    if (!changedSince(seen, sessionId)) setCurrent(page.session);
-    setMessages(page.messages);
-    setNext(page.nextAfterSequence);
-    await reload(sessionId);
+    applyToChosen(page.session.sessionId, () => {
+      if (!changedSince(seen, sessionId)) setCurrent(page.session);
+      setMessages(page.messages);
+      setNext(page.nextAfterSequence);
+    });
+    await reload();
   };
   settledRef.current = settled;
 
   const loadMore = async () => {
-    if (!current || next === null) return;
-    const page = await session.readConversation(current.sessionId, next);
+    if (!selectedId || next === null) return;
+    const page = await session.readConversation(selectedId, next);
     if ("refused" in page) return refuse(page);
-    setMessages((all) => [...all, ...page.messages]);
-    setNext(page.nextAfterSequence);
+    applyToChosen(page.session.sessionId, () => {
+      setMessages((all) => [...all, ...page.messages]);
+      setNext(page.nextAfterSequence);
+    });
   };
   /** Creates a conversation and chooses it; a send while it is in flight waits for it. */
   const startConversation = async () => {
@@ -417,7 +423,7 @@ export function ConversationPanel({
     setRefusal(undefined);
     const created = await startConversation();
     if ("refused" in created) return refuse(created);
-    await reload(created.sessionId);
+    await reload();
   };
   const update = async (action: Promise<ConversationSession | { readonly refused: string }>) => {
     setRefusal(undefined);
@@ -440,24 +446,24 @@ export function ConversationPanel({
     // The open conversation wins: one opened while the change was in flight stays open.
     const open = chosen.current;
     if (!overlapped && !("refused" in result)) {
-      if (open === result.sessionId) setCurrent(result);
-      return void (await reload(open === result.sessionId ? result.sessionId : undefined));
+      applyToChosen(result.sessionId, () => setCurrent(result));
+      return void (await reload());
     }
     // Overlapping changes may answer in any order, so the server's current state is read again.
     if (open !== undefined && lifecycle.current.changed.has(open)) {
       const seen = lifecycle.current.count;
       const page = await session.readConversation(open);
       if ("refused" in page) return refuse(page);
-      if (chosen.current === open && !changedSince(seen, open)) setCurrent(page.session);
+      if (!changedSince(seen, open))
+        applyToChosen(page.session.sessionId, () => setCurrent(page.session));
     }
     await reload();
   };
-  const remove = async () => {
-    if (!current) return;
+  const remove = async (sessionId: string) => {
     setRefusal(undefined);
-    const result = await session.deleteConversation(current.sessionId);
+    const result = await session.deleteConversation(sessionId);
     if (result !== true) return refuse(result);
-    choose(undefined);
+    applyToChosen(sessionId, () => choose(undefined));
     await reload();
   };
   const send = async (retryText?: string) => {
@@ -540,10 +546,12 @@ export function ConversationPanel({
       if (command.commandId !== null) setLastCommand(command.commandId);
       setOutcomes((all) => ({ ...all, [receipt.reply.messageId]: command }));
     }
-    setCurrent(receipt.session);
-    // The receipt holds both new messages. Append them when the loaded tail is the end of the
-    // transcript; otherwise the next "load more" page reaches them. No transcript or list re-read.
-    if (next === null) setMessages((all) => [...all, receipt.message, receipt.reply]);
+    applyToChosen(receipt.session.sessionId, () => {
+      setCurrent(receipt.session);
+      // The receipt holds both new messages. Append them when the loaded tail is the end of the
+      // transcript; otherwise the next "load more" page reaches them. No transcript or list re-read.
+      if (next === null) setMessages((all) => [...all, receipt.message, receipt.reply]);
+    });
     setSessions((all) => [
       receipt.session,
       ...all.filter((s) => s.sessionId !== receipt.session.sessionId),
@@ -631,14 +639,14 @@ export function ConversationPanel({
       <button type="button" onClick={() => void create()}>
         New conversation
       </button>
-      {current && (
+      {selectedId && current && (
         <details>
           <summary>Manage conversation</summary>
           <p className="rw-disclosure">{current.disclosure}</p>
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              void update(session.titleConversation(current.sessionId, title.trim()));
+              void update(session.titleConversation(selectedId, title.trim()));
             }}
           >
             <label>
@@ -650,14 +658,12 @@ export function ConversationPanel({
           <button
             type="button"
             onClick={() =>
-              void update(
-                session.archiveConversation(current.sessionId, current.state !== "archived"),
-              )
+              void update(session.archiveConversation(selectedId, current.state !== "archived"))
             }
           >
             {current.state === "archived" ? "Unarchive" : "Archive"}
           </button>
-          <button type="button" onClick={() => void remove()}>
+          <button type="button" onClick={() => void remove(selectedId)}>
             Delete conversation
           </button>
         </details>
