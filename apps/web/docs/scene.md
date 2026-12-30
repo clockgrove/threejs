@@ -669,9 +669,9 @@ a missing or malformed manifest means no audio and no control.
   budget for that tier: 4 voices and 4 MiB decoded on low, 8 and 8 MiB on medium, 16 and 16 MiB on
   high. On the first gesture and on each projection and tier change it keeps, greedily, the
   clips whose estimated decoded size (duration × rendition rate × channels × 4 bytes) fits
-  `decodedBytes`, in priority order: the soundtrack first, then the highest priority a current cue or
-  the presentations' events give a clip (so an arrival's clip is ranked before its actor
-  arrives), then id, with clips no event names last. Kept clips not yet decoded are decoded; decoded
+  `decodedBytes`, in priority order: the soundtrack first, then the highest priority a current cue,
+  declared event or transient cue binding gives a clip (even before it fires), then id, with
+  clips no event or cue names last. Kept clips not yet decoded are decoded; decoded
   clips no longer kept (a tier downgrade, a higher-priority need) are evicted. The soundtrack holds one of the `voices`; a one-shot
   over the voice budget stops the lowest-priority playing one-shot below its own priority, else it
   is dropped. A sound whose clip is not kept, or that finds no voice, is counted (`droppedSounds`);
