@@ -723,7 +723,7 @@ export class SceneSession {
     request: EntitySelectionRequest,
     signal: AbortSignal,
     current: () => boolean,
-    useHead?: (page: EntitySelection) => boolean,
+    shouldReturnHead?: (page: EntitySelection) => boolean,
   ): Promise<EntitySelection> {
     const { cursor, ...latest } = request;
     const read = (page: EntitySelectionRequest) => this.world.readEntity(credential, page, signal);
@@ -744,7 +744,7 @@ export class SceneSession {
         // Refresh once per page so a busy world cannot keep the search here forever.
         const head = await read(latest);
         if (!current() || signal.aborted) throw error;
-        if (useHead?.(head)) return head;
+        if (shouldReturnHead?.(head)) return head;
         return await read({
           ...latest,
           cursor: { ...cursor, observedRevision: head.history.observedRevision },
