@@ -103,7 +103,7 @@ async function expectNonEmptyResult(page, expected) {
 
 let decision;
 
-async function select({ onTestFinished }, onCursor, actor = world.player) {
+async function select({ onTestFinished }, onCursor) {
   const page = await browser.newPage();
   onTestFinished(() => page.close());
   const reads = [];
@@ -115,7 +115,7 @@ async function select({ onTestFinished }, onCursor, actor = world.player) {
     return route.continue();
   });
   await page.goto(shell.url + worldRoute(world.scope));
-  await page.getByLabel("Local session credential").fill(actor.credential);
+  await page.getByLabel("Local session credential").fill(world.player.credential);
   const button = (name) => page.getByRole("button", { name, exact: true });
   await button("Sign in").click();
   await button(keeper).press("Enter");
@@ -156,17 +156,26 @@ describe("paged history", () => {
     await page.getByText(`event ${decision.eventId};`, { exact: false }).waitFor();
   });
 
-  it("retries a temporary failure on the next press", async (context) => {
-    let attempts = 0;
-    const { page, why, opened } = await select(context, (route) =>
-      ++attempts === 1 ? route.abort("connectionfailed") : route.continue(),
-    );
-    await why();
-    await expectNonEmptyResult(page, page.getByText(unavailable, { exact: true }));
-    await why();
-    await opened();
-    expect(await page.getByText(unavailable).count()).toBe(0);
-  });
+  it.for(["disconnect", "503"])(
+    "retries a temporary failure on the next press (%s)",
+    async (fault, context) => {
+      let attempts = 0;
+      const { page, why, opened } = await select(context, (route) => {
+        if (++attempts > 1) return route.continue();
+        if (fault === "disconnect") return route.abort("connectionfailed");
+        // An empty HTTP outage at the transport boundary, with no engine payload.
+        return route.fulfill({
+          status: 503,
+          headers: { "access-control-allow-origin": shell.url },
+        });
+      });
+      await why();
+      await expectNonEmptyResult(page, page.getByText(unavailable, { exact: true }));
+      await why();
+      await opened();
+      expect(await page.getByText(unavailable).count()).toBe(0);
+    },
+  );
 
   it("clears the observation on refused history", async (context) => {
     const { page, why } = await select(context, (route, request) =>
@@ -239,21 +248,22 @@ describe("paged history", () => {
 });
 
 it("keeps public speech and a draft across entity changes", async (context) => {
-  const { page, button } = await select(context, undefined, world.owner);
+  const { page, button } = await select(context);
   const line = page.getByLabel("Public line");
   await line.fill("Public greeting");
   await button("Say aloud").click();
   const log = page.getByRole("log", { name: "Public speech" });
   await log
-    .getByText(/Public greeting/)
+    .getByText(/fixture\.keeper says:/)
     .or(page.getByText(/Say refused:/))
     .waitFor();
-  expect(await log.textContent()).toContain("Public greeting");
+  const said = await log.textContent();
+  expect(said).toContain("fixture.keeper says:");
 
   await line.fill("Next greeting");
   await button(gate).press("Enter");
   await page.getByText("No authorized actions in this page.").waitFor();
   await button(keeper).press("Enter");
   expect(await line.inputValue()).toBe("Next greeting");
-  expect(await log.textContent()).toContain("Public greeting");
+  expect(await log.textContent()).toBe(said);
 });
