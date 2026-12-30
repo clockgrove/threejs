@@ -66,15 +66,6 @@ async function advance(retry = true) {
 
 beforeAll(async () => {
   world = await startLocalWorld({ shellPort: await reserveShellPort(), seed: "history" });
-  await advance();
-  const { body } = await runtimeRequest(
-    world,
-    "/v1/runtime/entity",
-    { version: 1, ...world.scope, objectId: keeper },
-    world.player.credential,
-  );
-  decision = body.history.actions.find((action) => action.decision);
-  expect(decision).toBeDefined();
   const previous = process.env.CLOCKGROVE_WORLD_SHELL;
   process.env.CLOCKGROVE_WORLD_SHELL = path.join(root, "worlds/fixture/reference/shell.json");
   try {
@@ -103,6 +94,19 @@ async function expectNonEmptyResult(page, expected) {
 
 let decision;
 
+async function ensureFirstDecision() {
+  if (decision) return;
+  await advance();
+  const { body } = await runtimeRequest(
+    world,
+    "/v1/runtime/entity",
+    { version: 1, ...world.scope, objectId: keeper },
+    world.player.credential,
+  );
+  decision = body.history.actions.find((action) => action.decision);
+  expect(decision).toBeDefined();
+}
+
 async function select({ onTestFinished }, onCursor) {
   const page = await browser.newPage();
   onTestFinished(() => page.close());
@@ -129,7 +133,17 @@ async function select({ onTestFinished }, onCursor) {
   return { page, button, reads, why, opened, decision };
 }
 
+it("opens a decision recorded after an empty selection", async (context) => {
+  const { page, why, opened, reads } = await select(context);
+  await page.getByText("No authorized actions in this page.").waitFor();
+  await ensureFirstDecision();
+  await why();
+  await opened();
+  expect(reads).toEqual([undefined, undefined]);
+});
+
 it("opens a first page decision without another entity request", async (context) => {
+  await ensureFirstDecision();
   const { why, opened, reads } = await select(context);
   await why();
   await opened();
@@ -138,6 +152,7 @@ it("opens a first page decision without another entity request", async (context)
 
 describe("paged history", () => {
   beforeAll(async () => {
+    await ensureFirstDecision();
     // Move the initial routine decision past the world's first history boundary.
     for (let i = 0; i < 10; i++) await advance();
   });
@@ -248,6 +263,7 @@ describe("paged history", () => {
 });
 
 it("keeps public speech and a draft across entity changes", async (context) => {
+  await ensureFirstDecision();
   const { page, button } = await select(context);
   const line = page.getByLabel("Public line");
   await line.fill("Public greeting");
