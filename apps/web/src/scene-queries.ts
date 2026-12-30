@@ -286,6 +286,15 @@ export function useWorldStatusQuery(
   );
   return query.data ?? (query.isError ? "unavailable" : undefined);
 }
+
+export function emptyFeedMessage(
+  status: WorldStatus | "unavailable" | undefined,
+): string | undefined {
+  if (status === undefined) return "Events loading.";
+  if (status === "unavailable") return "Events unavailable.";
+  return status.feed.length === 0 ? "No recent events." : undefined;
+}
+
 export function useWhyQuery(session: SceneSession): WhyProjection {
   const queryKey = useReadKey(session, session.getWhyKey);
   const query = useQuery<RecordedWhy>({ queryKey, queryFn: skipToken }, session.queries);

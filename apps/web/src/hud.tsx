@@ -10,6 +10,7 @@ import { flashbackOpener } from "./flashback.js";
 import { Portrait } from "./portrait.js";
 import type { SceneSession } from "./scene-api.js";
 import type { LookedScene } from "./scene-look.js";
+import { emptyFeedMessage } from "./scene-queries.js";
 import { useEntityRail, useFeedSheet, useLiveTier, useSceneView } from "./scene-state.js";
 import { whyOpener } from "./why.js";
 import { attachFirstGesture, browserAudioHost, loadAudioIndex, WorldAudio } from "./world-audio.js";
@@ -208,6 +209,7 @@ export function MaterialFeed({
   readonly status: WorldStatus | "unavailable" | undefined;
   readonly scene: LivingScene;
 }) {
+  const message = emptyFeedMessage(status);
   const open = useFeedSheet((sheet) => sheet.open);
   const toggle = useFeedSheet((sheet) => sheet.toggle);
   const select = useSceneView((view) => view.select);
@@ -220,9 +222,7 @@ export function MaterialFeed({
         {open ? "Collapse event feed" : "Open event feed"}
       </button>
       <ol id="rw-feed-items" hidden={!open}>
-        {status === undefined && <li>Events loading.</li>}
-        {status === "unavailable" && <li>Events unavailable.</li>}
-        {typeof status === "object" && status.feed.length === 0 && <li>No recent events.</li>}
+        {message && <li>{message}</li>}
         {typeof status === "object" &&
           status.feed.map((item) => {
             const objectId = item.objectId;
