@@ -21,6 +21,7 @@ export default defineConfig({
       "tests/e2e/arrival-truth.journey.browser.test.mjs",
       "tests/e2e/conversation-selection.journey.browser.test.mjs",
       "tests/e2e/conversation-states.journey.browser.test.mjs",
+      "tests/e2e/event-status.journey.browser.test.mjs",
       "tests/e2e/research.journey.browser.test.mjs",
       "tests/e2e/world-cues.journey.browser.test.mjs",
       // A scripted event reaches the captions, the live region and speech as a perception (issue 100).

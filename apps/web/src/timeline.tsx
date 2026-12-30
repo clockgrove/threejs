@@ -4,6 +4,7 @@ import { flashbackOpener } from "./flashback.js";
 import { focusWhenPresent } from "./focus.js";
 import { CATEGORY_LABELS, eventTime } from "./hud.js";
 import type { SceneSession } from "./scene-api.js";
+import { emptyFeedMessage } from "./scene-queries.js";
 import { useEntityRail, useSceneView } from "./scene-state.js";
 import { whyOpener } from "./why.js";
 
@@ -71,7 +72,7 @@ export function Timeline({
       </dl>
       <h3>Recent material events</h3>
       {!item ? (
-        <p>{status === undefined ? "Events loading." : "No recent events."}</p>
+        <p>{emptyFeedMessage(status)}</p>
       ) : (
         <>
           <p id="rw-timeline-event">{describe(index)}</p>
