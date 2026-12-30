@@ -155,6 +155,8 @@ export interface RendererContentInstance {
   readonly occluders?: readonly RendererContentOccluder[];
   /** Register textures hidden inside deferred shader callbacks for accounting and retirement. */
   readonly textures?: readonly THREE.Texture[];
+  /** With motion reduced, an unchanged frame input guarantees an unchanged picture. */
+  readonly staticWhenReduced?: boolean;
   /** Update only owned objects. Use absolute time, including zero when motion is reduced. */
   readonly update: (frame: RendererContentFrame) => void;
   /** Retire external resources; renderer disposes root geometries, materials, textures and skeletons. */

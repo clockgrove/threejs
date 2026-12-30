@@ -155,6 +155,7 @@ export function fixtureContent(options: { failure?: string; workMs?: number; lig
             ]
           : undefined,
         shadows: options.lighting,
+        staticWhenReduced: true,
         update(frame) {
           if (options.failure === "update") throw new Error("Fixture update failure");
           diagnostics.updates++;
