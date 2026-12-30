@@ -1,6 +1,6 @@
 name: CI
 
-# The fast tier, on every pull request and merge-queue entry: licence metadata (REUSE 3.3), then,
+# The fast tier, on every pull request, merge-queue entry and push to main: licence metadata (REUSE 3.3), then,
 # with the Git LFS art checked out, Assetgrove's own checks of the fixture world's hand-off (the
 # atlas against its sources and profile, and the asset library), and, against the published
 # @clockgrove/client SDK, `pnpm check` (Biome, type-check, browser import boundaries, the production
@@ -10,6 +10,8 @@ name: CI
 on:
   pull_request:
   merge_group:
+  push:
+    branches: [main]
 
 concurrency:
   group: ci-${{ github.ref }}
