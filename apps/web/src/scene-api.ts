@@ -709,11 +709,51 @@ export class SceneSession {
     const scope = this.getSnapshot().scope;
     const credential = this.credential;
     if (!scope || !credential) throw new ApiRefusal(401);
-    return this.world.readEntity(
+    const intent = this.intent;
+    return this.readHistory(
       credential,
-      { ...scope, objectId, ...(cursor ? { cursor } : {}) },
+      { version: 1, ...scope, objectId, ...(cursor ? { cursor } : {}) },
       new AbortController().signal,
+      () => intent === this.intent,
     );
+  }
+
+  private async readHistory(
+    credential: CredentialProvider,
+    request: EntitySelectionRequest,
+    signal: AbortSignal,
+    current: () => boolean,
+    shouldReturnHead?: (page: EntitySelection) => boolean,
+  ): Promise<EntitySelection> {
+    const { cursor, ...latest } = request;
+    const read = (page: EntitySelectionRequest) => this.world.readEntity(credential, page, signal);
+    try {
+      try {
+        return await read(request);
+      } catch (error) {
+        if (
+          !cursor ||
+          !(error instanceof ApiRefusal) ||
+          error.status !== 409 ||
+          error.reason !== "selection_unavailable" ||
+          !current() ||
+          signal.aborted
+        )
+          throw error;
+        // Commits invalidate the revision, but cannot change history below this boundary.
+        // Refresh once per page so a busy world cannot keep the search here forever.
+        const head = await read(latest);
+        if (!current() || signal.aborted) throw error;
+        if (shouldReturnHead?.(head)) return head;
+        return await read({
+          ...latest,
+          cursor: { ...cursor, observedRevision: head.history.observedRevision },
+        });
+      }
+    } catch (error) {
+      if (current() && !signal.aborted) this.refuseAuthorization(error);
+      throw error;
+    }
   }
   async inspectActivations(
     actorId: ObjectId,
@@ -868,38 +908,69 @@ export class SceneSession {
     });
   }
   /**
-   * Opens Why on the entity's newest recorded decision (an action flagged `decision`), paging back
-   * through its history from the loaded page until one is found or the history ends. Answers
-   * whether one was found.
+   * Search from the newest page without replacing the selection shown in the rail.
    */
-  async explainNewestDecision(selection: EntitySelection): Promise<boolean> {
+  async explainNewestDecision(
+    selection: EntitySelection,
+  ): Promise<"found" | "none" | "unavailable" | "superseded"> {
     const scope = this.getSnapshot().scope;
     const credential = this.credential;
     const intent = this.intent;
     const selectionIntent = this.selectionIntent;
-    let page = selection;
-    for (;;) {
-      const decision = page.history.actions.find((action) => action.decision === true);
-      if (decision) {
-        // A superseded selection or world opens nothing.
-        if (intent !== this.intent || selectionIntent !== this.selectionIntent) return false;
-        this.trace({ commandId: decision.commandId });
-        return true;
-      }
-      if (page.history.beforeSequence === null || !scope || !credential) return false;
-      page = await this.world.readEntity(
-        credential,
-        {
-          ...scope,
-          objectId: selection.objectId,
-          cursor: {
-            observedRevision: page.history.observedRevision,
-            beforeSequence: page.history.beforeSequence,
+    const current = () =>
+      intent === this.intent &&
+      selectionIntent === this.selectionIntent &&
+      selection.objectId === this.selected;
+    if (!current()) return "superseded";
+    if (!scope || !credential) return "unavailable";
+
+    const request = { version: 1, ...scope, objectId: selection.objectId } as const;
+    const signal = new AbortController().signal;
+    const newest = (page: EntitySelection) =>
+      page.history.actions.find((action) => action.decision);
+    try {
+      const [, , , , , , cursor] = this.selectionKey;
+      // A complete cached page has no cursor to signal that the world moved on.
+      const refresh = cursor || (selection.history.beforeSequence === null && !newest(selection));
+      let page = refresh ? await this.readHistory(credential, request, signal, current) : selection;
+      let head = page;
+      let restarted = false;
+      while (current()) {
+        const decision = newest(page);
+        if (decision) {
+          this.trace({ commandId: decision.commandId });
+          return "found";
+        }
+        const { observedRevision, beforeSequence } = page.history;
+        if (beforeSequence === null) return "none";
+        page = await this.readHistory(
+          credential,
+          { ...request, cursor: { observedRevision, beforeSequence } },
+          signal,
+          current,
+          (fresh) => {
+            if (newest(fresh)) return true;
+            // If an entire page arrived, resuming at the old boundary could skip a decision.
+            const boundary = fresh.history.beforeSequence;
+            const covered =
+              head.history.actions[0]?.partitionSequence ?? head.history.beforeSequence;
+            head = fresh;
+            return boundary !== null && covered !== null && BigInt(boundary) > BigInt(covered);
           },
-        },
-        new AbortController().signal,
-      );
+        );
+        if (newest(page)) continue;
+        if (page === head) {
+          if (restarted) return "unavailable";
+          restarted = true;
+        } else {
+          const next = page.history.beforeSequence;
+          if (next !== null && BigInt(next) >= BigInt(beforeSequence)) return "unavailable";
+        }
+      }
+    } catch {
+      return current() ? "unavailable" : "superseded";
     }
+    return "superseded";
   }
   /**
    * Issue 273: reads the selected entity's marks once per selection key (`key`, if still current), when the selection panel
@@ -995,11 +1066,16 @@ export class SceneSession {
       await this.queries.fetchQuery({
         queryKey: this.selectionKey,
         staleTime: 0,
-        queryFn: ({ signal }) => this.world.readEntity(credential, request, signal),
+        queryFn: ({ signal }) =>
+          this.readHistory(
+            credential,
+            request,
+            signal,
+            () => selectionIntent === this.selectionIntent && intent === this.intent,
+          ),
       });
-    } catch (error) {
-      if (selectionIntent !== this.selectionIntent || intent !== this.intent) return;
-      this.refuseAuthorization(error);
+    } catch {
+      // The query exposes the failure to the selection panel.
     }
   }
   private dispatch(event: SceneStateProjectionEvent): void {
