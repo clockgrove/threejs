@@ -65,8 +65,10 @@ export function InteractionCard({
     else if (kind === "history" || kind === "remember") focusSection("rw-recent-actions");
     else if (kind === "why" && selection?.objectId === entityId) {
       whyOpener.current = opener;
-      const found = await session.explainNewestDecision(selection).catch(() => false);
-      if (!found) return setNote("No recorded decision in this entity's history.");
+      const result = await session.explainNewestDecision(selection);
+      if (result === "superseded") return;
+      if (result === "unavailable") return setNote("History unavailable. Try again.");
+      if (result === "none") return setNote("No recorded decision in this entity's history.");
       focusSection("rw-recorded-why");
     }
   };

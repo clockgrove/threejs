@@ -84,7 +84,7 @@ export function EntityRail({
         </dl>
       )}
       {open && selected && (
-        <InteractionCard session={session} entityId={selected} summary={summary} />
+        <InteractionCard key={selected} session={session} entityId={selected} summary={summary} />
       )}
       {open && <EntitySelectionPanel session={session} selected={selected} current={current} />}
     </section>
