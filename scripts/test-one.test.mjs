@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdtempDisposableSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 
@@ -14,9 +15,17 @@ function run(...args) {
 }
 
 function passes(file, ...options) {
-  const { status, stdout, stderr } = run(file, ...options, "--reporter=json");
+  using dir = mkdtempDisposableSync(path.join(tmpdir(), "test-one-"));
+  const output = path.join(dir.path, "result.json");
+  const { status, stdout, stderr } = run(
+    file,
+    ...options,
+    "--reporter=json",
+    "--outputFile",
+    output,
+  );
   assert.equal(status, 0, stdout + stderr);
-  const report = JSON.parse(stdout);
+  const report = JSON.parse(readFileSync(output, "utf8"));
   assert.deepEqual(
     report.testResults.map((result) => result.name),
     [path.resolve(file)],
