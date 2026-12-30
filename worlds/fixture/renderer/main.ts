@@ -113,7 +113,7 @@ const api = {
     else internal().renderer.render(internal().scene, internal().camera);
     return internal().renderer.domElement.toDataURL("image/png");
   },
-  setContentAnchor(x: number, y: number) { diagnostics.setAnchor(x, y); },
+  setContentAnchor(x: number, y: number) { diagnostics.setAnchor(x, y); internal().dirty = true; },
   select(objectId?: string) { adapter.setSelection(objectId as any); },
   /** Draw a committed wire projection (decoded as the client decodes it) in place of the scene. */
   load(value: unknown) {
@@ -138,7 +138,7 @@ const api = {
       ({ ...entity, pose: { ...entity.pose, coordinates } })) };
     adapter.loadSnapshot(snapshot);
   },
-  setModelAnchor(x: number, y: number) { diagnostics.setModelAnchor(x, y); },
+  setModelAnchor(x: number, y: number) { diagnostics.setModelAnchor(x, y); internal().dirty = true; },
   setDepthEnabled(enabled: boolean) {
     if (!diagnostics.sprite) return;
     diagnostics.sprite.material.depthNode = enabled

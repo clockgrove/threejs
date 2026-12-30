@@ -977,7 +977,9 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
       // Validates lights, contacts and occluders once per update, and fails content_contract.
       this.syncContentLighting();
       this.updateTextureBytes();
-      return true;
+      // Snapshot, tier and motion changes already invalidate the picture. Keep updating and
+      // validating at time zero, but let a static scene retain its last draw between changes.
+      return !this.content || !this.reducedMotion || !instance.staticWhenReduced;
     } catch {
       this.failContent("content_update");
       return true;

@@ -377,7 +377,10 @@ Each update receives a fresh read-only frame value: `backend`, `qualityTier`, `r
 time instead of accumulating independent deltas. Clock and weather remain renderer inputs read
 from the loaded committed projection; content cannot mutate them. The renderer's frame cadence,
 p95 sampling and automatic tier changes include content work, including under reduced motion. `metrics.contentUpdateMs` records
-update cost, while `textureBytes` includes content textures alongside render targets; atlas pages count
+update cost. Content whose picture depends only on the frame inputs can declare
+`staticWhenReduced: true`. Updates still run at time zero, but the renderer can reuse the previous
+draw until the scene changes. Leave this unset for independently changing content.
+`textureBytes` includes content textures alongside render targets; atlas pages count
 in `atlasTextureBytes`.
 
 Stable failures are `content_load`, `content_contract`, `content_update` and `content_draw`.

@@ -14,6 +14,7 @@
     "test": "pnpm -r run test",
     "build": "pnpm -r run build",
     "test:browser": "vitest run --config tests/ci/vitest.browser.config.ts",
+    "test:one": "node scripts/test-one.mjs",
     "dev:world": "node scripts/dev-world.mjs",
     "capture:world": "node scripts/capture-world.mjs"
   },

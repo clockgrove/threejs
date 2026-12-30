@@ -42,6 +42,8 @@ These rules apply to human and agent contributors alike. [README.md](README.md) 
 
 ## Tests
 
+- Run one test from the root with `pnpm test:one apps/web/test/boundaries.test.mjs -t "rejects private"` (prefix browser journeys with `CI=true`).
+
 - Keep only tests that prove a behaviour a person can see or rely on, through the real path. No fakes of GitHub or of the engine's services, no duplicate coverage.
 - No test file runs longer than 60 s (`scripts/test-file-limit.mjs`, loaded by every test config).
 - Pull requests run the fast tier: `pnpm check`, `pnpm test`, `reuse lint` and the `assetgrove` checks (`.github/workflows/ci.yml`). Browser journeys need PostgreSQL 18 with pgvector and the pinned Chromium; they live only in `tests/ci/vitest.browser.config.ts` (`scripts/check-browser-tests.mjs` refuses Playwright anywhere else) and run in `.github/workflows/browser.yml`: nightly, on dispatch, and on a pull request labelled `browser`.
