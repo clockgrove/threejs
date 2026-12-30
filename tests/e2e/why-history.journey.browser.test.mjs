@@ -85,14 +85,14 @@ afterAll(async () => {
   if (world) expect(await world.stop()).toBe(0);
 });
 
-async function select({ onTestFinished }, { entity = keeper, full = false, onCursor } = {}) {
+async function select({ onTestFinished }, { full = false, onCursor } = {}) {
   const page = await browser.newPage();
   onTestFinished(() => page.close());
   const reads = [];
   let decision;
   await page.route("**/v1/runtime/entity", async (route) => {
     const { cursor, objectId } = route.request().postDataJSON();
-    if (objectId !== entity) return route.continue();
+    if (objectId !== keeper) return route.continue();
     reads.push(cursor);
     if (cursor) {
       const status = await onCursor?.();
@@ -117,12 +117,11 @@ async function select({ onTestFinished }, { entity = keeper, full = false, onCur
     }
     await route.fulfill({ response, json });
   });
-  page.setDefaultTimeout(6000);
   await page.goto(shell.url + worldRoute(world.scope));
   await page.getByLabel("Local session credential").fill(world.player.credential);
   const button = (name) => page.getByRole("button", { name, exact: true });
   await button("Sign in").click();
-  await button(entity).press("Enter");
+  await button(keeper).press("Enter");
   await page.getByText("Recent authorized actions", { exact: true }).waitFor();
   const why = () => button("Why").click();
   const opened = () =>
@@ -169,11 +168,17 @@ it("clears the observation on refused history", async (context) => {
 });
 
 it("reports only exhausted history as empty", async (context) => {
-  const { page, why, reads } = await select(context, { entity: "fixture.cedar" });
-  await advance();
+  // A different 409 is a failure, not evidence of either a moved revision or an empty history.
+  const { page, why, button, reads } = await select(context, { onCursor: () => 409 });
+  await why();
+  await page.getByText(unavailable, { exact: true }).waitFor();
+  expect(reads).toHaveLength(2);
+  await button(gate).press("Enter");
+  await page.getByText("No authorized actions in this page.").waitFor();
+  expect(await page.getByText(unavailable).count()).toBe(0);
+  expect(await page.getByText(empty).count()).toBe(0);
   await why();
   await page.getByText(empty, { exact: true }).waitFor();
-  expect(reads).toHaveLength(4);
 });
 
 it("leaves a replacement entity alone after a delayed failure", async (context) => {
