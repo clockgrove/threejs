@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
 import { expect, it } from "vitest";
@@ -62,6 +63,57 @@ function instrument() {
   };
 }
 
+// Vary only the presentation the client receives. The fixture normally also plays eat on arrival.
+function cuePresentation(mode) {
+  const records = JSON.parse(
+    readFileSync(path.join(root, "worlds/fixture/reference/presentations.json"), "utf8"),
+  );
+  const { presentation } = records.presentations[0];
+  if (mode === "with footsteps") {
+    presentation.audio.events = presentation.audio.events.filter(({ event }) => event !== "eat");
+  } else {
+    delete presentation.audio;
+    presentation.cues = presentation.cues.filter(
+      ({ cue, sound }) => !sound || (mode === "cue alone" && cue === "sound"),
+    );
+  }
+  return {
+    name: "cue-presentation",
+    config: () => ({ define: { __WORLD_PRESENTATION__: JSON.stringify(records) } }),
+  };
+}
+
+it.each([
+  ["shows Mute sound for a cue alone", "cue alone", 1],
+  ["omits Mute sound for a silent presentation", "silent", 0],
+])("%s", async (_, mode, count) => {
+  const exitCode = await withLocalWorld({ seed: "cue-control" }, async (world) => {
+    const shell = await serveShell(world, { plugins: [cuePresentation(mode)] });
+    let browser;
+    try {
+      browser = await chromium.launch({ headless: true, args: ARGS });
+      const page = await browser.newPage();
+      const manifests = [];
+      page.on("request", (request) => {
+        const { pathname } = new URL(request.url());
+        if (pathname.endsWith("/audio.json")) manifests.push(pathname);
+      });
+      await page.goto(`${shell.url}${worldRoute(world.scope)}`);
+      await page.getByLabel("Local session credential").fill(world.player.credential);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.getByText(/^Arrival: scene ready at revision \d+\.$/u).waitFor();
+      const button = page.getByRole("button", { name: "Mute sound", exact: true });
+      if (count) await button.waitFor();
+      expect(await button.count()).toBe(count);
+      expect([...new Set(manifests)]).toEqual(count ? ["/manifests/fixture-eat/audio.json"] : []);
+    } finally {
+      await browser?.close();
+      await shell.close();
+    }
+  });
+  expect(exitCode).toBe(0);
+});
+
 // Acceptance 3: a weather change the owner commits with a declared sound effect reaches the player's
 // scene as a particle cue and a sound cue at the same pose; the renderer draws the pack's rain
 // particles there and the audio plays the pack's bound clip through a panner placed there.
@@ -73,6 +125,7 @@ it("draws a particle cue and plays a positioned sound cue from a local world", a
     try {
       shell = await serveShell(world, {
         plugins: [
+          cuePresentation("with footsteps"),
           {
             name: "expose-scene-adapter",
             transform(code, id) {

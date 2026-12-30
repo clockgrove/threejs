@@ -38,8 +38,8 @@ export interface AudioIndex {
   readonly assets: Readonly<Record<string, AudioAsset>>;
   readonly variantSets: Readonly<Record<string, readonly string[]>>;
   /**
-   * Each asset's highest declared priority across the world's presentations: an event's priority
-   * for its clip or variant-set members, +Infinity for a soundtrack. Orders decoding.
+   * Each asset's highest declared priority across the world's presentations: the cue or event
+   * priority for a clip or variant-set member, +Infinity for a soundtrack. Orders decoding.
    */
   readonly priorities: Readonly<Record<string, number>>;
 }
@@ -97,45 +97,49 @@ function audioAsset(manifest: AudioManifest): AudioAsset {
   };
 }
 
+/** Merge the declared or currently projected sounds, keeping each clip's highest rank. */
+function rankSounds(
+  priorities: Map<string, number>,
+  soundtrack: { readonly assetId: string } | undefined,
+  events: readonly Pick<SceneSoundCue, "assetId" | "variantSet" | "priority">[],
+  variantSets: AudioIndex["variantSets"],
+  bindings: AudibleScene["cueBindings"],
+): void {
+  const raise = (id: string, priority: number) =>
+    priorities.set(id, Math.max(priorities.get(id) ?? -Infinity, priority));
+  if (soundtrack) raise(soundtrack.assetId, Infinity);
+  for (const event of events) {
+    if (event.assetId !== undefined) raise(event.assetId, event.priority);
+    if (event.variantSet !== undefined)
+      for (const id of variantSets[event.variantSet] ?? []) raise(id, event.priority);
+  }
+  for (const { sound } of bindings ?? []) if (sound) raise(sound.assetId, sound.priority);
+}
+
 /**
- * The world's audio: every sound its presentations name (soundtracks, event clips, variant-set
- * members), each read from its hand-off manifest at `/manifests/<assetId>/audio.json`. Undefined
- * (no audio) when the presentations name no sound or any manifest is missing or malformed.
+ * Read one hand-off manifest per sound. No sounds or any missing or malformed manifest
+ * leaves the world without audio.
  */
 export async function loadAudioIndex(
   presentations: readonly Pick<WorldPresentation, "presentation">[],
   fetcher: typeof fetch = fetch,
 ): Promise<AudioIndex | undefined> {
-  const audios = presentations.flatMap(({ presentation }) =>
-    presentation.audio ? [presentation.audio] : [],
-  );
   const variantSets: Record<string, readonly string[]> = {};
-  const priorities: Record<string, number> = {};
-  const raise = (id: string, priority: number) => {
-    priorities[id] = Math.max(priorities[id] ?? -Infinity, priority);
-  };
-  const ids = new Set<string>();
-  for (const audio of audios) {
-    for (const [subject, members] of Object.entries(audio.variantSets ?? {})) {
+  const priorities = new Map<string, number>();
+  for (const {
+    presentation: { audio, cues },
+  } of presentations) {
+    for (const [subject, members] of Object.entries(audio?.variantSets ?? {})) {
       variantSets[subject] = members;
-      for (const id of members) ids.add(id);
+      // Even members no event selects belong to the index, ranked last.
+      for (const id of members) if (!priorities.has(id)) priorities.set(id, -Infinity);
     }
-    if (audio.soundtrack) {
-      ids.add(audio.soundtrack.assetId);
-      raise(audio.soundtrack.assetId, Infinity);
-    }
-    for (const event of audio.events) {
-      if (event.assetId !== undefined) {
-        ids.add(event.assetId);
-        raise(event.assetId, event.priority);
-      }
-      for (const id of audio.variantSets?.[event.variantSet ?? ""] ?? []) raise(id, event.priority);
-    }
+    rankSounds(priorities, audio?.soundtrack, audio?.events ?? [], audio?.variantSets ?? {}, cues);
   }
-  if (ids.size === 0) return undefined;
+  if (priorities.size === 0) return undefined;
   try {
     const manifests = await Promise.all(
-      [...ids].map(async (id) => {
+      [...priorities.keys()].map(async (id) => {
         const response = await fetcher(`/manifests/${id}/audio.json`);
         if (!response.ok) throw new Error(`audio: no manifest for ${id}`);
         const manifest = decodeAudioManifest(await response.json(), `manifests/${id}/audio.json`);
@@ -144,7 +148,7 @@ export async function loadAudioIndex(
       }),
     );
     const assets = Object.fromEntries(manifests.map((m) => [m.assetId, audioAsset(m)]));
-    return { tiers: AUDIO_TIERS, assets, variantSets, priorities };
+    return { tiers: AUDIO_TIERS, assets, variantSets, priorities: Object.fromEntries(priorities) };
   } catch {
     return undefined;
   }
@@ -511,27 +515,21 @@ export class WorldAudio {
 
   /**
    * Keeps, greedily by priority (the soundtrack first, then the highest of a live cue's and the
-   * index's declared event priorities, then id), the clips that fit the tier's `decodedBytes`;
+   * index's declared priorities, then id), the clips that fit the tier's `decodedBytes`;
    * decodes the kept ones not yet decoded and evicts decoded ones that no longer fit. Clips bound
-   * to no event come last.
+   * to no event or cue come last.
    */
   private decodePass(): Promise<void>[] {
     const priority = new Map<string, number>(Object.entries(this.index.priorities));
-    const want = (id: string, p: number) =>
-      priority.set(id, Math.max(priority.get(id) ?? -Infinity, p));
     const audio = this.latest?.audio;
-    for (const cue of audio?.cues ?? []) {
-      const ids = cue.assetId
-        ? [cue.assetId]
-        : (this.index.variantSets[cue.variantSet ?? ""] ?? []);
-      for (const id of ids) want(id, cue.priority);
-    }
-    for (const binding of this.latest?.cueBindings ?? [])
-      if (binding.sound) want(binding.sound.assetId, binding.sound.priority);
-    if (audio?.soundtrack) {
-      this.soundtrackId = audio.soundtrack.assetId;
-      want(this.soundtrackId, Infinity);
-    }
+    if (audio?.soundtrack) this.soundtrackId = audio.soundtrack.assetId;
+    rankSounds(
+      priority,
+      audio?.soundtrack,
+      audio?.cues ?? [],
+      this.index.variantSets,
+      this.latest?.cueBindings,
+    );
     const rank = (id: string) => priority.get(id) ?? -Infinity;
     const order = Object.keys(this.index.assets).sort((a, b) =>
       rank(a) === rank(b) ? (a < b ? -1 : 1) : rank(b) > rank(a) ? 1 : -1,
