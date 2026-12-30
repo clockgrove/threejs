@@ -930,7 +930,9 @@ export class SceneSession {
       page.history.actions.find((action) => action.decision);
     try {
       const [, , , , , , cursor] = this.selectionKey;
-      let page = cursor ? await this.readHistory(credential, request, signal, current) : selection;
+      // A complete cached page has no cursor to signal that the world moved on.
+      const refresh = cursor || (selection.history.beforeSequence === null && !newest(selection));
+      let page = refresh ? await this.readHistory(credential, request, signal, current) : selection;
       let head = page;
       let restarted = false;
       while (current()) {
