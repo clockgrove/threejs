@@ -1,7 +1,12 @@
 import { type AudioManifest, decodeAudioManifest } from "@clockgrove/asset-formats";
 import type { SceneTransientCue } from "@clockgrove/client";
 import { CueGate, cueBinding, cuePose } from "./scene-cues.js";
-import type { LookedScene, SceneSoundCue, WorldPresentation } from "./scene-look.js";
+import {
+  type LookedScene,
+  resolveEventSound,
+  type SceneSoundCue,
+  type WorldPresentation,
+} from "./scene-look.js";
 
 /** What the audio reads of a looked scene: its cues and cue bindings, its time and where its entities stand. */
 export type AudibleScene = Pick<
@@ -36,7 +41,6 @@ export interface AudioAsset {
 export interface AudioIndex {
   readonly tiers: Record<AudioTier, { readonly voices: number; readonly decodedBytes: number }>;
   readonly assets: Readonly<Record<string, AudioAsset>>;
-  readonly variantSets: Readonly<Record<string, readonly string[]>>;
   /**
    * Each asset's highest declared priority across the world's presentations: the cue or event
    * priority for a clip or variant-set member, +Infinity for a soundtrack. Orders decoding.
@@ -101,8 +105,7 @@ function audioAsset(manifest: AudioManifest): AudioAsset {
 function rankSounds(
   priorities: Map<string, number>,
   soundtrack: { readonly assetId: string } | undefined,
-  events: readonly Pick<SceneSoundCue, "assetId" | "variantSet" | "priority">[],
-  variantSets: AudioIndex["variantSets"],
+  events: readonly Pick<SceneSoundCue, "assetId" | "variants" | "priority">[],
   bindings: AudibleScene["cueBindings"],
 ): void {
   const raise = (id: string, priority: number) =>
@@ -110,8 +113,7 @@ function rankSounds(
   if (soundtrack) raise(soundtrack.assetId, Infinity);
   for (const event of events) {
     if (event.assetId !== undefined) raise(event.assetId, event.priority);
-    if (event.variantSet !== undefined)
-      for (const id of variantSets[event.variantSet] ?? []) raise(id, event.priority);
+    for (const id of event.variants ?? []) raise(id, event.priority);
   }
   for (const { sound } of bindings ?? []) if (sound) raise(sound.assetId, sound.priority);
 }
@@ -124,17 +126,20 @@ export async function loadAudioIndex(
   presentations: readonly Pick<WorldPresentation, "presentation">[],
   fetcher: typeof fetch = fetch,
 ): Promise<AudioIndex | undefined> {
-  const variantSets: Record<string, readonly string[]> = {};
   const priorities = new Map<string, number>();
   for (const {
     presentation: { audio, cues },
   } of presentations) {
-    for (const [subject, members] of Object.entries(audio?.variantSets ?? {})) {
-      variantSets[subject] = members;
+    for (const members of Object.values(audio?.variantSets ?? {})) {
       // Even members no event selects belong to the index, ranked last.
       for (const id of members) if (!priorities.has(id)) priorities.set(id, -Infinity);
     }
-    rankSounds(priorities, audio?.soundtrack, audio?.events ?? [], audio?.variantSets ?? {}, cues);
+    rankSounds(
+      priorities,
+      audio?.soundtrack,
+      audio?.events.map((event) => resolveEventSound(audio, event)) ?? [],
+      cues,
+    );
   }
   if (priorities.size === 0) return undefined;
   try {
@@ -148,7 +153,7 @@ export async function loadAudioIndex(
       }),
     );
     const assets = Object.fromEntries(manifests.map((m) => [m.assetId, audioAsset(m)]));
-    return { tiers: AUDIO_TIERS, assets, variantSets, priorities: Object.fromEntries(priorities) };
+    return { tiers: AUDIO_TIERS, assets, priorities: Object.fromEntries(priorities) };
   } catch {
     return undefined;
   }
@@ -210,7 +215,6 @@ function* firings(cue: SceneSoundCue, after: bigint, upTo: bigint): Generator<bi
 export function soundsBetween(
   previous: AudibleScene | undefined,
   next: AudibleScene,
-  index: AudioIndex,
   lastPick: Map<string, string>,
 ): FiredSound[] {
   if (!previous || !next.audio) return [];
@@ -227,9 +231,8 @@ export function soundsBetween(
   const fired: FiredSound[] = [];
   for (const { cue, at } of raw) {
     let assetId = cue.assetId;
-    if (assetId === undefined && cue.variantSet !== undefined) {
-      const members = index.variantSets[cue.variantSet];
-      if (!members?.length) continue;
+    if (assetId === undefined && cue.variants?.length) {
+      const members = cue.variants;
       const key = `${cue.objectId}\0${cue.event}`;
       const pool = members.length > 1 ? members.filter((m) => m !== lastPick.get(key)) : members;
       assetId = pool[fnv1a(`${key}\0${at}`) % pool.length];
@@ -446,7 +449,7 @@ export class WorldAudio {
     const previous = this.previous;
     this.previous = projection;
     this.latest = projection;
-    const sounds = soundsBetween(previous, projection, this.index, this.lastPick);
+    const sounds = soundsBetween(previous, projection, this.lastPick);
     const { context } = this;
     if (!context) return;
     const now = context.currentTime;
@@ -523,13 +526,7 @@ export class WorldAudio {
     const priority = new Map<string, number>(Object.entries(this.index.priorities));
     const audio = this.latest?.audio;
     if (audio?.soundtrack) this.soundtrackId = audio.soundtrack.assetId;
-    rankSounds(
-      priority,
-      audio?.soundtrack,
-      audio?.cues ?? [],
-      this.index.variantSets,
-      this.latest?.cueBindings,
-    );
+    rankSounds(priority, audio?.soundtrack, audio?.cues ?? [], this.latest?.cueBindings);
     const rank = (id: string) => priority.get(id) ?? -Infinity;
     const order = Object.keys(this.index.assets).sort((a, b) =>
       rank(a) === rank(b) ? (a < b ? -1 : 1) : rank(b) > rank(a) ? 1 : -1,

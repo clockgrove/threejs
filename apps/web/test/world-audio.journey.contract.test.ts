@@ -131,12 +131,13 @@ function viaPatch(previous: SceneProjection, next: SceneProjection): SceneProjec
 }
 /** The (moment, event, asset) list a client replaying `steps` in order hears. */
 function heard(steps: SceneProjection[]) {
-  const index = baseIndex;
   const lastPick = new Map<string, string>();
   return steps.flatMap((next, i) =>
-    soundsBetween(i === 0 ? undefined : look(steps[i - 1]!), look(next), index, lastPick).map(
-      (s) => [s.at, s.event, s.assetId],
-    ),
+    soundsBetween(i === 0 ? undefined : look(steps[i - 1]!), look(next), lastPick).map((s) => [
+      s.at,
+      s.event,
+      s.assetId,
+    ]),
   );
 }
 
@@ -345,6 +346,79 @@ it("loops the soundtrack at its manifest's loop points in the rendition the brow
   });
 });
 
+const footsteps = ["fixture-footstep-1", "fixture-footstep-2", "fixture-footstep-3"];
+const eatSteps = ["fixture-eat", "fixture-eat", "fixture-eat"];
+
+async function walkingWorld(second: boolean, reversed: boolean) {
+  const fixture = presentations[0]!;
+  // Direct transient bindings also rank eat and footstep-1 independently of walking.
+  const first = { ...fixture, presentation: { ...fixture.presentation, cues: [] } };
+  const { pack, audio } = first.presentation;
+  if (!audio) throw new Error("missing fixture audio");
+  const other = {
+    ...first,
+    presentation: {
+      ...first.presentation,
+      pack: { ...pack, id: "clockgrove.other-hall" },
+      audio: { ...audio, variantSets: { "fixture-footstep": ["fixture-eat"] } },
+    },
+  };
+  const records = reversed ? [other, first] : [first, other];
+  const index = await loadAudioIndex(records, readManifest);
+  if (!index) throw new Error("missing audio");
+  const installed = second ? other.presentation.pack : pack;
+  return {
+    index,
+    scene: (ms: bigint) => lookScene({ ...projection(ms), pack: installed }, records),
+  };
+}
+
+it.each([
+  { name: "first", second: false, expected: footsteps },
+  { name: "second", second: true, expected: eatSteps },
+])("$name pack walk in either order", async ({ second, expected }) => {
+  for (const reversed of [false, true]) {
+    const { index, scene } = await walkingWorld(second, reversed);
+    const r = rig({ index });
+    r.audio.present(scene(0n));
+    await r.audio.start();
+    for (const ms of [400n, 800n, 1200n]) r.audio.present(scene(ms));
+    expect(r.heardAssets()).toEqual(expected);
+  }
+});
+
+it("gives live step priority to the installed pack's members", async () => {
+  for (const second of [false, true]) {
+    for (const reversed of [false, true]) {
+      const { index, scene } = await walkingWorld(second, reversed);
+      // After music, fit either eat or all three steps. The other pack ranks
+      // above the installed pack until the live step raises its members to 10.
+      const priorities = Object.fromEntries(footsteps.map((id) => [id, second ? 5 : 0]));
+      priorities["fixture-eat"] = second ? 0 : 5;
+      const low = { ...index.tiers.low, decodedBytes: 442_000 };
+      const r = rig({ index: { ...index, priorities, tiers: { ...index.tiers, low } } });
+      r.audio.present(scene(0n));
+      await r.audio.start();
+      expect(r.fetched.map((path) => path.split("/")[1])).toEqual([
+        "fixture-soundtrack",
+        ...(second ? ["fixture-eat"] : footsteps),
+      ]);
+    }
+  }
+});
+
+it("keeps single pack picks on the exact step boundaries", async () => {
+  const r = rig();
+  r.audio.present(look(projection(0n)));
+  await r.audio.start();
+  for (const [i, ms] of [400n, 800n, 1200n].entries()) {
+    r.audio.present(look(projection(ms - 1n)));
+    expect(r.heardAssets()).toEqual(footsteps.slice(0, i));
+    r.audio.present(look(projection(ms)));
+    expect(r.heardAssets()).toEqual(footsteps.slice(0, i + 1));
+  }
+});
+
 it("plays footsteps on the 400 ms grid at the walker, then the eat sound once on arrival", async () => {
   const r = rig();
   const steps = [0n, 500n, 1300n, 1600n, 2000n].map((ms) => projection(ms));
@@ -436,7 +510,7 @@ it("decodes by declared event priority and evicts on a tier downgrade", async ()
   const ranked = rig({
     index: withIndex((i) => {
       i.tiers.low.decodedBytes = 410_000;
-      for (const id of i.variantSets["fixture-footstep"] ?? []) i.priorities[id] = 30;
+      for (const id of footsteps) i.priorities[id] = 30;
     }),
   });
   ranked.audio.present(look(projection(0n)));
@@ -536,7 +610,7 @@ it("cues move sounds from each movement and arrive sounds at a completed movemen
       ],
     }),
   );
-  const step = { event: "step", variantSet: "fixture-footstep", priority: 10, everyMs: 400 };
+  const step = { event: "step", variants: footsteps, priority: 10, everyMs: 400 };
   // Steps for every movement; the eat sound only where a seek-food movement completed at its target.
   expect(look(facts).audio).toEqual({
     soundtrack: { assetId: "fixture-soundtrack" },
