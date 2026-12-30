@@ -37,7 +37,7 @@ env:
   PENDULUM_NOTIFY: kirkmarple-clockgrove#318831919 # login#id: the id pins the account (setup writes it)
   PENDULUM_SETUP: corepack enable # the engine comes from npm (clockgrove, @clockgrove/client); no checkout
   PENDULUM_INSTALL: pnpm install --frozen-lockfile --ignore-scripts # auto (from the lockfile), none, or your own command
-  PENDULUM_VALIDATION: 'serial: pnpm check, pnpm test' # pnpm check includes the vite build
+  PENDULUM_VALIDATION: 'serial: pnpm check, pnpm test, pnpm test:one' # pnpm check includes the vite build
   PENDULUM_BUDGET_COMMAND: ""
   PENDULUM_REGENERATE: "" # writes the paths .gitattributes marks pendulum-generated, in place (docs/INSTALL.md, Generated files); empty: none
   PENDULUM_PROTECTED_PATHS: "" # setup runs no repository file
