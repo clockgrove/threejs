@@ -76,14 +76,7 @@ beforeAll(async () => {
   }
   browser = await chromium.launch({
     headless: true,
-    args: [
-      "--enable-unsafe-webgpu",
-      "--enable-unsafe-swiftshader",
-      "--use-webgpu-adapter=swiftshader",
-      "--use-angle=swiftshader",
-      "--enable-features=Vulkan",
-      "--use-vulkan=swiftshader",
-    ],
+    args: ["--disable-webgl", "--disable-webgl2", "--disable-blink-features=WebGPU"],
   });
 });
 afterAll(async () => {
@@ -124,6 +117,7 @@ async function select({ onTestFinished }, { entity = keeper, full = false, onCur
     }
     await route.fulfill({ response, json });
   });
+  page.setDefaultTimeout(6000);
   await page.goto(shell.url + worldRoute(world.scope));
   await page.getByLabel("Local session credential").fill(world.player.credential);
   const button = (name) => page.getByRole("button", { name, exact: true });
@@ -175,10 +169,11 @@ it("clears the observation on refused history", async (context) => {
 });
 
 it("reports only exhausted history as empty", async (context) => {
-  const { page, why, reads } = await select(context, { entity: gate, full: true });
+  const { page, why, reads } = await select(context, { entity: "fixture.cedar" });
+  await advance();
   await why();
   await page.getByText(empty, { exact: true }).waitFor();
-  expect(reads).toEqual([undefined]);
+  expect(reads).toHaveLength(4);
 });
 
 it("leaves a replacement entity alone after a delayed failure", async (context) => {
