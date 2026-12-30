@@ -569,9 +569,13 @@ const cue = (fields: Partial<SceneTransientCue> & Pick<SceneTransientCue, "kind"
   }) as SceneTransientCue;
 
 it("plays the isolated cue once after budgeting its clip ahead of footsteps", async () => {
-  const records = structuredClone(presentations) as Mutable<typeof presentations>;
-  const audio = records[0]!.presentation.audio!;
-  audio.events = audio.events.filter((event) => event.event !== "eat");
+  const record = presentations[0]!;
+  const { audio } = record.presentation;
+  if (!audio) throw new Error("missing fixture events");
+  const events = audio.events.filter((event) => event.event !== "eat");
+  const records = [
+    { ...record, presentation: { ...record.presentation, audio: { ...audio, events } } },
+  ];
   const index = await loadAudioIndex(records, readManifest);
   if (!index) throw new Error("missing audio");
   expect(index.priorities["fixture-eat"]).toBe(20);
@@ -594,8 +598,8 @@ it("plays the isolated cue once after budgeting its clip ahead of footsteps", as
 it.each([5, 35])(
   "reads a shared clip once and keeps the higher priority with cue priority %i",
   async (priority) => {
-    const records = structuredClone(presentations) as Mutable<typeof presentations>;
-    records[0]!.presentation.cues = [{ cue: "sound", sound: { assetId: "fixture-eat", priority } }];
+    const cues = [{ cue: "sound", sound: { assetId: "fixture-eat", priority } }] as const;
+    const records = [{ presentation: { ...presentations[0]!.presentation, cues } }];
     const reads: string[] = [];
     const index = await loadAudioIndex(records, async (input) => {
       reads.push(String(input));
@@ -607,10 +611,10 @@ it.each([5, 35])(
 );
 
 it("rejects unavailable sound manifests and skips a silent presentation", async () => {
-  const records = structuredClone(presentations) as Mutable<typeof presentations>;
-  const presentation = records[0]!.presentation;
-  delete presentation.audio;
-  presentation.cues = presentation.cues?.filter((binding) => !binding.sound) ?? [];
+  const { audio: _audio, cues, ...silent } = presentations[0]!.presentation;
+  const records = [
+    { presentation: { ...silent, cues: cues?.filter((binding) => !binding.sound) ?? [] } },
+  ];
   const reads: string[] = [];
   expect(
     await loadAudioIndex(records, async (input) => {
