@@ -2,6 +2,9 @@
 
 # Clockgrove for the browser
 
+[![CI](https://github.com/clockgrove/threejs/actions/workflows/ci.yml/badge.svg)](https://github.com/clockgrove/threejs/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 **A Three.js client for [Clockgrove](https://github.com/clockgrove/clockgrove) worlds: watch a persistent world live, talk to the people in it, and ask why anything happened.**
 
 A Clockgrove world keeps running whether or not anyone is watching. Rain fills the water bowl. An inhabitant gets wet, gets hungry, walks to the feeder. Every one of those facts comes from a deterministic simulation and is written to a journal, with its cause.
