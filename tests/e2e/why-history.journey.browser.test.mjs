@@ -85,6 +85,13 @@ afterAll(async () => {
   if (world) expect(await world.stop()).toBe(0);
 });
 
+// Fail on the false empty-history message as soon as it appears.
+async function expectNonEmptyResult(page, expected) {
+  const missing = page.getByText(empty, { exact: true });
+  await expected.or(missing).waitFor();
+  expect(await missing.isVisible(), empty).toBe(false);
+}
+
 async function select({ onTestFinished }, { full = false, onCursor } = {}) {
   const page = await browser.newPage();
   onTestFinished(() => page.close());
@@ -125,9 +132,10 @@ async function select({ onTestFinished }, { full = false, onCursor } = {}) {
   await page.getByText("Recent authorized actions", { exact: true }).waitFor();
   const why = () => button("Why").click();
   const opened = () =>
-    page
-      .getByRole("heading", { name: `Recorded Why: ${decision.commandId}`, exact: true })
-      .waitFor();
+    expectNonEmptyResult(
+      page,
+      page.getByRole("heading", { name: `Recorded Why: ${decision.commandId}`, exact: true }),
+    );
   return { page, button, reads, why, opened, decision };
 }
 
@@ -151,7 +159,7 @@ it("retries a temporary failure on the next press", async (context) => {
     onCursor: () => (++attempts === 1 ? 503 : undefined),
   });
   await why();
-  await page.getByText(unavailable, { exact: true }).waitFor();
+  await expectNonEmptyResult(page, page.getByText(unavailable, { exact: true }));
   await why();
   await opened();
   expect(await page.getByText(unavailable).count()).toBe(0);
@@ -160,7 +168,7 @@ it("retries a temporary failure on the next press", async (context) => {
 it("clears the observation on refused history", async (context) => {
   const { page, why } = await select(context, { onCursor: () => 403 });
   await why();
-  await page.getByLabel("Local session credential").waitFor();
+  await expectNonEmptyResult(page, page.getByLabel("Local session credential"));
   expect(await page.locator("#rw-observation-status").textContent()).toContain(
     "Authorization lost",
   );
@@ -171,7 +179,7 @@ it("reports only exhausted history as empty", async (context) => {
   // A different 409 is a failure, not evidence of either a moved revision or an empty history.
   const { page, why, button, reads } = await select(context, { onCursor: () => 409 });
   await why();
-  await page.getByText(unavailable, { exact: true }).waitFor();
+  await expectNonEmptyResult(page, page.getByText(unavailable, { exact: true }));
   expect(reads).toHaveLength(2);
   await button(gate).press("Enter");
   await page.getByText("No authorized actions in this page.").waitFor();
@@ -209,7 +217,7 @@ it("leaves a replacement entity alone after a delayed failure", async (context) 
 it("bounds recovery under continuous commits", async (context) => {
   const { page, why, reads } = await select(context, { onCursor: advance });
   await why();
-  await page.getByText(unavailable, { exact: true }).waitFor();
+  await expectNonEmptyResult(page, page.getByText(unavailable, { exact: true }));
   expect(reads).toHaveLength(4);
 });
 
