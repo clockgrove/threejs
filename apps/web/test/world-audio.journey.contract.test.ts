@@ -131,12 +131,13 @@ function viaPatch(previous: SceneProjection, next: SceneProjection): SceneProjec
 }
 /** The (moment, event, asset) list a client replaying `steps` in order hears. */
 function heard(steps: SceneProjection[]) {
-  const index = baseIndex;
   const lastPick = new Map<string, string>();
   return steps.flatMap((next, i) =>
-    soundsBetween(i === 0 ? undefined : look(steps[i - 1]!), look(next), index, lastPick).map(
-      (s) => [s.at, s.event, s.assetId],
-    ),
+    soundsBetween(i === 0 ? undefined : look(steps[i - 1]!), look(next), lastPick).map((s) => [
+      s.at,
+      s.event,
+      s.assetId,
+    ]),
   );
 }
 
@@ -507,7 +508,7 @@ it("decodes by declared event priority and evicts on a tier downgrade", async ()
   const ranked = rig({
     index: withIndex((i) => {
       i.tiers.low.decodedBytes = 410_000;
-      for (const id of i.variantSets["fixture-footstep"] ?? []) i.priorities[id] = 30;
+      for (const id of footsteps) i.priorities[id] = 30;
     }),
   });
   ranked.audio.present(look(projection(0n)));
@@ -607,7 +608,7 @@ it("cues move sounds from each movement and arrive sounds at a completed movemen
       ],
     }),
   );
-  const step = { event: "step", variantSet: "fixture-footstep", priority: 10, everyMs: 400 };
+  const step = { event: "step", variants: footsteps, priority: 10, everyMs: 400 };
   // Steps for every movement; the eat sound only where a seek-food movement completed at its target.
   expect(look(facts).audio).toEqual({
     soundtrack: { assetId: "fixture-soundtrack" },

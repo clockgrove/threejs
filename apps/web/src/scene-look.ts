@@ -1,5 +1,7 @@
 import {
   decodePackPresentation,
+  type PackAudioEvent,
+  type PackAudioPresentation,
   type PackCueBinding,
   type PackEnvironmentPresentation,
   type PackPresentation,
@@ -313,9 +315,9 @@ export interface SceneSoundCue {
   readonly objectId: ObjectId;
   /** The pack's event name, unique in its presentation. */
   readonly event: string;
-  /** Exactly one of `assetId` and `variantSet`, as the pack binds the event. */
+  /** A direct clip or the ordered members of this presentation’s variant set. */
   readonly assetId?: string;
-  readonly variantSet?: string;
+  readonly variants?: readonly string[];
   /** Higher survives: over a budget, the lowest-priority sound is dropped. */
   readonly priority: number;
   /** The simulated moment the trigger began: a movement's start, or its end on arrival. */
@@ -355,6 +357,17 @@ function activityFamily(
   return activity.atTarget ? families.arrived : families.seeking;
 }
 
+/** Set names are local to one presentation, even when the clip inventory is shared. */
+export function resolveEventSound(
+  audio: PackAudioPresentation,
+  binding: PackAudioEvent,
+): Pick<SceneSoundCue, "assetId" | "variants" | "priority"> {
+  const { assetId, variantSet, priority } = binding;
+  if (variantSet !== undefined)
+    return { variants: audio.variantSets?.[variantSet] ?? [], priority };
+  return { assetId: assetId!, priority };
+}
+
 /**
  * The pack's sound cues for the projected scene: a `move` event cues every projected actor with a
  * movement from its start (until it ended), an `arrive` event every actor whose movement completed
@@ -368,10 +381,7 @@ function sceneAudio(
 ): SceneAudio {
   const cues: SceneSoundCue[] = [];
   for (const binding of audio.events) {
-    const sound =
-      binding.assetId === undefined
-        ? { variantSet: binding.variantSet as string }
-        : { assetId: binding.assetId };
+    const sound = resolveEventSound(audio, binding);
     for (const { objectId } of projection.entities) {
       const movement = movements.get(objectId);
       if (movement === undefined) continue;
@@ -385,7 +395,6 @@ function sceneAudio(
       if (binding.on === "move") {
         cues.push({
           ...base,
-          priority: binding.priority,
           since: movement.startedAt,
           ...(binding.everyMs === undefined ? {} : { everyMs: binding.everyMs }),
           ...(movement.endedAt === undefined ? {} : { until: movement.endedAt }),
@@ -395,7 +404,7 @@ function sceneAudio(
         movement.endedAt !== undefined &&
         activity?.atTarget
       ) {
-        cues.push({ ...base, priority: binding.priority, since: movement.endedAt });
+        cues.push({ ...base, since: movement.endedAt });
       }
     }
   }
