@@ -103,7 +103,7 @@ async function expectNonEmptyResult(page, expected) {
 
 let decision;
 
-async function select({ onTestFinished }, onCursor) {
+async function select({ onTestFinished }, onCursor, actor = world.player) {
   const page = await browser.newPage();
   onTestFinished(() => page.close());
   const reads = [];
@@ -115,7 +115,7 @@ async function select({ onTestFinished }, onCursor) {
     return route.continue();
   });
   await page.goto(shell.url + worldRoute(world.scope));
-  await page.getByLabel("Local session credential").fill(world.player.credential);
+  await page.getByLabel("Local session credential").fill(actor.credential);
   const button = (name) => page.getByRole("button", { name, exact: true });
   await button("Sign in").click();
   await button(keeper).press("Enter");
@@ -239,12 +239,17 @@ describe("paged history", () => {
 });
 
 it("keeps public speech and a draft across entity changes", async (context) => {
-  const { page, button } = await select(context);
+  const { page, button } = await select(context, undefined, world.owner);
   const line = page.getByLabel("Public line");
   await line.fill("Public greeting");
   await button("Say aloud").click();
   const log = page.getByRole("log", { name: "Public speech" });
-  await log.getByText(/Public greeting/).waitFor();
+  await log
+    .getByText(/Public greeting/)
+    .or(page.getByText(/Say refused:/))
+    .waitFor();
+  expect(await log.textContent()).toContain("Public greeting");
+
   await line.fill("Next greeting");
   await button(gate).press("Enter");
   await page.getByText("No authorized actions in this page.").waitFor();
