@@ -620,8 +620,9 @@ workflow (`tests/visual/approved-captures.json`), not by CI.
 
 `src/world-audio.ts` plays a world's audio through Web Audio; the HUD's `SoundControl` drives it
 from the committed projection, on the canvas and the text path alike, and never changes state. It
-builds its index once from the world's presentations (the soundtrack, the `audio` events and
-`audio.variantSets`) and, for each sound they name, the hand-off's `manifests/<assetId>/audio.json`;
+builds its index once from the world's presentations (the soundtrack, `audio` events,
+`audio.variantSets` and `cues[].sound`, even without an `audio` block) and, for each distinct sound,
+the hand-off's `manifests/<assetId>/audio.json`;
 a missing or malformed manifest means no audio and no control.
 
 - **Start.** No `AudioContext` exists until the viewer's first user-activation event anywhere on

@@ -34,10 +34,11 @@ const presentations = decodeWorldPresentations(
 /** The client's look of a committed projection: its cues come from its facts and the record. */
 const look = (projection: SceneProjection): LookedScene => lookScene(projection, presentations);
 /** The index the client builds from the world's presentations and its hand-off's sound manifests. */
-const loadedIndex = await loadAudioIndex(presentations, async (input) => {
+const readManifest: typeof fetch = async (input) => {
   const file = new URL(`.${String(input)}`, handoff);
   return existsSync(file) ? new Response(readFileSync(file)) : new Response(null, { status: 404 });
-});
+};
+const loadedIndex = await loadAudioIndex(presentations, readManifest);
 if (!loadedIndex) throw new Error("the fixture world has no audio");
 const baseIndex: AudioIndex = loadedIndex;
 const wire = (value: unknown) =>
@@ -566,6 +567,63 @@ const cue = (fields: Partial<SceneTransientCue> & Pick<SceneTransientCue, "kind"
     expiresAt: new Date(Date.now() + 60_000).toISOString(),
     ...fields,
   }) as SceneTransientCue;
+
+it("plays the isolated cue once after budgeting its clip ahead of footsteps", async () => {
+  const records = structuredClone(presentations) as Mutable<typeof presentations>;
+  const audio = records[0]!.presentation.audio!;
+  audio.events = audio.events.filter((event) => event.event !== "eat");
+  const index = await loadAudioIndex(records, readManifest);
+  if (!index) throw new Error("missing audio");
+  expect(index.priorities["fixture-eat"]).toBe(20);
+  // Room for the soundtrack and eat, but not even one footstep alongside them.
+  const low = { ...index.tiers.low, decodedBytes: 442_000 };
+  const r = rig({ index: { ...index, tiers: { ...index.tiers, low } } });
+  r.audio.present(lookScene(projection(0n), records));
+  await r.audio.start();
+  expect(r.fetched.map((path) => path.split("/")[1])).toEqual([
+    "fixture-soundtrack",
+    "fixture-eat",
+  ]);
+  const sound = cue({ kind: "sound", dedupeKey: "isolated" });
+  r.audio.playCue(sound);
+  r.audio.playCue(sound);
+  expect(r.heardAssets()).toEqual(["fixture-eat"]);
+  expect(r.audio.state.droppedSounds).toBe(0);
+});
+
+it.each([5, 35])(
+  "reads a shared clip once and keeps the higher priority with cue priority %i",
+  async (priority) => {
+    const records = structuredClone(presentations) as Mutable<typeof presentations>;
+    records[0]!.presentation.cues = [{ cue: "sound", sound: { assetId: "fixture-eat", priority } }];
+    const reads: string[] = [];
+    const index = await loadAudioIndex(records, async (input) => {
+      reads.push(String(input));
+      return readManifest(input);
+    });
+    expect(reads.filter((url) => url === "/manifests/fixture-eat/audio.json")).toHaveLength(1);
+    expect(index?.priorities["fixture-eat"]).toBe(Math.max(20, priority));
+  },
+);
+
+it("rejects unavailable sound manifests and skips a silent presentation", async () => {
+  const records = structuredClone(presentations) as Mutable<typeof presentations>;
+  const presentation = records[0]!.presentation;
+  delete presentation.audio;
+  presentation.cues = presentation.cues?.filter((binding) => !binding.sound) ?? [];
+  const reads: string[] = [];
+  expect(
+    await loadAudioIndex(records, async (input) => {
+      reads.push(String(input));
+      return readManifest(input);
+    }),
+  ).toBeUndefined();
+  expect(reads).toEqual([]);
+  expect(
+    await loadAudioIndex(presentations, async () => new Response(null, { status: 404 })),
+  ).toBeUndefined();
+  expect(await loadAudioIndex(presentations, async () => Response.json({}))).toBeUndefined();
+});
 
 it("plays a transient cue's bound sound once at its pose, or at its object without one", async () => {
   const r = rig();
