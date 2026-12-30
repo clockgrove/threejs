@@ -350,7 +350,9 @@ const footsteps = ["fixture-footstep-1", "fixture-footstep-2", "fixture-footstep
 const eatSteps = ["fixture-eat", "fixture-eat", "fixture-eat"];
 
 async function walkingWorld(second: boolean, reversed: boolean) {
-  const first = presentations[0]!;
+  const fixture = presentations[0]!;
+  // Direct transient bindings also rank eat and footstep-1 independently of walking.
+  const first = { ...fixture, presentation: { ...fixture.presentation, cues: [] } };
   const { pack, audio } = first.presentation;
   if (!audio) throw new Error("missing fixture audio");
   const other = {
