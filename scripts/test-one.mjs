@@ -16,6 +16,10 @@ async function run(file, args) {
   if (!browser && !owner) return fail(`Not a test file: ${file}`);
   if (!browser) process.chdir(owner);
 
+  // Match the environment Vitest sets before loading a config from its CLI.
+  process.env.TEST = "true";
+  process.env.VITEST = "true";
+  process.env.NODE_ENV ??= "test";
   const { createVitest, parseCLI } = await import("vitest/node");
   const { filter, options } = parseCLI(["vitest", "run", ...args]);
   if (filter.length) return fail("Expected one test file followed by Vitest options.");
@@ -37,7 +41,7 @@ async function run(file, args) {
     const { testModules } = await vitest.runTestSpecifications(specs);
     if (
       !process.exitCode &&
-      !testModules.some((mod) => mod.children.allTests("passed").some(() => true))
+      testModules.every((mod) => mod.children.allTests("passed").next().done)
     ) {
       fail(`No tests matched ${options.testNamePattern ?? ""} in ${file}`);
     }

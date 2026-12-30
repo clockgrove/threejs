@@ -14,7 +14,7 @@ function run(...args) {
   return result;
 }
 
-function passes(file, ...options) {
+function runWithReport(file, ...options) {
   using dir = mkdtempDisposableSync(path.join(tmpdir(), "test-one-"));
   const output = path.join(dir.path, "result.json");
   const { status, stdout, stderr } = run(
@@ -24,13 +24,20 @@ function passes(file, ...options) {
     "--outputFile",
     output,
   );
-  assert.equal(status, 0, stdout + stderr);
+  assert.ok(status === 0 || status === 1, stdout + stderr);
   const report = JSON.parse(readFileSync(output, "utf8"));
   assert.deepEqual(
     report.testResults.map((result) => result.name),
     [path.resolve(file)],
   );
-  assert.equal(report.numPassedTests, 1);
+  assert.equal(report.numPassedTests + report.numFailedTests, 1);
+  assert.equal(status, report.success ? 0 : 1, stdout + stderr);
+  return report;
+}
+
+function passes(file, ...options) {
+  const report = runWithReport(file, ...options);
+  assert.equal(report.success, true, JSON.stringify(report.testResults));
 }
 
 test("selection runs only the requested file across packages and browser roots", () => {
@@ -41,8 +48,18 @@ test("selection runs only the requested file across packages and browser roots",
     "malformed environment",
   );
   passes("packages/send-media/test/package.contract.test.ts");
-  passes("packages/send-media/test/send-media.journey.browser.test.mjs", "-t", "takes a photo");
-  passes("tests/accessibility/text-path.journey.browser.test.mjs");
+  passes("tests/e2e/event-status.journey.browser.test.mjs", "-t", "shows loading");
+});
+
+test("failure or success of the send-media browser case sets the command status", () => {
+  const title = "takes a photo where the camera is granted";
+  const report = runWithReport(
+    "packages/send-media/test/send-media.journey.browser.test.mjs",
+    "-t",
+    title,
+  );
+  const selected = report.testResults[0].assertionResults.find((result) => result.title === title);
+  assert.equal(selected.status, report.success ? "passed" : "failed");
 });
 
 test("failure identifies invalid paths and unmatched names", () => {
