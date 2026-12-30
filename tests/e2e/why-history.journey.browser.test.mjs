@@ -1,6 +1,6 @@
 import path from "node:path";
 import { chromium } from "playwright";
-import { afterAll, beforeAll, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   canonicalNode,
   reserveShellPort,
@@ -34,7 +34,7 @@ function advanceCommand(scope, key, targetTime, expected) {
   };
 }
 
-async function advance() {
+async function advance(retry = true) {
   const { scope, owner } = world;
   const { body } = await runtimeRequest(
     world,
@@ -60,12 +60,21 @@ async function advance() {
     },
     owner.credential,
   );
+  if (retry && result.status === 409) return advance(false);
   expect(result.status).toBe(200);
 }
 
 beforeAll(async () => {
   world = await startLocalWorld({ shellPort: await reserveShellPort(), seed: "history" });
   await advance();
+  const { body } = await runtimeRequest(
+    world,
+    "/v1/runtime/entity",
+    { version: 1, ...world.scope, objectId: keeper },
+    world.player.credential,
+  );
+  decision = body.history.actions.find((action) => action.decision);
+  expect(decision).toBeDefined();
   const previous = process.env.CLOCKGROVE_WORLD_SHELL;
   process.env.CLOCKGROVE_WORLD_SHELL = path.join(root, "worlds/fixture/reference/shell.json");
   try {
@@ -92,37 +101,18 @@ async function expectNonEmptyResult(page, expected) {
   expect(await missing.isVisible(), empty).toBe(false);
 }
 
-async function select({ onTestFinished }, { full = false, onCursor } = {}) {
+let decision;
+
+async function select({ onTestFinished }, onCursor) {
   const page = await browser.newPage();
   onTestFinished(() => page.close());
   const reads = [];
-  let decision;
   await page.route("**/v1/runtime/entity", async (route) => {
-    const { cursor, objectId } = route.request().postDataJSON();
-    if (objectId !== keeper) return route.continue();
-    reads.push(cursor);
-    if (cursor) {
-      const status = await onCursor?.();
-      if (status)
-        return route.fulfill({
-          status,
-          json: {},
-          headers: { "access-control-allow-origin": shell.url },
-        });
-      return route.continue();
-    }
-    if (reads.length > 1) return route.continue();
-    const response = await route.fetch();
-    const json = await response.json();
-    const { history } = json;
-    decision = history.actions.find((action) => action.decision);
-    // Limit the first page to one real action. The world serves every subsequent page.
-    if (!full) {
-      const [first] = history.actions;
-      history.actions = [first];
-      history.beforeSequence = first.partitionSequence;
-    }
-    await route.fulfill({ response, json });
+    const request = route.request().postDataJSON();
+    if (request.objectId !== keeper) return route.continue();
+    reads.push(request.cursor);
+    if (request.cursor && onCursor) return onCursor(route, request);
+    return route.continue();
   });
   await page.goto(shell.url + worldRoute(world.scope));
   await page.getByLabel("Local session credential").fill(world.player.credential);
@@ -139,91 +129,126 @@ async function select({ onTestFinished }, { full = false, onCursor } = {}) {
   return { page, button, reads, why, opened, decision };
 }
 
-it("recovers a moved revision at the original boundary", async (context) => {
-  const { why, opened, reads, button, page, decision } = await select(context);
-  await advance();
-  await why();
-  await opened();
-  expect(reads).toHaveLength(4);
-  expect(reads[2]).toBeUndefined();
-  expect(reads[3].beforeSequence).toBe(reads[1].beforeSequence);
-  expect(BigInt(reads[3].observedRevision)).toBeGreaterThan(BigInt(reads[1].observedRevision));
-  await button("Close Why").click();
-  await button("Earlier authorized actions").click();
-  await page.getByText(`event ${decision.eventId};`, { exact: false }).waitFor();
-});
-
-it("retries a temporary failure on the next press", async (context) => {
-  let attempts = 0;
-  const { page, why, opened } = await select(context, {
-    onCursor: () => (++attempts === 1 ? 503 : undefined),
-  });
-  await why();
-  await expectNonEmptyResult(page, page.getByText(unavailable, { exact: true }));
-  await why();
-  await opened();
-  expect(await page.getByText(unavailable).count()).toBe(0);
-});
-
-it("clears the observation on refused history", async (context) => {
-  const { page, why } = await select(context, { onCursor: () => 403 });
-  await why();
-  await expectNonEmptyResult(page, page.getByLabel("Local session credential"));
-  expect(await page.locator("#rw-observation-status").textContent()).toContain(
-    "Authorization lost",
-  );
-  expect(await page.getByRole("region", { name: "Interactions" }).count()).toBe(0);
-});
-
-it("reports only exhausted history as empty", async (context) => {
-  // A different 409 is a failure, not evidence of either a moved revision or an empty history.
-  const { page, why, button, reads } = await select(context, { onCursor: () => 409 });
-  await why();
-  await expectNonEmptyResult(page, page.getByText(unavailable, { exact: true }));
-  expect(reads).toHaveLength(2);
-  await button(gate).press("Enter");
-  await page.getByText("No authorized actions in this page.").waitFor();
-  expect(await page.getByText(unavailable).count()).toBe(0);
-  expect(await page.getByText(empty).count()).toBe(0);
-  await why();
-  await page.getByText(empty, { exact: true }).waitFor();
-});
-
-it("leaves a replacement entity alone after a delayed failure", async (context) => {
-  const pending = Promise.withResolvers();
-  const release = Promise.withResolvers();
-  const { page, why, button } = await select(context, {
-    onCursor: () => {
-      pending.resolve();
-      return release.promise;
-    },
-  });
-  await why();
-  await pending.promise;
-  await button(gate).press("Enter");
-  await page.getByText("No authorized actions in this page.").waitFor();
-  const finished = page.waitForResponse((response) => response.status() === 503);
-  release.resolve(503);
-  await (await finished).finished();
-  await page.evaluate(
-    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
-  );
-  expect(await page.locator("#rw-recorded-why").count()).toBe(0);
-  expect(await page.getByRole("region", { name: "Interactions" }).getByRole("status").count()).toBe(
-    0,
-  );
-});
-
-it("bounds recovery under continuous commits", async (context) => {
-  const { page, why, reads } = await select(context, { onCursor: advance });
-  await why();
-  await expectNonEmptyResult(page, page.getByText(unavailable, { exact: true }));
-  expect(reads).toHaveLength(4);
-});
-
 it("opens a first page decision without another entity request", async (context) => {
-  const { why, opened, reads } = await select(context, { full: true });
+  const { why, opened, reads } = await select(context);
   await why();
   await opened();
   expect(reads).toEqual([undefined]);
+});
+
+describe("paged history", () => {
+  beforeAll(async () => {
+    // Move the initial routine decision past the world's first history boundary.
+    for (let i = 0; i < 10; i++) await advance();
+  });
+
+  it("recovers a moved revision at the original boundary", async (context) => {
+    const { why, opened, reads, button, page, decision } = await select(context);
+    await advance();
+    await why();
+    await opened();
+    expect(reads).toHaveLength(4);
+    expect(reads[2]).toBeUndefined();
+    expect(reads[3].beforeSequence).toBe(reads[1].beforeSequence);
+    expect(BigInt(reads[3].observedRevision)).toBeGreaterThan(BigInt(reads[1].observedRevision));
+    await button("Close Why").click();
+    await button("Earlier authorized actions").click();
+    await page.getByText(`event ${decision.eventId};`, { exact: false }).waitFor();
+  });
+
+  it("retries a temporary failure on the next press", async (context) => {
+    let attempts = 0;
+    const { page, why, opened } = await select(context, (route) =>
+      ++attempts === 1 ? route.abort("connectionfailed") : route.continue(),
+    );
+    await why();
+    await expectNonEmptyResult(page, page.getByText(unavailable, { exact: true }));
+    await why();
+    await opened();
+    expect(await page.getByText(unavailable).count()).toBe(0);
+  });
+
+  it("clears the observation on refused history", async (context) => {
+    const { page, why } = await select(context, (route, request) =>
+      route.continue({ postData: JSON.stringify({ ...request, worldId: "different" }) }),
+    );
+    const refused = page.waitForResponse(
+      (response) => response.url().endsWith("/v1/runtime/entity") && response.status() === 403,
+    );
+    await why();
+    await refused;
+    await expectNonEmptyResult(page, page.getByLabel("Local session credential"));
+    expect(await page.locator("#rw-observation-status").textContent()).toContain(
+      "Authorization lost",
+    );
+    expect(await page.getByRole("region", { name: "Interactions" }).count()).toBe(0);
+  });
+
+  it("reports only exhausted history as empty", async (context) => {
+    const { page, why, button, reads, opened } = await select(context);
+    await button("Earlier authorized actions").click();
+    await page.getByText(`event ${decision.eventId};`, { exact: false }).waitFor();
+    await why();
+    await opened();
+    expect(reads[2]).toBeUndefined();
+    expect(reads).toHaveLength(4);
+    await button("Close Why").click();
+    await button(gate).press("Enter");
+    await page.getByText("No authorized actions in this page.").waitFor();
+    expect(await page.getByText(unavailable).count()).toBe(0);
+    expect(await page.getByText(empty).count()).toBe(0);
+    await why();
+    await page.getByText(empty, { exact: true }).waitFor();
+  });
+
+  it("leaves a replacement entity alone after a delayed failure", async (context) => {
+    const pending = Promise.withResolvers();
+    const release = Promise.withResolvers();
+    const { page, why, button } = await select(context, async (route) => {
+      pending.resolve();
+      await release.promise;
+      await route.abort("connectionfailed");
+    });
+    await why();
+    await pending.promise;
+    await button(gate).press("Enter");
+    await page.getByText("No authorized actions in this page.").waitFor();
+    const finished = page.waitForEvent("requestfailed", (request) =>
+      request.url().endsWith("/v1/runtime/entity"),
+    );
+    release.resolve();
+    await finished;
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    );
+    expect(await page.locator("#rw-recorded-why").count()).toBe(0);
+    expect(
+      await page.getByRole("region", { name: "Interactions" }).getByRole("status").count(),
+    ).toBe(0);
+  });
+
+  it("bounds recovery under continuous commits", async (context) => {
+    const { page, why, reads } = await select(context, async (route) => {
+      await advance();
+      await route.continue();
+    });
+    await why();
+    await expectNonEmptyResult(page, page.getByText(unavailable, { exact: true }));
+    expect(reads).toHaveLength(4);
+  });
+});
+
+it("keeps public speech and a draft across entity changes", async (context) => {
+  const { page, button } = await select(context);
+  const line = page.getByLabel("Public line");
+  await line.fill("Public greeting");
+  await button("Say aloud").click();
+  const log = page.getByRole("log", { name: "Public speech" });
+  await log.getByText(/Public greeting/).waitFor();
+  await line.fill("Next greeting");
+  await button(gate).press("Enter");
+  await page.getByText("No authorized actions in this page.").waitFor();
+  await button(keeper).press("Enter");
+  expect(await line.inputValue()).toBe("Next greeting");
+  expect(await log.textContent()).toContain("Public greeting");
 });

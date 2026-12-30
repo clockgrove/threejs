@@ -723,6 +723,7 @@ export class SceneSession {
     request: EntitySelectionRequest,
     signal: AbortSignal,
     current: () => boolean,
+    useHead?: (page: EntitySelection) => boolean,
   ): Promise<EntitySelection> {
     const { cursor, ...latest } = request;
     const read = (page: EntitySelectionRequest) => this.world.readEntity(credential, page, signal);
@@ -741,11 +742,12 @@ export class SceneSession {
           throw error;
         // Commits invalidate the revision, but cannot change history below this boundary.
         // Refresh once per page so a busy world cannot keep the search here forever.
-        const { history } = await read(latest);
+        const head = await read(latest);
         if (!current() || signal.aborted) throw error;
+        if (useHead?.(head)) return head;
         return await read({
           ...latest,
-          cursor: { ...cursor, observedRevision: history.observedRevision },
+          cursor: { ...cursor, observedRevision: head.history.observedRevision },
         });
       }
     } catch (error) {
@@ -906,7 +908,7 @@ export class SceneSession {
     });
   }
   /**
-   * Search from the loaded page without replacing the selection shown in the rail.
+   * Search from the newest page without replacing the selection shown in the rail.
    */
   async explainNewestDecision(
     selection: EntitySelection,
@@ -919,34 +921,52 @@ export class SceneSession {
       intent === this.intent &&
       selectionIntent === this.selectionIntent &&
       selection.objectId === this.selected;
-    let page = selection;
-    while (current()) {
-      const decision = page.history.actions.find((action) => action.decision === true);
-      if (decision) {
-        this.trace({ commandId: decision.commandId });
-        return "found";
-      }
-      const { observedRevision, beforeSequence } = page.history;
-      if (beforeSequence === null) return "none";
-      if (!scope || !credential) return "unavailable";
-      try {
+    if (!current()) return "superseded";
+    if (!scope || !credential) return "unavailable";
+
+    const request = { version: 1, ...scope, objectId: selection.objectId } as const;
+    const signal = new AbortController().signal;
+    const newest = (page: EntitySelection) =>
+      page.history.actions.find((action) => action.decision);
+    try {
+      const [, , , , , , cursor] = this.selectionKey;
+      let page = cursor ? await this.readHistory(credential, request, signal, current) : selection;
+      let head = page;
+      let restarted = false;
+      while (current()) {
+        const decision = newest(page);
+        if (decision) {
+          this.trace({ commandId: decision.commandId });
+          return "found";
+        }
+        const { observedRevision, beforeSequence } = page.history;
+        if (beforeSequence === null) return "none";
         page = await this.readHistory(
           credential,
-          {
-            version: 1,
-            ...scope,
-            objectId: selection.objectId,
-            cursor: { observedRevision, beforeSequence },
-          },
-          new AbortController().signal,
+          { ...request, cursor: { observedRevision, beforeSequence } },
+          signal,
           current,
+          (fresh) => {
+            if (newest(fresh)) return true;
+            // If an entire page arrived, resuming at the old boundary could skip a decision.
+            const boundary = fresh.history.beforeSequence;
+            const covered =
+              head.history.actions[0]?.partitionSequence ?? head.history.beforeSequence;
+            head = fresh;
+            return boundary !== null && covered !== null && BigInt(boundary) > BigInt(covered);
+          },
         );
-      } catch {
-        return current() ? "unavailable" : "superseded";
+        if (newest(page)) continue;
+        if (page === head) {
+          if (restarted) return "unavailable";
+          restarted = true;
+        } else {
+          const next = page.history.beforeSequence;
+          if (next !== null && BigInt(next) >= BigInt(beforeSequence)) return "unavailable";
+        }
       }
-      const next = page.history.beforeSequence;
-      if (current() && next !== null && BigInt(next) >= BigInt(beforeSequence))
-        return "unavailable";
+    } catch {
+      return current() ? "unavailable" : "superseded";
     }
     return "superseded";
   }

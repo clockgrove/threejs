@@ -45,7 +45,11 @@ export function InteractionCard({
 }) {
   const idBase = useId();
   const selection = useSelectionQuery(session).value;
-  const [note, setNote] = useState<string>();
+  const [note, setNote] = useState<{
+    selection: ReturnType<SceneSession["getSelectionKey"]>;
+    text: string;
+  }>();
+  const key = session.getSelectionKey();
   const [outcome, setOutcome] = useState<Outcome>();
   const [draft, setDraft] = useState("");
   const [speech, setSpeech] = useState<readonly PublicSpeech[]>([]);
@@ -67,8 +71,10 @@ export function InteractionCard({
       whyOpener.current = opener;
       const result = await session.explainNewestDecision(selection);
       if (result === "superseded") return;
-      if (result === "unavailable") return setNote("History unavailable. Try again.");
-      if (result === "none") return setNote("No recorded decision in this entity's history.");
+      if (result === "unavailable")
+        return setNote({ selection: key, text: "History unavailable. Try again." });
+      if (result === "none")
+        return setNote({ selection: key, text: "No recorded decision in this entity's history." });
       focusSection("rw-recorded-why");
     }
   };
@@ -115,7 +121,7 @@ export function InteractionCard({
           );
         })}
       </ul>
-      {note && <p role="status">{note}</p>}
+      {note?.selection === key && <p role="status">{note.text}</p>}
       {enabled(summary, "influence") && resource && (
         <button type="button" onClick={offer}>
           Offer 1 {resource.kind} (a suggestion; the world decides)
