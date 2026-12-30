@@ -43,11 +43,12 @@ import {
   disposeContent,
   floorDepth,
   materialTextures,
+  placeContent,
+  projectPoint,
   type RendererContent,
   type RendererContentInstance,
   rendererLibrary,
   rendererNodes,
-  sceneDepth,
   validateContent,
   validateContentLighting,
 } from "./renderer-content.js";
@@ -405,14 +406,17 @@ class LabelPass extends THREE.PassNode {
     }
   }
 }
-interface Motion {
+interface PlanarMotion {
   readonly fromX: number;
   readonly fromY: number;
   readonly x: number;
   readonly y: number;
   readonly start: number;
-  /** Depth above the floor under the mesh; z follows the floor as the mesh moves. */
-  readonly lift?: number;
+}
+interface Motion extends PlanarMotion {
+  readonly fromZ: number;
+  readonly z: number;
+  readonly decal: number;
   /**
    * A walk follows its route instead of the straight line. Its drawn clock starts at simulation time
    * `fromAt`, the committed clock `toAt` goes on at the world clock's rate from `start`, and the
@@ -434,25 +438,28 @@ function motionAt(
   motion: Motion,
   time: number,
   rate: number | undefined,
-): { readonly at: [number, number]; readonly done: boolean } {
+): { readonly at: [number, number, number]; readonly done: boolean } {
   const progress = Math.min(1, Math.max(0, time - motion.start) / INTERPOLATION_MS);
   const at = walkTime(motion, time, rate);
   if (!motion.walk || at === undefined) {
+    const y = motion.fromY + (motion.y - motion.fromY) * progress;
     return {
       at: [
         motion.fromX + (motion.x - motion.fromX) * progress,
-        motion.fromY + (motion.y - motion.fromY) * progress,
+        y,
+        motion.z + floorDepth(y - motion.y),
       ],
       done: progress >= 1,
     };
   }
   const { route, fromAt } = motion.walk;
-  const [x, y] = isoPixels(route.position(at));
-  const [startX, startY] = isoPixels(route.position(Math.min(route.until, fromAt)));
+  const [x, y, depth] = projectPoint(route.position(at));
+  const [startX, startY, startDepth] = projectPoint(route.position(Math.min(route.until, fromAt)));
   return {
     at: [
       x + (motion.fromX - startX) * (1 - progress),
       -y + (motion.fromY + startY) * (1 - progress),
+      depth + motion.decal + (motion.fromZ - (startDepth + motion.decal)) * (1 - progress),
     ],
     done: progress >= 1 && (!rate || at >= route.until),
   };
@@ -575,7 +582,7 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
   private walked = new Map<Native, { readonly segment: string; readonly at: number }>();
   /** #98: simulation milliseconds per wall millisecond the world clock runs at; undefined unknown. */
   private clockRate: number | undefined;
-  private focusMotion: Motion | undefined;
+  private focusMotion: PlanarMotion | undefined;
   private bounds = {
     x: -WIDTH / (2 * ZOOM.min),
     y: -HEIGHT / (2 * ZOOM.min),
@@ -868,15 +875,7 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
           backend: this.backend as "webgpu" | "webgl2",
           signal: this.contentAbort.signal,
           qualityTier: this.tier,
-          place: (object: THREE.Object3D, at: { x: number; y: number; elevation?: number }) => {
-            const elevation = at.elevation ?? 0;
-            object.position.set(
-              (at.x + at.y) * PX_PER_METRE,
-              (-(at.x - at.y) * PX_PER_METRE) / 2 + elevation * PX_PER_METRE,
-              sceneDepth(at.x, at.y, elevation),
-            );
-            object.scale.set(PX_PER_METRE, PX_PER_METRE, PX_PER_METRE);
-          },
+          place: placeContent,
           loaders: async (paths: { basis: string; draco: string }) => {
             const loaders = await contentLoaders(this.renderer, paths);
             if (this.contentAbort.signal.aborted) {
@@ -1276,6 +1275,7 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
         ...motion,
         fromX: mesh.position.x,
         fromY: mesh.position.y,
+        fromZ: mesh.position.z,
         start: now,
         walk: { route: motion.walk.route, fromAt: at, toAt: at },
       });
@@ -1300,8 +1300,7 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
   }
   /** Places an entity's body and contact shadow at `at` at once, as draw() places a placement. */
   private placeAt(drawn: Drawn, at: Pick<ScenePlacement, "x" | "y" | "elevation">): void {
-    const [x, y] = isoPixels(at),
-      depth = sceneDepth(at.x, at.y, at.elevation);
+    const [x, y, depth] = projectPoint(at);
     for (const mesh of [drawn.body, drawn.shadow]) {
       const z = depth + (mesh === drawn.body ? 0 : FLOOR_DECAL_LIFT);
       const moving = this.motions.delete(mesh);
@@ -1315,8 +1314,7 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
   setReducedMotion(enabled: boolean): void {
     this.reducedMotion = enabled;
     if (enabled) {
-      for (const [mesh, motion] of this.motions)
-        mesh.position.set(motion.x, motion.y, floorDepth(motion.y) + (motion.lift ?? 0));
+      for (const [mesh, motion] of this.motions) mesh.position.set(motion.x, motion.y, motion.z);
       this.motions.clear();
       if (this.focusMotion)
         this.setCamera({ x: this.focusMotion.x, y: this.focusMotion.y, zoom: this.camera.zoom });
@@ -1696,8 +1694,7 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
       const bound = binding && `${binding.assetId}/${binding.animationFamily}`;
       const key = bound && this.atlas.has(bound) ? bound : undefined;
       const visual = this.visual(placement, key),
-        [x, y] = isoPixels(placement),
-        depth = sceneDepth(placement.x, placement.y, placement.elevation);
+        [x, y, depth] = projectPoint(placement);
       let drawn = this.drawn.get(placement.objectId);
       if (drawn && drawn.key !== key) {
         this.release(drawn);
@@ -1708,17 +1705,21 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
         this.drawn.set(placement.objectId, drawn);
         // #98: a walker drawn for the first time (a late joiner's) walks on from where it stands.
         const route = placement.walk;
-        if (route && this.clockRate && !this.reducedMotion && route.at < route.until)
+        if (route && this.clockRate && !this.reducedMotion && route.at < route.until) {
+          const start = performance.now();
           for (const mesh of [drawn.body, drawn.shadow])
             this.motions.set(mesh, {
               fromX: x,
               fromY: -y,
               x,
               y: -y,
-              start: performance.now(),
-              lift: depth - floorDepth(-y) + (mesh === drawn.body ? 0 : FLOOR_DECAL_LIFT),
+              start,
+              fromZ: mesh.position.z,
+              z: mesh.position.z,
+              decal: mesh === drawn.body ? 0 : FLOOR_DECAL_LIFT,
               walk: { route, fromAt: route.at, toAt: route.at },
             });
+        }
       } else {
         const move = movement(drawn.visual.placement, placement);
         const route = placement.walk;
@@ -1728,7 +1729,8 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
           move !== "snap" && route !== undefined && !!this.clockRate && route.at < route.until;
         for (const mesh of [drawn.body, drawn.shadow]) {
           const motion = this.motions.get(mesh);
-          const lift = depth - floorDepth(-y) + (mesh === drawn.body ? 0 : FLOOR_DECAL_LIFT);
+          const decal = mesh === drawn.body ? 0 : FLOOR_DECAL_LIFT;
+          const z = depth + decal;
           const settled = this.walked.get(mesh);
           this.walked.delete(mesh);
           if (
@@ -1737,11 +1739,11 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
             (mesh.position.x === x && mesh.position.y === -y && !walking)
           ) {
             this.motions.delete(mesh);
-            mesh.position.set(x, -y, floorDepth(-y) + lift);
+            mesh.position.set(x, -y, z);
           } else if (
             motion?.x !== x ||
             motion.y !== -y ||
-            motion.lift !== lift ||
+            motion.z !== z ||
             (route !== undefined &&
               (motion.walk?.route.segment !== route.segment ||
                 motion.walk.toAt !== route.at ||
@@ -1764,10 +1766,12 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
             this.motions.set(mesh, {
               fromX: mesh.position.x,
               fromY: mesh.position.y,
+              fromZ: mesh.position.z,
               x,
               y: -y,
               start: now,
-              lift,
+              z,
+              decal,
               ...(route === undefined || fromAt === undefined
                 ? {}
                 : { walk: { route, fromAt, toAt: route.at } }),
@@ -1778,7 +1782,6 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
       }
       drawn.body.userData.wind = binding?.sway === true;
       drawn.body.renderOrder = 10000 + index;
-      if (!this.motions.has(drawn.body)) drawn.body.position.z = depth;
       drawn.body.material.depthWrite = this.content ? true : !drawn.key;
       // #266: a body hides the selected character's silhouette where it stands in front of it.
       clearsSilhouette(drawn.body.material);
@@ -1888,7 +1891,7 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
       if (effect.intensity === 0) continue;
       const at = poseMetres(frames, effect.pose);
       if (!at) continue;
-      const [x, y] = isoPixels(at);
+      const [x, y, depth] = projectPoint(at);
       // Decision: 1500 candela at a 35 px offset warms nearby quads; 180 px bounds each source.
       let light = this.lights[lightCount++];
       if (!light) {
@@ -1900,7 +1903,7 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
       light.intensity = effect.intensity;
       light.distance = effect.rangeMetres * PX_PER_METRE;
       // #266: the offset is from the source's real depth, so the light stays 35 units in front of it.
-      light.position.set(x, -y + 12, sceneDepth(at.x, at.y, at.elevation) + 35);
+      light.position.set(x, -y + 12, depth + 35);
     }
     while (this.lights.length > lightCount) this.lights.pop()?.removeFromParent();
     this.syncContentLighting();
@@ -2169,12 +2172,8 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
       placed.x = at.x;
       placed.y = at.y;
       placed.elevation = elevation;
-      // The scene's isoPixels() mapping, inline; the shape lies at the point's real (elevated) depth.
-      mesh!.position.set(
-        (at.x + at.y) * PX_PER_METRE,
-        -(at.x - at.y) * (PX_PER_METRE / 2) + elevation * PX_PER_METRE,
-        sceneDepth(at.x, at.y, elevation) + FLOOR_DECAL_LIFT,
-      );
+      const [x, y, depth] = projectPoint(at);
+      mesh!.position.set(x, -y, depth + FLOOR_DECAL_LIFT);
     }
     this.metrics.contactShadows = this.drawn.size + this.contentContacts.length;
   }
@@ -2211,18 +2210,8 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
       if (host.kind === "object") {
         const drawn = this.drawn.get(host.objectId);
         if (!drawn) return undefined;
-        const [x, y] = isoPixels(drawn.visual.placement),
-          span = Number(drawn.shadow.userData.span);
-        return {
-          x,
-          y,
-          z: sceneDepth(
-            drawn.visual.placement.x,
-            drawn.visual.placement.y,
-            drawn.visual.placement.elevation,
-          ),
-          span,
-        };
+        const [x, y, z] = projectPoint(drawn.visual.placement);
+        return { x, y, z, span: Number(drawn.shadow.userData.span) };
       }
       const frame = frames.get(host.frameId),
         metres = frame && metresPerUnit(frame.unit.name);
@@ -2335,14 +2324,12 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
         const key = `${effect.assetId}/${effect.animationFamily}`,
           at = poseMetres(frames, effect.pose);
         if (!this.atlas.has(key) || !at) return;
-        const [x, y] = isoPixels(at),
+        const [x, y, depth] = projectPoint(at),
           sprite = this.sprite(key, effect.role);
         sprite.position.set(
           x,
           -y,
-          effect.role === "puddle"
-            ? floorDepth(-y) + FLOOR_DECAL_LIFT
-            : sceneDepth(at.x, at.y, at.elevation ?? 0),
+          effect.role === "puddle" ? floorDepth(-y) + FLOOR_DECAL_LIFT : depth,
         );
         sprite.renderOrder = effect.role === "puddle" ? 5000 + index : 20000 + index;
         sprite.visible = false;
@@ -2655,8 +2642,7 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
     const key = `${effect.assetId}/${effect.animationFamily}`,
       frames = this.atlas.get(key)?.frames.length ?? 1,
       count = this.tier === "low" ? 6 : 10,
-      [x, y] = isoPixels(at),
-      depth = sceneDepth(at.x, at.y, at.elevation) + 40,
+      [x, y, depth] = projectPoint(at),
       particles: Cue["particles"][number][] = [];
     for (let i = 0; i < count; i++) {
       const angle = (i / count) * 2 * Math.PI,
@@ -2664,7 +2650,11 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
         mesh = this.sprite(key, "cue");
       mesh.scale.setScalar(0.35);
       this.setFrame(mesh, i % frames);
-      mesh.position.set(x + Math.cos(angle) * radius, -y + Math.sin(angle) * radius * 0.5, depth);
+      mesh.position.set(
+        x + Math.cos(angle) * radius,
+        -y + Math.sin(angle) * radius * 0.5,
+        depth + 40,
+      );
       mesh.renderOrder = 25000 + i;
       this.scene.add(mesh);
       particles.push({ mesh, y: mesh.position.y });
@@ -2806,8 +2796,7 @@ export class ThreeWorldSceneAdapter implements WorldSceneAdapter {
     let changed = this.dirty;
     for (const [mesh, motion] of this.motions) {
       const { at, done } = motionAt(motion, time, this.clockRate);
-      [mesh.position.x, mesh.position.y] = at;
-      mesh.position.z = floorDepth(mesh.position.y) + (motion.lift ?? 0);
+      mesh.position.set(...at);
       if (done) {
         this.motions.delete(mesh);
         const walked = walkTime(motion, time, this.clockRate);
