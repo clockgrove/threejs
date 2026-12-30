@@ -172,14 +172,23 @@ export function placeContent(
   object: THREE.Object3D,
   at: { readonly x: number; readonly y: number; readonly elevation?: number },
 ): void {
-  const elevation = at.elevation ?? 0;
-  object.position.set(
-    (at.x + at.y) * 12.5,
-    -(at.x - at.y) * 6.25 + elevation * 12.5,
-    sceneDepth(at.x, at.y, elevation),
-  );
+  const [x, y, depth] = projectPoint(at);
+  object.position.set(x, -y, depth);
   // Match the existing 80 mm/pixel camera. Local axes stay screen-aligned, so depth is real and uncompressed.
   object.scale.set(12.5, 12.5, 12.5);
+}
+/** Screen pixels (y down) and scene depth of the same point in frame metres. */
+export function projectPoint(at: {
+  readonly x: number;
+  readonly y: number;
+  readonly elevation?: number;
+}): [number, number, number] {
+  const elevation = at.elevation ?? 0;
+  return [
+    (at.x + at.y) * 12.5,
+    (at.x - at.y) * 6.25 - elevation * 12.5,
+    sceneDepth(at.x, at.y, elevation),
+  ];
 }
 // The 2:1 isometric mapping is a 30 degree camera pitch: ground distance d spans d/2 on screen
 // (sin 30) and sqrt(3)/2 d in depth, so depth = sqrt(3) * screen-vertical distance. The floor is the
