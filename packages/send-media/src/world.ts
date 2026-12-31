@@ -23,11 +23,16 @@ export interface Upload {
 }
 
 /** Where a sent file stands, with what the world read in it once it passed. */
-export interface Standing {
-  readonly upload: Upload;
-  readonly words?: string;
-  readonly kept?: "file" | "words";
-}
+export type Standing =
+  | { state: "checking"; uploadId: string }
+  | { state: "unchecked" | "refused"; uploadId: string; reason: string | undefined }
+  | {
+      state: "passed";
+      uploadId: string;
+      item: string;
+      words: string | undefined;
+      wordsOnly: boolean;
+    };
 
 export interface Status {
   readonly notice: Notice;
@@ -96,10 +101,29 @@ export function statusOf(body: Fields): Status {
   };
 }
 
-function standingOf(body: Fields): Standing {
-  if (typeof fields(body.upload)?.uploadId !== "string")
-    throw new Unanswered("The answer named no upload.");
-  return body as unknown as Standing;
+export function standingOf(body: Fields): Standing {
+  const upload = fields(body.upload);
+  if (typeof upload?.uploadId !== "string") throw new Unanswered("The answer named no upload.");
+  const { uploadId, state } = upload;
+  if (state === "checking") return { state, uploadId };
+  if (state === "refused" || state === "unchecked")
+    return { state, uploadId, reason: words(upload.reason) };
+  const item = words(upload.item);
+  if (state === "passed" && item)
+    return {
+      state,
+      uploadId,
+      item,
+      words: words(upload.words),
+      wordsOnly: upload.kept === "words",
+    };
+  throw new Unanswered("The answer gave no usable upload result.");
+}
+
+export function confirmBring(answer: Fields): void {
+  const outcome = fields(answer.outcome);
+  if (outcome?.status === "refused") throw refusal(outcome);
+  if (outcome?.status !== "committed") throw new Unanswered("The world hasn't answered yet.");
 }
 
 /** The world waits up to 75 s for its check, so a send is given longer than the SDK's minute. */
@@ -179,8 +203,6 @@ export class World {
   /** Brings a passed item in. The same `key` again never brings it twice. */
   async bring(item: string, key: string): Promise<void> {
     const answer = await this.#call("play_act", { action: { kind: "bring", item }, key });
-    const outcome = fields(answer.outcome);
-    if (outcome?.status === "refused") throw refusal(outcome);
-    if (outcome?.status !== "committed") throw new Unanswered("The world hasn't answered yet.");
+    confirmBring(answer);
   }
 }
