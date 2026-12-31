@@ -123,6 +123,20 @@ export default defineConfig({
     ...(world === undefined ? {} : { __WORLD_ORIGIN__: JSON.stringify(world) }),
   },
   publicDir: false,
+  // Group static shell dependencies first so the lazy renderer can share them without preloading Three.
+  build: {
+    rolldownOptions: {
+      optimization: { inlineConst: { mode: "all", pass: 3 } },
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: "shell", priority: 1, test: /\/src\/main\.tsx$/u },
+            { name: "renderer", test: /\/src\/renderer\.ts$/u },
+          ],
+        },
+      },
+    },
+  },
   plugins: [
     handoffAssets(),
     rapierWasm(),
