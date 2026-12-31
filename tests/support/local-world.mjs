@@ -47,7 +47,7 @@ export async function reserveShellPort(preferred = 0) {
 export const shellOrigin = (port) => `http://${SHELL_HOST}:${port}`;
 
 /**
- * Starts `clockgrove world dev --port 0 --seed <seed>` with `--pack <pack>` or `--example <example>`
+ * Starts `clockgrove world dev --ephemeral --port 0 --seed <seed>` with `--pack <pack>` or `--example <example>`
  * (`--example reference` when neither is given; giving both throws), and `--scenario <scenario>` when
  * given, and resolves once it prints its ready line. With `shellPort`,
  * the world names the shell's origin on that port (`--client-origin http://127.0.0.1:<port>`), so a
@@ -76,7 +76,7 @@ export async function startLocalWorld({
   if (!seed) throw new Error("A local world needs a fixed --seed");
   if (pack !== undefined && example !== undefined)
     throw new Error("A local world takes a pack or an example, not both");
-  const args = [DEV_WORLD, "world", "dev", "--port", String(port), "--seed", seed];
+  const args = [DEV_WORLD, "world", "dev", "--ephemeral", "--port", String(port), "--seed", seed];
   if (pack !== undefined) args.push("--pack", path.resolve(root, pack));
   else args.push("--example", example ?? "reference");
   if (scenario !== undefined) args.push("--scenario", scenario);
@@ -134,7 +134,7 @@ export async function startLocalWorld({
   if (ready?.event !== "clockgrove.world.ready" || ready.version !== 1) {
     world.kill("SIGTERM");
     await exited;
-    throw new Error(`Not a ready line: ${line}\n${log}`);
+    throw new Error(`Invalid local world ready line\n${log}`);
   }
   let stopped;
   return {
