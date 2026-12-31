@@ -2,14 +2,19 @@
   "version": 2,
   "budgets": {
     "initialJsGzipBytes": {
-      "limit": 540672,
+      "limit": 485376,
       "measured": "build",
-      "reason": "Decision (issue #133, 2026-12-20, replacing issue #96's 512 KiB): the entry-plus-scene bundle, every built chunk in the first scene, measured by tools/scene-budget.mjs. Issue #133 moved @clockgrove/client from 0.6.0 to 0.14.0, the first release with the golden examples; the bundle went from 523686 B to 524740 B gzip, over 512 KiB, so the limit is 540672 B (528 KiB). The player-facing limit is firstSceneRenderMs."
+      "reason": "Issue #233 replaces #133's combined limit. With Three.js 0.188.0, tools/scene-budget.mjs measured 484677 B gzip for all JS outside the model and physics budgets, rounded up to 474 KiB."
+    },
+    "modelJsGzipBytes": {
+      "limit": 326656,
+      "measured": "build",
+      "reason": "Issue #233: tools/scene-budget.mjs measured 325673 B gzip for the on-demand Three.js 0.188.0 loaders, meshopt decoder and Basis transcoder (including WebAssembly and URL modules), rounded up to 319 KiB."
     },
     "physicsJsGzipBytes": {
       "limit": 900000,
       "measured": "build",
-      "reason": "Decision (issue #96): the live physics chunk (apps/web/src/physics.ts with @dimforge/rapier3d 0.21.0) and its WebAssembly file (apps/web/rapier-wasm.ts), every built physics-*.js chunk and physics-*.wasm file, measured at 883460 B gzip by tools/scene-budget.mjs; 900000 B holds it. It is loaded lazily only when the scene declares a physical object, never in the first scene, so it counts apart from initialJsGzipBytes."
+      "reason": "Decision (issue #96): the live physics chunk (apps/web/src/physics.ts with @dimforge/rapier3d 0.21.0) and its WebAssembly file (apps/web/rapier-wasm.ts), every built physics-*.js chunk and physics-*.wasm file, measured at 883449 B gzip by tools/scene-budget.mjs; 900000 B holds it. It is loaded lazily only when the scene declares a physical object, never in the first scene, so it counts apart from initialJsGzipBytes."
     },
     "assetBytes": {
       "limit": 524288,
