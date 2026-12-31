@@ -54,7 +54,7 @@ test("selection runs only the requested file across packages and browser roots",
 test("failure or success of the send-media browser case sets the command status", () => {
   const title = "takes a photo where the camera is granted";
   const report = runWithReport(
-    "packages/send-media/test/send-media.journey.browser.test.mjs",
+    "packages/send-media/test/media-devices.journey.browser.test.mjs",
     "-t",
     title,
   );

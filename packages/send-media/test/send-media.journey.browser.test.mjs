@@ -5,7 +5,7 @@ import { World } from "../src/world.ts";
 import { BRING, BUDGET, env, join, mediaApp, PHOTO, YES } from "./media-app.mjs";
 import { connectPlayer } from "./player.mjs";
 
-const setup = mediaApp(chromium);
+const setup = mediaApp((options) => chromium.launch(options));
 let off;
 let previousWorld;
 beforeAll(async () => {

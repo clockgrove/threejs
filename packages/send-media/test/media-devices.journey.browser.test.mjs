@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 import { expect, it } from "vitest";
 import { BRING, BUDGET, join, mediaApp, PHOTO, YES } from "./media-app.mjs";
 
-const setup = mediaApp(chromium);
+const setup = mediaApp((options) => chromium.launch(options));
 
 /** The types of an MP4 file's outermost boxes, in order. */
 function boxes(bytes) {

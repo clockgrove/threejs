@@ -42,7 +42,7 @@ export async function join(connection, name) {
   return { token: answer.structuredContent.token };
 }
 
-export function mediaApp(chromium) {
+export function mediaApp(launch) {
   let pack;
   let guest = 0;
   let player;
@@ -74,8 +74,8 @@ export function mediaApp(chromium) {
     const fake = "--use-fake-device-for-media-stream";
     [host, willing, unwilling] = await Promise.all([
       serveReferenceHost(world.url),
-      chromium.launch({ args: [fake, "--use-fake-ui-for-media-stream"] }),
-      chromium.launch({ args: [fake] }),
+      launch({ args: [fake, "--use-fake-ui-for-media-stream"] }),
+      launch({ args: [fake] }),
     ]);
   }, 60_000);
   beforeEach(async () => {
