@@ -727,7 +727,8 @@ to a caption, the log and the synthesizer.
 
 | Budget | Limit | Checked by |
 | --- | --- | --- |
-| Initial JS (gzip, every built chunk: entry plus scene chunk) | 524 288 B (512 KiB) | `tools/scene-budget.mjs` in `pnpm check` |
+| Initial JS (gzip, all JS outside the model and physics budgets) | 485 376 B (474 KiB) | `tools/scene-budget.mjs` in `pnpm check` |
+| Model loaders (gzip, including Basis WebAssembly) | 326 656 B (319 KiB) | `tools/scene-budget.mjs` in `pnpm check` |
 | Physics (gzip, every `physics-*.js` chunk and `physics-*.wasm` file: the simulation and Rapier) | 900 000 B | `tools/scene-budget.mjs` in `pnpm check` |
 | Served hand-off bytes (the atlas index and pages, the manifests and the audio renditions the build serves from the world's Assetgrove hand-off) | 512 KiB | `tools/scene-budget.mjs` in `pnpm check` |
 | Texture memory, apart from atlas pages | 16/64/192 MiB low/medium/high | Renderer content journey, golden states |
@@ -751,9 +752,13 @@ kept in `apps/web/node_modules/.cache/rapier`. A call to an export the list lack
 `wasm.<name> is not a function`: add the name to the list. A Rapier release without a listed export
 fails the build.
 
-`tools/scene-budget.mjs` counts the `physics-*.js` chunks and the `physics-*.wasm` file in
-`physicsJsGzipBytes` (883 456 B with Rapier 0.21.0) and every other chunk in the initial JS. It
-fails when the build has no physics WebAssembly file.
+`tools/scene-budget.mjs` measures each file separately at gzip level 9. It counts the
+`physics-*.js` chunks and `physics-*.wasm` file in `physicsJsGzipBytes`. For 3D models,
+`renderer-content.ts` loads `GLTFLoader`, `KTX2Loader`, `DRACOLoader`, `meshopt_decoder.module`
+and the Basis transcoder on demand. Their chunks count toward `modelJsGzipBytes`, including
+the Basis script, WebAssembly and both URL modules. The build check fails if an expected
+download is missing. Every other JS chunk, including any unfamiliar name, counts toward
+`initialJsGzipBytes`.
 
 The renderer content journey (`tests/ci/renderer-content.journey.browser.test.mjs`) measures the
 runtime budgets on both backends from the adapter's `metrics`, on its fixture page: the first render,
