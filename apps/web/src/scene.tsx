@@ -44,6 +44,7 @@ import {
   useThrottled,
 } from "./text-scene.js";
 import { Timeline } from "./timeline.js";
+import { TurnMedia } from "./turn-media.js";
 import { RecordedWhyPanel } from "./why.js";
 import { bootStatusText, presentationCause } from "./world-boot.js";
 import { worldPresentations } from "./world-presentation.js";
@@ -569,6 +570,7 @@ export function WorldApp({
               Trace my view
             </button>
           )}
+          {signedIn && scene && shown && <TurnMedia key={session.getIntent()} session={session} />}
           <PerceptionSettings />
           {signedIn && (
             <button type="button" onClick={() => session.signOut()}>

@@ -303,6 +303,30 @@ export class SceneSession {
   readonly getMarksKey = (): MarksQueryKey => this.marksKey;
   readonly getZoneMarksKey = (): ZoneMarksQueryKey => this.zoneMarksKey;
   readonly getFlashbackKey = (): FlashbackQueryKey => this.flashbackKey;
+  async readTurnMedia(signal: AbortSignal) {
+    const access = this.access();
+    const intent = this.intent;
+    if (!this.signedIn || !access) throw new ApiRefusal(401);
+    try {
+      const result = await this.world.readTurnMedia(
+        access.credential,
+        access.scope,
+        { turnMedia: "preferred", presents: "both" },
+        signal,
+      );
+      if (intent !== this.intent) throw new ApiRefusal(409);
+      return result;
+    } catch (error) {
+      if (
+        intent === this.intent &&
+        !signal.aborted &&
+        error instanceof ApiRefusal &&
+        error.status === 401
+      )
+        this.refuseAuthorization(error);
+      throw error;
+    }
+  }
   /** The observation intent fences world-status results: a replaced observation changes it. */
   readonly getIntent = (): number => this.intent;
   /**
