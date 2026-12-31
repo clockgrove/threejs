@@ -6,7 +6,7 @@ import { chromium } from "playwright";
 import { build } from "vite";
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 import { serveReferenceHost } from "./reference-host.mjs";
-import { GAME, OTHER, PERSONAL, PLAYER, standInWorld } from "./stand-in-world.mjs";
+import { OTHER, PERSONAL, PLAYER, standInWorld } from "./stand-in-world.mjs";
 
 const axe = await readFile(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 const PHOTO = {
@@ -143,7 +143,7 @@ it.each(["light", "dark"])(
   async (colorScheme) => {
     // The first two answers: the second leaves the app waiting before it asks again.
     world.checking = 2;
-    const chat = await open("shared_media", PLAYER, { colorScheme });
+    const chat = await open("play_media", PLAYER, { colorScheme });
     const { page, button } = chat;
     const focused = async (locator) => {
       for (let press = 0; press < 12; press += 1) {
@@ -167,24 +167,25 @@ it.each(["light", "dark"])(
     for (const words of [seenBy, ...checkedBy.map(({ service }) => service), deleting])
       await chat.app.getByText(words).waitFor();
     await chat.sound();
-    expect(world.calls.map(({ name }) => name)).toEqual(["shared_media"]);
+    expect(world.calls.map(({ name }) => name)).toEqual(["play_media"]);
     await focused(button(YES));
     await page.keyboard.press("Enter");
 
     await chat.title("Checking your photo");
     await chat.title("Your photo passed");
     expect(world.files()).toEqual([PHOTO.buffer]);
-    const { args } = world.named("shared_media_send")[0];
+    const { args } = world.named("play_media_send")[0];
     expect(args).toMatchObject({ ...PLAYER, kind: "photo", agree: version });
     await chat.app.getByText("A red kite.").waitFor();
     await chat.sound();
-    expect(world.named("shared_bring")).toEqual([]);
+    expect(world.named("play_act")).toEqual([]);
 
     await focused(button(BRING));
     await page.keyboard.press("Enter");
     await chat.title("Your photo is in the world");
     await chat.sound();
-    const [{ args: brought }, ...more] = world.named("shared_bring");
+    const [{ args: brought }, ...more] = world.named("play_act");
+    expect(brought.action.kind).toBe("bring");
     expect([brought.token, more]).toEqual([PLAYER.token, []]);
 
     // Entries 1 and 4: the app itself asked no address for anything; the host alone called the world.
@@ -199,7 +200,7 @@ it("gives the player's token back to the world's own tools and puts it nowhere e
   const markup = '<img id="made" src="x" onerror="document.title = `run`">';
   world.rewrite(`Everyone. ${markup}`);
   world.words = `A kite. ${markup}`;
-  const chat = await open("shared_media", PLAYER);
+  const chat = await open("play_media", PLAYER);
   await chat.picker.setInputFiles(PHOTO);
   await chat.title("Send this photo?");
   await chat.app.getByText(`Everyone. ${markup}`).waitFor();
@@ -231,7 +232,7 @@ it("gives the player's token back to the world's own tools and puts it nowhere e
     }
   }
   expect(new Set(calls.map(({ name }) => name))).toEqual(
-    new Set(["shared_media", "shared_media_send", "shared_bring"]),
+    new Set(["play_media", "play_media_send", "play_act"]),
   );
   for (const { arguments: args } of calls) expect(args.token).toBe(PLAYER.token);
 
@@ -260,7 +261,7 @@ it("gives the player's token back to the world's own tools and puts it nowhere e
 it("forgets the player when the chat app gives it another, and when it is closed", async () => {
   // The first player's check is still under way when the second comes.
   world.checking = 1000;
-  const chat = await open("shared_media", PLAYER);
+  const chat = await open("play_media", PLAYER);
   await chat.picker.setInputFiles(PHOTO);
   await chat.title("Send this photo?");
   await chat.button(YES).click();
@@ -295,9 +296,9 @@ it("forgets the player when the chat app gives it another, and when it is closed
   await chat.close();
 });
 
-it("makes a recording where the microphone is granted, and sends it as an M4A into a private game", async () => {
+it("makes a recording where the microphone is granted, and sends it as an M4A into the world", async () => {
   world.permissions = { camera: {}, microphone: {} };
-  const chat = await open("game_media", GAME, { viewport: { width: 320, height: 640 } });
+  const chat = await open("play_media", PLAYER, { viewport: { width: 320, height: 640 } });
   await chat.button("Record a sound").click();
   await chat.app.getByText("0:01").waitFor();
   await chat.sound();
@@ -307,22 +308,22 @@ it("makes a recording where the microphone is granted, and sends it as an M4A in
   expect(world.files()).toEqual([]);
   await chat.button("Yes, send this recording").click();
   await chat.title("Your recording passed");
-  const { args } = world.named("game_media_send")[0];
-  expect(args).toMatchObject({ ...GAME, kind: "sound" });
-  // What the media desk takes: one plain M4A, never the fragments a browser records.
+  const { args } = world.named("play_media_send")[0];
+  expect(args).toMatchObject({ ...PLAYER, kind: "sound" });
+  // What the world takes: one plain M4A, never the fragments a browser records.
   const [bytes] = world.files();
   expect(bytes.toString("latin1", 4, 12)).toBe("ftypisom");
   expect(boxes(bytes).toSorted()).toEqual(expect.arrayContaining(["ftyp", "mdat", "moov"]));
   expect(boxes(bytes)).not.toContain("moof");
   await chat.button(BRING).click();
   await chat.title("Your recording is in the world");
-  expect(world.named("act")[0].args.action.kind).toBe("bring");
+  expect(world.named("play_act")[0].args.action.kind).toBe("bring");
   await chat.close();
 });
 
 it("takes a photo where the camera is granted", async () => {
   world.permissions = { camera: {} };
-  const chat = await open("shared_media", PLAYER);
+  const chat = await open("play_media", PLAYER);
   await chat.button("Take a photo").click();
   await chat.said("The camera is on.");
   expect(await chat.button("Record a sound").count()).toBe(0);
@@ -335,13 +336,13 @@ it("takes a photo where the camera is granted", async () => {
   // Left out, it stays out.
   await chat.button("No, leave it out").click();
   await chat.title("Your photo stays out of the world");
-  expect(world.named("shared_bring")).toEqual([]);
+  expect(world.named("play_act")).toEqual([]);
   await chat.close();
 });
 
 it("says why a file was refused, in the world's words, and offers no way in", async () => {
   world.verdict = PERSONAL;
-  const chat = await open("shared_media", PLAYER);
+  const chat = await open("play_media", PLAYER);
   await chat.picker.setInputFiles(PHOTO);
   await chat.title("Send this photo?");
   await chat.button(YES).click();
@@ -355,7 +356,7 @@ it("says why a file was refused, in the world's words, and offers no way in", as
 });
 
 it("asks again when the world's notice changed before the yes", async () => {
-  const chat = await open("shared_media", PLAYER);
+  const chat = await open("play_media", PLAYER);
   await chat.picker.setInputFiles(PHOTO);
   await chat.title("Send this photo?");
   world.rewrite("Everyone in the world.");
@@ -369,13 +370,13 @@ it("asks again when the world's notice changed before the yes", async () => {
 });
 
 it("hides a camera the chat app didn't grant, and takes the choice away when the player's device refuses it", async () => {
-  const ungranted = await open("shared_media", PLAYER);
+  const ungranted = await open("play_media", PLAYER);
   await ungranted.picker.waitFor();
   expect(await ungranted.app.locator("button").count()).toBe(0);
   await ungranted.close();
 
   world.permissions = { camera: {} };
-  const chat = await open("shared_media", PLAYER, { browser: unwilling });
+  const chat = await open("play_media", PLAYER, { browser: unwilling });
   await chat.button("Take a photo").click();
   await chat.said("The camera can't be used here.");
   expect(await chat.button("Take a photo").count()).toBe(0);
@@ -388,7 +389,7 @@ it("hides a camera the chat app didn't grant, and takes the choice away when the
 });
 
 it("says so plainly in a chat app that can't send a file, with nothing dead to press", async () => {
-  const chat = await open("shared_media", PLAYER, { query: "&withhold=tools" });
+  const chat = await open("play_media", PLAYER, { query: "&withhold=tools" });
   await chat.said("This chat app can't send a file from here.");
   expect(await chat.app.locator("button, input, a").count()).toBe(0);
   await chat.sound();
@@ -396,7 +397,7 @@ it("says so plainly in a chat app that can't send a file, with nothing dead to p
 
   // One that says it can, and loses the file on the way.
   world.loses = true;
-  const losing = await open("shared_media", PLAYER);
+  const losing = await open("play_media", PLAYER);
   await losing.picker.setInputFiles(PHOTO);
   await losing.title("Send this photo?");
   await losing.button(YES).click();

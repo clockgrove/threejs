@@ -1,8 +1,5 @@
-// A stand-in for a world's guest `/mcp`, NOT the engine: the tools this app calls, with the names,
-// input schemas and answers of clockgrove 860f67b2 (its golden tool list and media journeys), and a
-// media desk that decides as a journey tells it. The engine's own checks are proved in the engine.
-// A real world takes its place once this repository moves to `clockgrove` 0.233.0 or later, the first
-// with the send tools, and a local world serves apps.
+// The reference host calls this subset of the world's MCP tools so journeys can control
+// the notice, upload checks and interruptions seen by the player.
 import { createHash, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -11,18 +8,17 @@ import { createMcpHandler, fromJsonSchema, McpServer } from "@modelcontextprotoc
 
 const manifest = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 const APP = `ui://clockgrove/send-media/${manifest.version}/app.html`;
-export const PLAYER = { token: "guest-token-of-the-journey" };
+export const PLAYER = { token: "player-token-of-the-journey" };
 /** Someone else the chat app may show the app for. */
-export const OTHER = { token: "guest-token-of-another-player" };
-export const GAME = { gameId: "0b5f8a52-6f0e-4c1c-9d6f-2a1f6f2f7a11", ...PLAYER };
+export const OTHER = { token: "player-token-of-another-player" };
 
 const NOTICE = {
-  seenBy: "You, and the world's owner, who runs the media desk that checks your file and keeps it.",
+  seenBy: "You, and the world's owner, who runs the service that checks your file and keeps it.",
   checkedBy: [
     { service: "Amazon Rekognition (AWS)", does: "looks for identity documents in a photo" },
     { service: "OpenAI", does: "writes down what is said in a recording" },
   ],
-  deleting: "Erase anything you brought whenever you like: the desk deletes the file.",
+  deleting: "Erase anything you brought whenever you like: the world deletes the file.",
 };
 export const PERSONAL =
   "This photo shows readable personal details, so it was deleted and nothing was kept.";
@@ -41,7 +37,7 @@ export async function standInWorld() {
   const world = {
     /** What the owner allows the app. */
     permissions: {},
-    /** How the desk decides: `passed`, or the reason it refuses with. */
+    /** How the world decides: `passed`, or the reason it refuses with. */
     verdict: "passed",
     /** What it reads in a file that passed. */
     words: "",
@@ -108,24 +104,25 @@ export async function standInWorld() {
 
   const appOnly = { ui: { visibility: ["app"] } };
   const linked = { ui: { resourceUri: APP }, "ui/resourceUri": APP };
-  /** name: [properties, answer, _meta, optional] */
   const tools = {
-    shared_media: [{ token: text }, status, linked],
-    shared_media_send: [{ ...file, token: text }, send, appOnly],
-    shared_media_bring: [{ token: text, uploadId: text }, collect],
-    shared_bring: [
-      { token: text, item: uuid, key },
-      ({ item }) => ({ outcome: brought(item), look: {} }),
+    play_media: [
+      { token: text, uploadId: text },
+      (args) => (args.uploadId ? collect(args) : status()),
+      linked,
     ],
-    game_media: [{ gameId: uuid, token: text }, status, linked],
-    game_media_send: [{ gameId: uuid, token: text, ...file }, send, appOnly],
-    game_media_bring: [{ gameId: uuid, token: text, uploadId: uuid }, collect],
-    act: [
-      { gameId: uuid, token: text, action: { type: "object" }, key },
-      ({ action }) => {
-        const { status, ...refusal } = brought(action.item);
-        return status === "refused" ? { refusal } : { inventory: [{ name: "Print" }] };
+    play_media_send: [{ ...file, token: text }, send, appOnly],
+    play_act: [
+      {
+        token: text,
+        action: {
+          type: "object",
+          properties: { kind: { const: "bring" }, item: uuid },
+          required: ["kind", "item"],
+          additionalProperties: false,
+        },
+        key,
       },
+      ({ action }) => ({ outcome: brought(action.item), look: {} }),
     ],
   };
 
@@ -150,14 +147,15 @@ export async function standInWorld() {
           inputSchema: fromJsonSchema({
             type: "object",
             properties,
-            required: Object.keys(properties).filter((one) => one !== "agree" && one !== "key"),
+            required: Object.keys(properties).filter(
+              (one) => !["agree", "key", "uploadId"].includes(one),
+            ),
             additionalProperties: false,
           }),
           ...(_meta && { _meta }),
         },
         async (args) => {
           world.calls.push({ name, args });
-          // Shared play answers with structured content too; a private game with its text alone.
           const say = (body, more) => ({
             content: [{ type: "text", text: JSON.stringify(body) }],
             ...more,
@@ -166,7 +164,7 @@ export async function standInWorld() {
             if (![PLAYER.token, OTHER.token].includes(args.token))
               throw { error: "unauthorized", reason: "Who is it?" };
             const answer = run(args);
-            return say(answer, "gameId" in args ? {} : { structuredContent: answer });
+            return say(answer, { structuredContent: answer });
           } catch (refusal) {
             return say({ ok: false, status: 403, ...refusal }, { isError: true });
           }

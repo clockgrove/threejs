@@ -1,6 +1,6 @@
 // The MCP Apps reference host, `examples/basic-host` of the official repository, installed from its
-// v2.2.0 commit, built and served by its own `serve.ts`. Two things it has no setting for are changed
-// as it is built: the port of its sandbox, and `?withhold=tools`, which makes it a chat app that
+// v2.2.0 commit, built and served by its own `serve.ts`. The settings changed
+// as it is built include the port of its sandbox and `?withhold=tools`, which makes it a chat app that
 // gives its apps no way to call the server.
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -24,7 +24,7 @@ function changed(code, from, to) {
 /** Serves the host over the MCP server at `world`; `url` is its page. */
 export async function serveReferenceHost(world) {
   const [port, sandbox] = [await reserveShellPort(), await reserveShellPort()];
-  // Inside this package, so that serve.ts finds express and cors; express serves no dot directory.
+  // Inside this package, so that serve.ts finds express and cors.
   const scratch = path.join(import.meta.dirname, "../node_modules/reference-host");
   await mkdir(scratch, { recursive: true });
   const directory = await mkdtemp(path.join(scratch, "run-"));
@@ -59,6 +59,21 @@ export async function serveReferenceHost(world) {
     page("sandbox.html"),
     build({
       ...base,
+      plugins: [
+        {
+          name: "reference-host-sandbox",
+          enforce: "pre",
+          transform(code, id) {
+            if (!id.endsWith("/serve.ts")) return undefined;
+            // Express rejects an absolute path through a hidden checkout directory.
+            return changed(
+              code,
+              'res.sendFile(join(DIRECTORY, "sandbox.html"))',
+              'res.sendFile("sandbox.html", { root: DIRECTORY })',
+            );
+          },
+        },
+      ],
       build: {
         ssr: path.join(root, "serve.ts"),
         outDir: directory,

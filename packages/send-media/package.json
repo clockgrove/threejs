@@ -21,8 +21,7 @@
     "description": "Shows what the world does with a photo or recording, and sends one when the player says yes.",
     "html": "dist/app.html",
     "tools": [
-      "shared_media",
-      "game_media"
+      "play_media"
     ],
     "permissions": {
       "camera": {},

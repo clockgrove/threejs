@@ -44,7 +44,7 @@ it("packs one HTML file that loads nothing from outside itself, declared as the 
     title: expect.any(String),
     description: expect.any(String),
     html: "dist/app.html",
-    tools: ["shared_media", "game_media"],
+    tools: ["play_media"],
     permissions: { camera: {}, microphone: {} },
   });
   expect(manifest.dependencies).toBeUndefined();
