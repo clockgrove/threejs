@@ -19,6 +19,7 @@ export default defineConfig({
     // starts as a process (tests/support/local-world.mjs).
     include: [
       "tests/e2e/arrival-truth.journey.browser.test.mjs",
+      "tests/e2e/conversation-reopen.journey.browser.test.mjs",
       "tests/e2e/conversation-selection.journey.browser.test.mjs",
       "tests/e2e/conversation-states.journey.browser.test.mjs",
       "tests/e2e/event-status.journey.browser.test.mjs",

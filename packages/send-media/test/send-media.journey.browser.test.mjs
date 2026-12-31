@@ -154,10 +154,9 @@ it.each(["light", "dark"])(
     };
     await chat.said("Nothing is sent yet.");
     await chat.sound();
-    await chat.picker.focus();
     const [chooser] = await Promise.all([
       page.waitForEvent("filechooser"),
-      page.keyboard.press("Enter"),
+      chat.picker.press("Enter"),
     ]);
     await chooser.setFiles(PHOTO);
 

@@ -13,19 +13,10 @@ import {
   serveShell,
   withLocalWorld,
 } from "../support/local-world.mjs";
+import { canonicalJson, manifestJson } from "../support/pack-json.mjs";
 
 const DAY = 24_000n;
 const big = (value) => ({ $bigint: String(value) });
-/** A pack file's canonical JSON: compact, record keys sorted, bigints already `{"$bigint"}` records. */
-const canonicalJson = (value) => {
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
-  if (value !== null && typeof value === "object")
-    return `{${Object.keys(value)
-      .sort()
-      .map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`)
-      .join(",")}}`;
-  return JSON.stringify(value);
-};
 
 /** The `clockgrove` package's bundled reference pack, copied to `dir` with a 24-second day and two 12-second weathers. */
 async function shortDayPack(dir) {
@@ -38,7 +29,7 @@ async function shortDayPack(dir) {
   const manifest = JSON.parse(manifestText);
   // Re-serialising the untouched files reproduces their bytes, so the rewrite changes only the policy.
   expect(canonicalJson(behavior)).toBe(behaviorText);
-  expect(canonicalJson(manifest)).toBe(manifestText);
+  expect(manifestJson(manifest)).toBe(manifestText);
   behavior.policy.environment = {
     ...behavior.policy.environment,
     dayLengthMs: big(DAY),
@@ -56,7 +47,7 @@ async function shortDayPack(dir) {
   await writeFile(behaviorPath, rewritten);
   const entry = manifest.policies.find((policy) => policy.path === "policies/behavior.json");
   entry.sha256 = createHash("sha256").update(rewritten).digest("hex");
-  await writeFile(manifestPath, canonicalJson(manifest));
+  await writeFile(manifestPath, manifestJson(manifest));
 }
 
 /** A `world.advance` to `targetTime` at partition revision `expected`, keyed by `key`. */
