@@ -1,5 +1,5 @@
-// The reference host calls this subset of the world's MCP tools so journeys can control
-// the notice, upload checks and interruptions seen by the player.
+// world dev exposes the player tools but doesn't install the workspace app.
+// Attach its built resource to the published tool definitions for the reference host.
 import { createHash, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -23,16 +23,8 @@ const NOTICE = {
 export const PERSONAL =
   "This photo shows readable personal details, so it was deleted and nothing was kept.";
 
-const text = { type: "string", minLength: 1 };
-const uuid = { type: "string", pattern: "^[0-9a-f-]{36}$" };
-const key = { type: "string", minLength: 1, maxLength: 64 };
-const file = {
-  agree: { type: "string", pattern: "^[0-9a-f]{64}$" },
-  kind: { type: "string", enum: ["photo", "sound"] },
-  upload: { type: "string" },
-};
-
-export async function standInWorld() {
+export async function appHost(client) {
+  const { tools } = await client.listTools();
   const html = await readFile(new URL("../dist/app.html", import.meta.url), "utf8");
   const world = {
     /** What the owner allows the app. */
@@ -56,6 +48,7 @@ export async function standInWorld() {
       };
     },
     reset() {
+      this.playerToken = undefined;
       this.rewrite(NOTICE.seenBy);
       uploads.clear();
       Object.assign(this, { permissions: {}, verdict: "passed", checking: 0, loses: false });
@@ -102,32 +95,16 @@ export async function standInWorld() {
     return { status: "committed", thingId: "brought.1" };
   };
 
-  const appOnly = { ui: { visibility: ["app"] } };
-  const linked = { ui: { resourceUri: APP }, "ui/resourceUri": APP };
-  const tools = {
-    play_media: [
-      { token: text, uploadId: text },
-      (args) => (args.uploadId ? collect(args) : status()),
-      linked,
-    ],
-    play_media_send: [{ ...file, token: text }, send, appOnly],
-    play_act: [
-      {
-        token: text,
-        action: {
-          type: "object",
-          properties: { kind: { const: "bring" }, item: uuid },
-          required: ["kind", "item"],
-          additionalProperties: false,
-        },
-        key,
-      },
-      ({ action }) => ({ outcome: brought(action.item), look: {} }),
-    ],
+  // Only the two synthetic UI scenarios script decisions and device failures.
+  // A player issued by play_join always reaches the real MCP endpoint.
+  const scenarios = {
+    play_media: (args) => (args.uploadId ? collect(args) : status()),
+    play_media_send: send,
+    play_act: ({ action }) => ({ outcome: brought(action.item), look: {} }),
   };
 
   const handler = createMcpHandler(() => {
-    const server = new McpServer({ name: "stand-in-world", version: "1.0.0" });
+    const server = new McpServer({ name: "app-host", version: "1.0.0" });
     const { title } = manifest.mcpApp;
     registerAppResource(server, title, APP, { title }, async () => ({
       contents: [
@@ -139,30 +116,28 @@ export async function standInWorld() {
         },
       ],
     }));
-    for (const [name, [properties, run, _meta]] of Object.entries(tools))
+    for (const [name, run] of Object.entries(scenarios)) {
+      const tool = tools.find((entry) => entry.name === name);
       server.registerTool(
         name,
         {
-          description: name,
-          inputSchema: fromJsonSchema({
-            type: "object",
-            properties,
-            required: Object.keys(properties).filter(
-              (one) => !["agree", "key", "uploadId"].includes(one),
-            ),
-            additionalProperties: false,
-          }),
-          ...(_meta && { _meta }),
+          description: tool.description,
+          inputSchema: fromJsonSchema(tool.inputSchema),
+          _meta:
+            name === "play_media"
+              ? { ui: { resourceUri: APP }, "ui/resourceUri": APP }
+              : tool._meta,
         },
         async (args) => {
+          if (args.token === world.playerToken) return client.callTool({ name, arguments: args });
+          if (![PLAYER.token, OTHER.token].includes(args.token))
+            throw new Error("Unknown test player");
           world.calls.push({ name, args });
           const say = (body, more) => ({
             content: [{ type: "text", text: JSON.stringify(body) }],
             ...more,
           });
           try {
-            if (![PLAYER.token, OTHER.token].includes(args.token))
-              throw { error: "unauthorized", reason: "Who is it?" };
             const answer = run(args);
             return say(answer, { structuredContent: answer });
           } catch (refusal) {
@@ -170,6 +145,7 @@ export async function standInWorld() {
           }
         },
       );
+    }
     return server;
   });
 

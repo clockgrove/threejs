@@ -1,12 +1,15 @@
 // The app as a chat app shows it: the built file in the MCP Apps reference host, in a real browser.
-// The world behind the host is a stand-in (stand-in-world.mjs says why).
+
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { chromium } from "playwright";
 import { build } from "vite";
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
+import { startLocalWorld } from "../../../tests/support/local-world.mjs";
+import { World } from "../src/world.ts";
+import { appHost, OTHER, PERSONAL, PLAYER } from "./app-host.mjs";
+import { connectPlayer } from "./player.mjs";
 import { serveReferenceHost } from "./reference-host.mjs";
-import { OTHER, PERSONAL, PLAYER, standInWorld } from "./stand-in-world.mjs";
 
 const axe = await readFile(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 const PHOTO = {
@@ -21,6 +24,8 @@ const PHONE = { width: 390, height: 844 };
 const YES = "Yes, send this photo";
 const BRING = "Yes, bring it into the world";
 
+let local;
+let client;
 let world;
 let host;
 /** Its camera and microphone are fakes, and its user always lets a page use them. */
@@ -30,7 +35,9 @@ let unwilling;
 
 beforeAll(async () => {
   await build({ root: `${import.meta.dirname}/..`, logLevel: "error" });
-  world = await standInWorld();
+  local = await startLocalWorld({ seed: "send-media", example: "fixture" });
+  client = await connectPlayer(local, local.player.credential);
+  world = await appHost(client);
   const fake = "--use-fake-device-for-media-stream";
   [host, willing, unwilling] = await Promise.all([
     serveReferenceHost(world.url),
@@ -43,6 +50,8 @@ afterAll(async () => {
   await Promise.all([willing?.close(), unwilling?.close()]);
   await host?.close();
   await world?.close();
+  await client?.close();
+  if (local) expect(await local.stop()).toBe(0);
 });
 
 /** Calls `tool` in the reference host as `player`, and gives the app it shows. */
@@ -138,6 +147,39 @@ function boxes(bytes) {
   return found;
 }
 
+it("shows the local world's upload refusal and sends file and bring requests through its player tools", async () => {
+  const joined = await client.callTool({ name: "play_join", arguments: { name: "Robin" } });
+  expect(joined.isError).toBeFalsy();
+  const player = { token: joined.structuredContent.token };
+  world.playerToken = player.token;
+  const chat = await open("play_media", player);
+  try {
+    // The app redacts the player token even when it is an ordinary word.
+    await chat.said("This world does not take files.".replaceAll(player.token, "…"));
+    expect(await chat.picker.count()).toBe(0);
+  } finally {
+    await chat.close();
+  }
+  // Uploads are disabled on the stock world. Exercise the app's calls directly
+  // through the same player connection without enabling paid file checks.
+  const app = World.of(
+    { callServerTool: (request, options) => client.callTool(request, undefined, options) },
+    player,
+  );
+  await expect(
+    app.send("photo", "0".repeat(64), PHOTO.buffer.toString("base64")),
+  ).rejects.toMatchObject({
+    code: "media_uploads_off",
+    message: "This world does not take files.",
+  });
+  await expect(app.bring(crypto.randomUUID(), crypto.randomUUID())).rejects.toMatchObject({
+    code: "absent",
+    message: "You have no photo or recording that passed checks with that id.",
+  });
+});
+
+// Scripted UI cases cover the consent and interruption states the local world
+// cannot produce without uploading to third-party checking services.
 it.each(["light", "dark"])(
   "sends a photo by keyboard alone, on the player's yes, and brings it in on another (%s)",
   async (colorScheme) => {

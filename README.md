@@ -47,7 +47,7 @@ The client installs the engine's SDK from npm as `@clockgrove/client` and builds
 
 `pnpm dev:world` starts the engine's local world (its fixture world, in a disposable database: a den, a porch, a cedar and three inhabitants) and serves this client against it. It serves the client from its own origin, which the world names (`--client-origin`), and prints the address to open and an owner and a player token to paste into the sign-in field; they are new every run, and the client keeps them in memory only. Ctrl-C stops everything and cleans up after itself. No account, API key or cloud resource is involved. `--pack`, `--shell` and `--assets` run another world's pack with its shell and its Assetgrove hand-off, and `--seed` makes its start repeatable.
 
-After signing in and opening a world, choose **Pictures and sound** to read the current turn using the player's saved preferences. The world supplies text, pictures and playable audio through the client SDK. Closing the dialog or leaving the world discards the result. Worlds without media can return an empty turn.
+After signing in and opening a world, choose **Pictures and sound** to request both for this turn without changing saved preferences. The client joins as a visitor if the world requires it. The world supplies text, pictures and playable audio through the client SDK. Closing the dialog or leaving the world discards the result. Worlds without media can return an empty turn.
 
 ## Status
 

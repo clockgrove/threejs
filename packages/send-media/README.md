@@ -39,7 +39,7 @@ The app is shown beside the answer of `play_media`. A player gets it by asking i
 
 | Chat app | Tried | What was seen |
 | --- | --- | --- |
-| The MCP Apps reference host (`examples/basic-host`, v2.2.0) | By this repository's browser journeys, with a stand-in world | Everything below works |
+| The MCP Apps reference host (`examples/basic-host`, v2.2.0) | By this repository's browser journeys, with local player tools and scripted UI cases | Everything below works |
 | Claude, on the web and phones | Not yet | |
 | ChatGPT, on the web and phones | Not yet | |
 
@@ -66,6 +66,6 @@ pnpm --filter @clockgrove/send-media run test    # the packed file
 CI=true pnpm exec vitest run --config tests/ci/vitest.browser.config.ts packages/send-media/test/send-media.journey.browser.test.mjs
 ```
 
-The last runs the browser journeys in the reference host. The world in them is a stand-in (`test/stand-in-world.mjs`) with the engine's tool names, inputs and answers: it proves the app, not the engine.
+The last runs the browser journeys in the reference host. The host attaches the built app to the tool schemas from a local Clockgrove world. A joined player sees the world's refusal when uploads are off. The app also sends a photo and a bring request through that player's MCP connection and checks both refusals. The consent, device and interruption cases script the host's responses for two synthetic players because the local world has no file checking services configured.
 
 `dist/THIRD_PARTY_NOTICES.md`, packed beside the page, names what the page bundles and each licence. One is Mediabunny under MPL-2.0, unmodified; its source is at <https://github.com/Vanilagy/mediabunny>.
