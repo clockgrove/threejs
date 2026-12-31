@@ -43,9 +43,11 @@ pnpm exec playwright install --with-deps chromium    # for the browser journeys 
 pnpm dev:world
 ```
 
-The client installs the engine's SDK from npm as `@clockgrove/client` and builds only against what it publishes, and nothing needs an engine checkout. The local world that `pnpm dev:world`, the browser journeys (`pnpm test:browser`) and the visual captures (`pnpm capture:world`) start is the `clockgrove` package's `clockgrove world dev`, at the exact version in `package.json`.
+The client installs the engine's SDK from npm as `@clockgrove/client` and builds only against what it publishes, and nothing needs an engine checkout. The local world that `pnpm dev:world`, the browser journeys (`pnpm test:browser`) and the visual captures (`pnpm capture:world`) start is the `clockgrove` package's `clockgrove world dev --ephemeral`, at the exact version in `package.json`.
 
 `pnpm dev:world` starts the engine's local world (its fixture world, in a disposable database: a den, a porch, a cedar and three inhabitants) and serves this client against it. It serves the client from its own origin, which the world names (`--client-origin`), and prints the address to open and an owner and a player token to paste into the sign-in field; they are new every run, and the client keeps them in memory only. Ctrl-C stops everything and cleans up after itself. No account, API key or cloud resource is involved. `--pack`, `--shell` and `--assets` run another world's pack with its shell and its Assetgrove hand-off, and `--seed` makes its start repeatable.
+
+After signing in and opening a world, choose **Pictures and sound** to request both for this turn without changing saved preferences. The client joins as a visitor if the world requires it. The world supplies text, pictures and playable audio through the client SDK. Closing the dialog or leaving the world discards the result. Worlds without media can return an empty turn.
 
 ## Status
 
@@ -73,7 +75,7 @@ CI=true pnpm test:browser   # browser journeys in headless Chromium, against a l
 
 Pull requests run `pnpm check` and `pnpm test`. The browser journeys run nightly, and on any pull request labelled `browser`. The client builds against the published `@clockgrove/client` version in `package.json`; its local world runs the `clockgrove` version in `package.json`. [CONTRIBUTING.md](CONTRIBUTING.md) says how to move either.
 
-The fixture world's art comes in only through [`assetgrove`](https://www.npmjs.com/package/@clockgrove/assetgrove) (`@clockgrove/assetgrove` 0.3.6, profile [`.assetgrove/profile.json`](.assetgrove/profile.json)), whose hand-off lands in [`worlds/fixture/handoff`](worlds/fixture/handoff), its binaries in Git LFS. Pull requests also run its `atlas check` and `library check` on it. [AGENTS.md](AGENTS.md) has the rules for human and agent contributors alike.
+The fixture world's art comes in only through [`assetgrove`](https://www.npmjs.com/package/@clockgrove/assetgrove) (`@clockgrove/assetgrove` 1.8.4, profile [`.assetgrove/profile.json`](.assetgrove/profile.json)), whose hand-off lands in [`worlds/fixture/handoff`](worlds/fixture/handoff), its binaries in Git LFS. Pull requests also run its `atlas check` and `library check` on it. [AGENTS.md](AGENTS.md) has the rules for human and agent contributors alike.
 
 ## Help, security and licence
 

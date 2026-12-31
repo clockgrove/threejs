@@ -1,6 +1,4 @@
-// The world as this app reaches it: only its own guest tools, called through the chat app's
-// connection. The player's `gameId` and `token` are the arguments of the tool call the app is shown
-// for; they stay in one private field and go back to the same world as arguments, nowhere else.
+// The signed-in player's token goes back only to the world's tools over the chat app's connection.
 import type { App } from "@modelcontextprotocol/ext-apps";
 
 export type Kind = "photo" | "sound";
@@ -25,11 +23,16 @@ export interface Upload {
 }
 
 /** Where a sent file stands, with what the world read in it once it passed. */
-export interface Standing {
-  readonly upload: Upload;
-  readonly words?: string;
-  readonly kept?: "file" | "words";
-}
+export type Standing =
+  | { state: "checking"; uploadId: string }
+  | { state: "unchecked" | "refused"; uploadId: string; reason: string | undefined }
+  | {
+      state: "passed";
+      uploadId: string;
+      item: string;
+      words: string | undefined;
+      wordsOnly: boolean;
+    };
 
 export interface Status {
   readonly notice: Notice;
@@ -98,10 +101,29 @@ export function statusOf(body: Fields): Status {
   };
 }
 
-function standingOf(body: Fields): Standing {
-  if (typeof fields(body.upload)?.uploadId !== "string")
-    throw new Unanswered("The answer named no upload.");
-  return body as unknown as Standing;
+export function standingOf(body: Fields): Standing {
+  const upload = fields(body.upload);
+  if (typeof upload?.uploadId !== "string") throw new Unanswered("The answer named no upload.");
+  const { uploadId, state } = upload;
+  if (state === "checking") return { state, uploadId };
+  if (state === "refused" || state === "unchecked")
+    return { state, uploadId, reason: words(upload.reason) };
+  const item = words(upload.item);
+  if (state === "passed" && item)
+    return {
+      state,
+      uploadId,
+      item,
+      words: words(upload.words),
+      wordsOnly: upload.kept === "words",
+    };
+  throw new Unanswered("The answer gave no usable upload result.");
+}
+
+export function confirmBring(answer: Fields): void {
+  const outcome = fields(answer.outcome);
+  if (outcome?.status === "refused") throw refusal(outcome);
+  if (outcome?.status !== "committed") throw new Unanswered("The world hasn't answered yet.");
 }
 
 /** The world waits up to 75 s for its check, so a send is given longer than the SDK's minute. */
@@ -113,38 +135,34 @@ const never = () => new Promise<never>(() => {});
 export class World {
   readonly #app: App;
   /** The one place the token is held; undefined once the app has left the player. */
-  #player: { readonly gameId?: unknown; readonly token: string } | undefined;
-  readonly #game: boolean;
+  #token: string | undefined;
 
-  /** `args` are those of the tool call this app is shown for; undefined when they name no player. */
   static of(app: App, args: Fields | undefined): World | undefined {
-    return typeof args?.token === "string" ? new World(app, args.token, args.gameId) : undefined;
+    const token = words(args?.token);
+    return token ? new World(app, token) : undefined;
   }
 
-  private constructor(app: App, token: string, gameId: unknown) {
+  private constructor(app: App, token: string) {
     this.#app = app;
-    this.#game = typeof gameId === "string";
-    this.#player = this.#game ? { gameId, token } : { token };
+    this.#token = token;
   }
 
-  /** Whether `args` name the player this is already for, in the same game. */
   isFor(args: Fields | undefined): boolean {
-    const game = typeof args?.gameId === "string" ? args.gameId : undefined;
-    return this.here && args?.token === this.#player?.token && game === this.#player?.gameId;
+    return this.here && args?.token === this.#token;
   }
 
   get here(): boolean {
-    return this.#player !== undefined;
+    return this.#token !== undefined;
   }
 
   /** Forgets the player. A call under way is never answered, and none is made again. */
   leave(): void {
-    this.#player = undefined;
+    this.#token = undefined;
   }
 
   /** `say` as it may be shown: a world that repeats the player's token in it is not repeated. */
   withoutToken(say: string): string {
-    return this.#player?.token ? say.replaceAll(this.#player.token, "…") : say;
+    return this.#token ? say.replaceAll(this.#token, "…") : say;
   }
 
   async #call(name: string, args: Fields, timeout?: number): Promise<Fields> {
@@ -152,7 +170,7 @@ export class World {
     let result: Awaited<ReturnType<App["callServerTool"]>>;
     try {
       result = await this.#app.callServerTool(
-        { name, arguments: { ...this.#player, ...args } },
+        { name, arguments: { token: this.#token, ...args } },
         timeout === undefined ? {} : { timeout },
       );
     } catch (error) {
@@ -168,30 +186,23 @@ export class World {
   }
 
   async status(): Promise<Status> {
-    return statusOf(await this.#call(this.#game ? "game_media" : "shared_media", {}));
+    return statusOf(await this.#call("play_media", {}));
   }
 
   /** Sends the file with the player's yes. `upload` goes last: the world checks who sends first. */
   async send(kind: Kind, agree: string, upload: string): Promise<Standing> {
-    const tool = this.#game ? "game_media_send" : "shared_media_send";
-    return standingOf(await this.#call(tool, { kind, agree, upload }, SEND_TIMEOUT_MS));
+    return standingOf(
+      await this.#call("play_media_send", { kind, agree, upload }, SEND_TIMEOUT_MS),
+    );
   }
 
   async follow(uploadId: string): Promise<Standing> {
-    const tool = this.#game ? "game_media_bring" : "shared_media_bring";
-    return standingOf(await this.#call(tool, { uploadId }));
+    return standingOf(await this.#call("play_media", { uploadId }));
   }
 
   /** Brings a passed item in. The same `key` again never brings it twice. */
   async bring(item: string, key: string): Promise<void> {
-    const answer = this.#game
-      ? await this.#call("act", { action: { kind: "bring", item }, key })
-      : await this.#call("shared_bring", { item, key });
-    const refused = fields(answer.refusal);
-    if (refused) throw refusal(refused);
-    const outcome = fields(answer.outcome);
-    if (outcome?.status === "refused") throw refusal(outcome);
-    if (outcome && outcome.status !== "committed")
-      throw new Unanswered("The world hasn't answered yet.");
+    const answer = await this.#call("play_act", { action: { kind: "bring", item }, key });
+    confirmBring(answer);
   }
 }

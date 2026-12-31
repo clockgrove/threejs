@@ -54,7 +54,7 @@ export const NAMES: Record<Kind, string> = { photo: "photo", sound: "recording" 
 export const base64Of = ({ url }: Chosen) => url.slice(url.indexOf(",") + 1);
 
 /**
- * A browser's recording (WebM, Ogg or a fragmented MP4) as the plain M4A a world's media desk takes.
+ * A browser's recording (WebM, Ogg or a fragmented MP4) as the plain M4A a world takes.
  * The sound itself is copied, not encoded again.
  */
 export async function toM4a(recording: Blob): Promise<Blob> {

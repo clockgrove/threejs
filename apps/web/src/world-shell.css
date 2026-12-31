@@ -783,3 +783,19 @@ body {
   flex: 1;
   min-width: 0;
 }
+
+.rw-turn {
+  color: inherit;
+  background: var(--cg-v1-panel-solid);
+  border: 1px solid var(--cg-v1-border);
+  border-radius: var(--cg-v1-radius-md);
+  max-width: 90vw;
+  max-height: 85dvh;
+  overflow: auto;
+}
+
+.rw-turn :is(img, audio) {
+  display: block;
+  max-width: 100%;
+  margin-top: var(--cg-v1-space-2);
+}

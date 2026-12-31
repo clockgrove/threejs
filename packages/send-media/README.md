@@ -6,11 +6,7 @@ The player picks a file, or makes one where the chat app grants the camera or mi
 
 ## Include it in a world
 
-The world needs:
-
-- a media desk, and bringing rules that take photos or recordings;
-- `clockgrove` 0.233.0 or later, the first with the tools `shared_media_send` and `game_media_send`;
-- guest play over `/mcp`: the engine serves apps only there.
+Use a world with bringing rules that accept photos or recordings and the `play_media`, `play_media_send` and `play_act` tools from `clockgrove` 0.616.0. Players sign in through their chat app's connection to the world's `/mcp` endpoint.
 
 1. Put the package, as `npm pack` makes it, in the world's repository, and commit it:
 
@@ -37,13 +33,13 @@ The world needs:
 
 3. Run `pnpm world:deploy --world <dir> --environment <name> --plan` and read its `mcpApps` section, then deploy.
 
-The app is shown beside the answers of `shared_media` (a shared world) and `game_media` (a private game). A player gets it by asking in the chat to bring a photo or recording.
+The app is shown beside the answer of `play_media`. A player gets it by asking in the chat to bring a photo or recording.
 
 ## Chat apps it has been tried in
 
 | Chat app | Tried | What was seen |
 | --- | --- | --- |
-| The MCP Apps reference host (`examples/basic-host`, v2.2.0) | By this repository's browser journeys, with a stand-in world | Everything below works |
+| The MCP Apps reference host (`examples/basic-host`, v2.2.0) | By this repository's browser journeys, with local player tools and a zero spending allowance | Consent, devices and refusals |
 | Claude, on the web and phones | Not yet | |
 | ChatGPT, on the web and phones | Not yet | |
 
@@ -56,10 +52,10 @@ Whether a chat app lets an app open the phone's file picker or camera differs, s
 
 ## What it does with the file and the player
 
-- It calls only the world's own tools, through the chat app's connection: `shared_media`, `shared_media_send`, `shared_media_bring` and `shared_bring`, or `game_media`, `game_media_send`, `game_media_bring` and `act`. It opens no link and contacts no address, and the page's own content policy allows none.
-- It ships no token and asks for none. The world's guest tools take the player's `gameId` and `token` as arguments, so the app gives back the ones the chat app passed it with the tool call. They stay in the page's memory, in one private field: never shown, stored, logged, given to the model or the chat, or sent anywhere else. They are gone when the app is closed, or when the chat app gives it another player.
+- It calls only the world's own tools through the chat app's connection. It reads the notice and checks an upload with `play_media`, sends the file with `play_media_send` and brings the item in with `play_act`. It opens no link and contacts no address, and the page's own content policy allows none.
+- It ships no token and asks for none. The app returns the player's `token` from the original tool call only to the world's tools. It keeps the token in memory until the app closes or the chat app switches players. It never displays, stores or logs the token or gives it to the model or chat.
 - Nothing is sent before the yes, and the yes is asked for every file. If the notice changed meanwhile, the new one is shown and asked about first.
-- A recording made in the app stops after 5 minutes. It is repackaged in the page as the plain M4A the media desk takes, without encoding it again. A browser that records no AAC gives an M4A that holds Opus.
+- A recording made in the app stops after 5 minutes. It is repackaged in the page as the plain M4A the world takes, without encoding it again. A browser that records no AAC gives an M4A that holds Opus.
 - The world takes photos up to 25 MB and recordings up to 10 MB, and decides which formats it takes.
 
 ## Work on it
@@ -67,9 +63,9 @@ Whether a chat app lets an app open the phone's file picker or camera differs, s
 ```sh
 pnpm --filter @clockgrove/send-media run check   # types and the build, dist/app.html
 pnpm --filter @clockgrove/send-media run test    # the packed file
-CI=true pnpm exec vitest run --config tests/ci/vitest.browser.config.ts packages/send-media/test/send-media.journey.browser.test.mjs
+CI=true pnpm exec vitest run --config tests/ci/vitest.browser.config.ts packages/send-media/test/
 ```
 
-The last runs the browser journeys in the reference host. The world in them is a stand-in (`test/stand-in-world.mjs`) with the engine's tool names, inputs and answers: it proves the app, not the engine.
+The last runs the browser journeys in the reference host. The host attaches the built app and forwards player calls to the local world's MCP endpoint. One world has uploads off. Two use synthetic PLAYER_MEDIA settings with a zero allowance and different visitor policies. Switching between those worlds after the preview exercises consent when the policy changes. The world refuses the files before paid checks. Unit tests use the published client schema for results that would require those checks.
 
 `dist/THIRD_PARTY_NOTICES.md`, packed beside the page, names what the page bundles and each licence. One is Mediabunny under MPL-2.0, unmodified; its source is at <https://github.com/Vanilagy/mediabunny>.

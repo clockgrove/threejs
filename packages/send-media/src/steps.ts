@@ -275,21 +275,20 @@ export function stepsOf(app: App, world: World) {
   }
 
   /** An upload whose standing is still to be asked for. */
-  const asked = (uploadId: string): Standing => ({ upload: { uploadId, state: "checking" } });
+  const asked = (uploadId: string): Standing => ({ uploadId, state: "checking" });
 
   /** Follows a sent file until the world says it passed or not. */
   async function checked(first: Standing, chosen: Chosen): Promise<void> {
     const name = NAMES[chosen.kind];
-    const { uploadId } = first.upload;
+    const { uploadId } = first;
     let standing = first;
     const until = Date.now() + ASK_FOR_MS;
-    const settled = ({ upload }: Standing) => upload.state !== "checking";
-    if (!settled(standing))
+    if (standing.state === "checking")
       show(
         `Checking your ${name}`,
         `Your ${name} arrived and is being checked. This can take a minute.`,
       );
-    for (let failed = 0; !settled(standing); ) {
+    for (let failed = 0; standing.state === "checking"; ) {
       if (Date.now() > until || failed === 3)
         return show(
           `Checking your ${name}`,
@@ -305,8 +304,8 @@ export function stepsOf(app: App, world: World) {
         failed += 1;
       }
     }
-    const { state, reason } = standing.upload;
-    if (state === "passed") return passedStep(standing, chosen);
+    if (standing.state === "passed") return passedStep(standing, chosen);
+    const { state, reason } = standing;
     if (state === "refused") return refusedStep(chosen.kind, reason);
     show(
       `Your ${name} wasn't checked`,
@@ -326,9 +325,9 @@ export function stepsOf(app: App, world: World) {
     );
   }
 
-  function passedStep(standing: Standing, chosen: Chosen): void {
+  function passedStep(standing: Extract<Standing, { state: "passed" }>, chosen: Chosen): void {
     const name = NAMES[chosen.kind];
-    const item = standing.upload.item!;
+    const item = standing.item;
     // One key for this item: pressing again never brings it in twice.
     const key = crypto.randomUUID();
     const ask = (say: string) =>
@@ -343,13 +342,13 @@ export function stepsOf(app: App, world: World) {
                 {},
                 chosen.kind === "photo" ? "What the world saw in it" : "What the world heard in it",
               ),
-              el("blockquote", {}, standing.words),
+              el("blockquote", {}, world.withoutToken(standing.words)),
             ]
           : []),
         el(
           "p",
           {},
-          standing.kept === "words"
+          standing.wordsOnly
             ? `The world kept only these words, not the ${name}.`
             : `The world kept the ${name}.`,
         ),

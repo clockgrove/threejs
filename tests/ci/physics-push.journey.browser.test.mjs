@@ -19,17 +19,7 @@ import {
   serveShell,
   withLocalWorld,
 } from "../support/local-world.mjs";
-
-/** A pack file's canonical JSON: compact, record keys sorted, bigints already `{"$bigint"}` records. */
-const canonicalJson = (value) => {
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
-  if (value !== null && typeof value === "object")
-    return `{${Object.keys(value)
-      .sort()
-      .map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`)
-      .join(",")}}`;
-  return JSON.stringify(value);
-};
+import { canonicalJson, manifestJson } from "../support/pack-json.mjs";
 
 const PHYSICS = { type: "clockgrove.physics", version: 1 };
 const DECLARED = {
@@ -56,11 +46,9 @@ const DECLARED = {
   },
 };
 
-// The friction and restitution the scene carries for each declared material: "wood" is one of the
-// engine's material classes; "granite" is free text, and a local world has no decision model to
-// classify it, so it takes the engine's generic class.
+// Exact surface properties supplied by the published reference world.
 const SURFACE = {
-  granite: { friction: 0.5, restitution: 0.2 },
+  granite: { friction: 0.6, restitution: 0.15 },
   wood: { friction: 0.5, restitution: 0.3 },
 };
 
@@ -74,7 +62,7 @@ async function physicalPack(dir) {
   const manifestText = await readFile(manifestPath, "utf8");
   const manifest = JSON.parse(manifestText);
   // Re-serialising the untouched files reproduces their bytes, so the rewrite changes only physics.
-  expect(canonicalJson(manifest)).toBe(manifestText);
+  expect(manifestJson(manifest)).toBe(manifestText);
   for (const [id, state] of Object.entries(DECLARED)) {
     const entry = manifest.archetypes.find((archetype) => archetype.id === id);
     const file = path.join(dir, "resources", entry.path);
@@ -88,7 +76,7 @@ async function physicalPack(dir) {
   }
   // The world started with --seed recomputes the pack's expected seed projection itself.
   manifest.components = [...manifest.components, PHYSICS];
-  await writeFile(manifestPath, canonicalJson(manifest));
+  await writeFile(manifestPath, manifestJson(manifest));
 }
 
 const regExpText = (text) => text.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
