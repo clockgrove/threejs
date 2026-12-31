@@ -46,11 +46,9 @@ const DECLARED = {
   },
 };
 
-// The friction and restitution the scene carries for each declared material: "wood" is one of the
-// engine's material classes; "granite" is free text, and a local world has no decision model to
-// classify it, so it takes the engine's generic class.
+// Exact surface properties supplied by the published reference world.
 const SURFACE = {
-  granite: { friction: 0.5, restitution: 0.2 },
+  granite: { friction: 0.6, restitution: 0.15 },
   wood: { friction: 0.5, restitution: 0.3 },
 };
 
